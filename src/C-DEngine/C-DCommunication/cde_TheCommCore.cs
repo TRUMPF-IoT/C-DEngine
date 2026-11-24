@@ -1122,12 +1122,12 @@ namespace nsCDEngine.Communication
         }
 
         // The QSender of a connected node goes to a connect only with the scope of that node. Otherwise the connect would
-        // add its own scope to the QSender, take its session and with it what is queued for the node. The QSenders of
-        // browsers keep the old rules: their connect comes from the NMI, not from this repository.
+        // add its own scope to the QSender, take its session and with it what is queued for the node. Browsers get their
+        // QSender from MYISBCONNECT and never send a connect for it.
         private static bool MayConnectAs(TheQueuedSender pConnected, TheConnectTelegram pConnect, TheRequestData pRequestData)
         {
             var tChannel = pConnected?.MyTargetNodeChannel;
-            if (tChannel == null || tChannel.SenderType == cdeSenderType.CDE_JAVAJASON)
+            if (tChannel == null)
                 return true;
             if (pConnect == null)
             {

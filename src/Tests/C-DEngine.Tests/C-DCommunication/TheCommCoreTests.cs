@@ -10,6 +10,8 @@ using nsCDEngine.Security;
 using nsCDEngine.ViewModels;
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace CDEngine.Communication.Net45.Tests
@@ -19,9 +21,8 @@ namespace CDEngine.Communication.Net45.Tests
     {
         private const string Secret = "SECRET-PAYLOAD-123";
 
-        private bool wasScopingEnabled;
-        private string previousScopeId;
-        private bool wasCloudService;
+        private readonly List<Action> undo = new List<Action>();
+        private string nodeScope;
 
         [SetUp]
         public void InitTests()
@@ -30,21 +31,31 @@ namespace CDEngine.Communication.Net45.Tests
             // A node without a scope refuses every ISB request before it looks at it, and the test host
             // loses the scope it sets before the application starts.
             var scopeManager = (TheDefaultScopeManager)TheBaseAssets.MyScopeManager;
-            wasScopingEnabled = scopeManager.IsScopingEnabled;
-            previousScopeId = scopeManager.ScopeID;
-            scopeManager.ScopeID = scopeManager.GetRealScopeIDFromEasyID(TheScopeManager.GenerateNewScopeID());
-            scopeManager.IsScopingEnabled = true;
-            wasCloudService = TheBaseAssets.MyServiceHostInfo.IsCloudService;
+            nodeScope = TheScopeManager.GenerateNewScopeID();
+            Change(() => scopeManager.ScopeID, v => scopeManager.ScopeID = v, scopeManager.GetRealScopeIDFromEasyID(nodeScope));
+            Change(() => scopeManager.IsScopingEnabled, v => scopeManager.IsScopingEnabled = v, true);
         }
 
         [TearDown]
         public void ShutdownHost()
         {
-            TheBaseAssets.MyServiceHostInfo.IsCloudService = wasCloudService;
-            var scopeManager = (TheDefaultScopeManager)TheBaseAssets.MyScopeManager;
-            scopeManager.ScopeID = previousScopeId;
-            scopeManager.IsScopingEnabled = wasScopingEnabled;
+            for (var i = undo.Count - 1; i >= 0; i--)
+                undo[i]();
+            undo.Clear();
             StopHost();
+        }
+
+        private void Change<T>(Func<T> get, Action<T> set, T value)
+        {
+            var previous = get();
+            undo.Add(() => set(previous));
+            set(value);
+        }
+
+        private void RunAsCloudService(bool isCloudService)
+        {
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.IsCloudService, v => host.IsCloudService = v, isCloudService);
         }
 
         [Test]
@@ -146,7 +157,7 @@ namespace CDEngine.Communication.Net45.Tests
             var nodeId = Guid.NewGuid();
             var (sender, session) = ConnectNode(nodeId);
             QueueSecretFor(sender);
-            TheBaseAssets.MyServiceHostInfo.IsCloudService = onCloudService;
+            RunAsCloudService(onCloudService);
 
             var connect = CreateRequest(NewSessionPath(), nodeId);
             TheCommCore.MyHttpService.cdeProcessPost(connect);
@@ -162,7 +173,7 @@ namespace CDEngine.Communication.Net45.Tests
             var nodeId = Guid.NewGuid();
             var (sender, session) = ConnectNode(nodeId);
             QueueSecretFor(sender);
-            TheBaseAssets.MyServiceHostInfo.IsCloudService = onCloudService;
+            RunAsCloudService(onCloudService);
             var otherScope = TheScopeManager.GenerateNewScopeID();
 
             // Over a WebSocket the node is named only in the telegram, never in a header.
@@ -182,7 +193,7 @@ namespace CDEngine.Communication.Net45.Tests
             var nodeId = Guid.NewGuid();
             var (sender, session) = ConnectNode(nodeId);
             QueueSecretFor(sender);
-            TheBaseAssets.MyServiceHostInfo.IsCloudService = onCloudService;
+            RunAsCloudService(onCloudService);
 
             var connect = CreateRequest(NewSessionPath(), nodeId);
             SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
@@ -200,7 +211,7 @@ namespace CDEngine.Communication.Net45.Tests
         {
             var nodeId = Guid.NewGuid();
             ConnectNode(nodeId);
-            TheBaseAssets.MyServiceHostInfo.IsCloudService = true;
+            RunAsCloudService(true);
 
             var connect = CreateRequest(NewSessionPath(), Guid.Empty);
             SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
@@ -208,6 +219,209 @@ namespace CDEngine.Communication.Net45.Tests
 
             Assert.That(connect.ErrorDescription, Is.Null);
             Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(nodeId), Is.Not.Null);
+        }
+
+        [TestCase(cdeSenderType.CDE_BACKCHANNEL, "1713:")]
+        [TestCase(cdeSenderType.CDE_JAVAJASON, "1703:")]
+        public void TheCookieOfARequestOutsideTheIsb_GetsNeitherTheSessionNorTheMessagesOfTheNodeItNames(cdeSenderType claimedSenderType, string expectedError)
+        {
+            var nodeId = Guid.NewGuid();
+            var (sender, session) = ConnectNode(nodeId);
+            QueueSecretFor(sender);
+            var page = CreateRequest("/NoSuchPage.html", nodeId);
+            TheCommCore.MyHttpService.cdeProcessPost(page);
+            var cookie = SessionCookieOf(page);
+
+            var isbPath = TheBaseAssets.MyScopeManager.GetISBPath("/", claimedSenderType, cdeSenderType.CDE_BACKCHANNEL, 2, Guid.NewGuid(), false);
+            var request = CreateRequest(isbPath, nodeId);
+            request.Header["Cookie"] = cookie;
+            SetBody(request, "[{\"TOP\":\"CDE_PICKUP\"}]");
+            TheCommCore.MyHttpService.cdeProcessPost(request);
+
+            Assert.That(ResponseText(request), Does.Not.Contain(Secret));
+            AssertStillConnected(nodeId, sender, session);
+            Assert.That(request.ErrorDescription, Does.StartWith(expectedError));
+        }
+
+        [Test]
+        public void TheCookieOfARequestOutsideTheIsb_FindsItsSession()
+        {
+            var page = CreateRequest("/NoSuchPage.html", Guid.NewGuid());
+            TheCommCore.MyHttpService.cdeProcessPost(page);
+
+            var next = CreateRequest("/NoSuchPage.html", Guid.Empty);
+            next.Header["Cookie"] = SessionCookieOf(page);
+            TheCommCore.MyHttpService.cdeProcessPost(next);
+
+            Assert.That(next.SessionState, Is.SameAs(page.SessionState));
+            Assert.That(page.SessionState.MyDevice, Is.EqualTo(Guid.Empty));
+        }
+
+        [Test]
+        public void ARequestWithTheSessionOfItsNode_IgnoresTheNodeItsHeaderNames()
+        {
+            var nodeId = Guid.NewGuid();
+            var (nodeSender, nodeSession) = ConnectNode(nodeId);
+            QueueSecretFor(nodeSender);
+            var otherId = Guid.NewGuid();
+            var (otherSender, otherSession) = ConnectNode(otherId);
+
+            var isbPath = TheBaseAssets.MyScopeManager.GetISBPath("/", cdeSenderType.CDE_BACKCHANNEL, cdeSenderType.CDE_BACKCHANNEL, 2, nodeSession.cdeMID, false);
+            var request = CreateRequest(isbPath, otherId);
+            SetBody(request, "[{\"TOP\":\"CDE_PICKUP\"}]");
+            TheCommCore.MyHttpService.cdeProcessPost(request);
+
+            Assert.That(ResponseText(request), Does.Contain(Secret));
+            AssertStillConnected(otherId, otherSender, otherSession);
+        }
+
+        [Test]
+        public void AConnectNamingAnotherNodeInItsHeader_ConnectsTheNodeOfItsTelegram()
+        {
+            var nodeId = Guid.NewGuid();
+            var (sender, session) = ConnectNode(nodeId);
+            var newNodeId = Guid.NewGuid();
+
+            var connect = CreateRequest(NewSessionPath(), nodeId);
+            SetBody(connect, ConnectTelegram(newNodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            Assert.That(connect.ErrorDescription, Is.Null);
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(newNodeId)?.MyTargetNodeChannel?.MySessionState, Is.SameAs(connect.SessionState));
+            Assert.That(connect.SessionState.MyDevice, Is.EqualTo(newNodeId));
+            AssertStillConnected(nodeId, sender, session);
+        }
+
+        [Test]
+        public void AConnectWithAnotherScope_KeepsTheConnectionOfTheNodeItNamesOnARelayRoutingForeignScopes()
+        {
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.cdeNodeType, v => host.cdeNodeType = v, cdeNodeType.Relay);
+            Change(() => host.AllowForeignScopeIDRouting, v => host.AllowForeignScopeIDRouting = v, true);
+            var nodeId = Guid.NewGuid();
+            var (sender, session) = ConnectNode(nodeId);
+            QueueSecretFor(sender);
+
+            var connect = CreateRequest(NewSessionPath(), nodeId);
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(TheScopeManager.GenerateNewScopeID())));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            AssertStillConnected(nodeId, sender, session);
+            Assert.That(PickUp(connect), Does.Not.Contain(Secret));
+            Assert.That(connect.ErrorDescription, Does.StartWith("1717:"));
+        }
+
+        [Test]
+        public void AConnectWithAnotherScope_KeepsTheConnectionOfTheNodeItNamesEvenWithMessagesInTheConnect()
+        {
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.AllowMessagesInConnect, v => host.AllowMessagesInConnect = v, true);
+            RunAsCloudService(true);
+            var nodeId = Guid.NewGuid();
+            var (sender, session) = ConnectNode(nodeId);
+            QueueSecretFor(sender);
+
+            var connect = CreateRequest(NewSessionPath(), nodeId);
+            var telegram = ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(TheScopeManager.GenerateNewScopeID()));
+            SetBody(connect, telegram.Substring(0, telegram.Length - 1) + ",{\"TOP\":\"CDE_PICKUP\"}]");
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            Assert.That(ResponseText(connect), Does.Not.Contain(Secret));
+            AssertStillConnected(nodeId, sender, session);
+            Assert.That(connect.ErrorDescription, Does.StartWith("1717:"));
+        }
+
+        [Test]
+        public void AConnectWithAClientCertificateForTheScopeOfTheNode_TakesOverItsConnection()
+        {
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.ClientCertificateUsage, v => host.ClientCertificateUsage = v, 3);
+            RunAsCloudService(true);
+            // A certificate yields its scope as the host of a URI, lowercased, and the easy scope is case sensitive
+            var scopeManager = (TheDefaultScopeManager)TheBaseAssets.MyScopeManager;
+            Change(() => scopeManager.ScopeID, v => scopeManager.ScopeID = v, scopeManager.GetRealScopeIDFromEasyID(nodeScope.ToLowerInvariant()));
+            var nodeId = Guid.NewGuid();
+            var (sender, _) = ConnectNode(nodeId);
+            QueueSecretFor(sender);
+
+            // With usage 3 the scope in the certificate counts, not the one in the telegram
+            var connect = CreateRequest(NewSessionPath(), nodeId);
+            connect.ClientCert = ClientCertificateFor(nodeScope);
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(TheScopeManager.GenerateNewScopeID())));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            Assert.That(connect.ErrorDescription, Is.Null);
+            Assert.That(sender.MyTargetNodeChannel.MySessionState, Is.SameAs(connect.SessionState));
+            Assert.That(PickUp(connect), Does.Contain(Secret));
+        }
+
+        [Test]
+        public void AConnectWithAClientCertificateForAnotherScope_KeepsTheConnectionOfTheNodeItNames()
+        {
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.ClientCertificateUsage, v => host.ClientCertificateUsage = v, 3);
+            RunAsCloudService(true);
+            var nodeId = Guid.NewGuid();
+            var (sender, session) = ConnectNode(nodeId);
+            QueueSecretFor(sender);
+
+            var connect = CreateRequest(NewSessionPath(), nodeId);
+            connect.ClientCert = ClientCertificateFor(TheScopeManager.GenerateNewScopeID());
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            AssertStillConnected(nodeId, sender, session);
+            Assert.That(PickUp(connect), Does.Not.Contain(Secret));
+            Assert.That(connect.ErrorDescription, Does.StartWith("1717:"));
+        }
+
+        [Test]
+        public void ABrowser_GetsItsSessionFromMyIsbConnectAndInitializesItsWebSocket()
+        {
+            var isbConnect = CreateRequest("/MYISBCONNECT", Guid.Empty);
+            TheCommCore.MyHttpService.cdeProcessPost(isbConnect);
+            var npa = TheCommonUtils.DeserializeJSONStringToObject<TheISBConnect>(ResponseText(isbConnect)).NPA;
+
+            var init = CreateRequest(npa, Guid.Empty);
+            SetBody(init, "[{\"MET\":0,\"TOP\":\"CDE_INITWS\",\"CNT\":0}]");
+            TheCommCore.MyHttpService.cdeProcessPost(init);
+
+            Assert.That(init.ErrorDescription, Is.Null);
+            Assert.That(init.SessionState, Is.SameAs(isbConnect.SessionState));
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(isbConnect.SessionState.MyDevice)?.MyTargetNodeChannel?.MySessionState, Is.SameAs(isbConnect.SessionState));
+        }
+
+        [Test]
+        public void AConnectWithAnotherScope_KeepsTheConnectionOfTheBrowserItNames()
+        {
+            RunAsCloudService(true);
+            var isbConnect = CreateRequest("/MYISBCONNECT", Guid.Empty);
+            TheCommCore.MyHttpService.cdeProcessPost(isbConnect);
+            var browserId = isbConnect.SessionState.MyDevice;
+            var browser = TheQueuedSenderRegistry.GetSenderByGuid(browserId);
+
+            var connect = CreateRequest(NewSessionPath(), browserId);
+            SetBody(connect, ConnectTelegram(browserId, TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(TheScopeManager.GenerateNewScopeID())));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            AssertStillConnected(browserId, browser, isbConnect.SessionState);
+            Assert.That(connect.ErrorDescription, Does.StartWith("1717:"));
+        }
+
+        private static X509Certificate2 ClientCertificateFor(string easyScope)
+        {
+            using var key = RSA.Create(2048);
+            var request = new CertificateRequest("CN=Test Node", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            var names = new SubjectAlternativeNameBuilder();
+            names.AddUri(new Uri($"com.c-labs.cdescope://{easyScope}"));
+            request.CertificateExtensions.Add(names.Build());
+            return request.CreateSelfSigned(DateTimeOffset.Now.AddDays(-1), DateTimeOffset.Now.AddDays(1));
+        }
+
+        private static string SessionCookieOf(TheRequestData request)
+        {
+            var name = $"{TheBaseAssets.MyServiceHostInfo.cdeMID}CDESEID";
+            return $"{name}={request.SessionState.StateCookies[name]}";
         }
 
         private static (TheQueuedSender Sender, TheSessionState Session) ConnectNode(Guid nodeId)
