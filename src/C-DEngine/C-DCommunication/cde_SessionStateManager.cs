@@ -178,16 +178,6 @@ namespace nsCDEngine.Communication
             return false;
         }
 
-        internal TheSessionState GetSessionIDByDeviceID(Guid pDeviceID)
-        {
-            if (pDeviceID == Guid.Empty) return null;
-            List<TheSessionState> tList = MySessionStates.MyMirrorCache.GetEntriesByFunc(a => a.MyDevice.Equals(pDeviceID));
-            if (tList.Count > 1)
-                TheBaseAssets.MySYSLOG.WriteToLog(1236, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("SSM", $"GetSession By Device Too Many Found {tList.Count}", eMsgLevel.l6_Debug));
-            if (tList.Count > 0)
-                return tList[0];
-            return null;
-        }
         internal TheSessionState[] GetSessionsIDByDeviceID(Guid pDeviceID)
         {
             if (pDeviceID == Guid.Empty) return null;
@@ -212,21 +202,20 @@ namespace nsCDEngine.Communication
             {
                 if (Guid.Empty != pSessionID)
                     pRequestData.SessionState = ValidateSEID(pSessionID);   //Measure Frequency
-                if (pRequestData.SessionState == null)
+                // The DeviceID of a request comes from its cdeDeviceID header, which nothing checks: it neither finds the
+                // session of a node nor binds a new one to it. Only a connect that CreateSenderFromISB accepted does that.
+                if (pRequestData.SessionState == null && !NoCreate)
                 {
-                    pRequestData.SessionState = GetSessionIDByDeviceID(pRequestData.DeviceID);
-                    if (pRequestData.SessionState == null && !NoCreate)
-                    {
-                        TheBaseAssets.MySYSLOG.WriteToLog(1234, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("SSM", $"SESS: Creating new Session for {pRequestData.cdeRealPage}"));
-                        pRequestData.SessionState = CreateSession(pRequestData, pSessionID);
-                        if (pRequestData.SessionState.StateCookies == null) pRequestData.SessionState.StateCookies = new cdeConcurrentDictionary<string, string>();
-                        if (pRequestData.SessionState.StateCookies.ContainsKey(MySite.cdeMID.ToString() + "CDESEID"))
-                            pRequestData.SessionState.StateCookies[MySite.cdeMID.ToString() + "CDESEID"] = TheCommonUtils.cdeEscapeString(TheCommonUtils.cdeEncrypt(TheCommonUtils.CStr(pRequestData.SessionState.cdeMID), TheBaseAssets.MySecrets.GetAI()));   //3.083: Must use SecureID
-                        else
-                            pRequestData.SessionState.StateCookies.TryAdd(MySite.cdeMID.ToString() + "CDESEID", TheCommonUtils.cdeEscapeString(TheCommonUtils.cdeEncrypt(TheCommonUtils.CStr(pRequestData.SessionState.cdeMID), TheBaseAssets.MySecrets.GetAI()))); //3.083: Must use SecureID
-                        WriteSession(pRequestData.SessionState);
-                        IsNewState = true;
-                    }
+                    TheBaseAssets.MySYSLOG.WriteToLog(1234, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("SSM", $"SESS: Creating new Session for {pRequestData.cdeRealPage}"));
+                    pRequestData.SessionState = CreateSession(pRequestData, pSessionID);
+                    pRequestData.SessionState.MyDevice = Guid.Empty;
+                    if (pRequestData.SessionState.StateCookies == null) pRequestData.SessionState.StateCookies = new cdeConcurrentDictionary<string, string>();
+                    if (pRequestData.SessionState.StateCookies.ContainsKey(MySite.cdeMID.ToString() + "CDESEID"))
+                        pRequestData.SessionState.StateCookies[MySite.cdeMID.ToString() + "CDESEID"] = TheCommonUtils.cdeEscapeString(TheCommonUtils.cdeEncrypt(TheCommonUtils.CStr(pRequestData.SessionState.cdeMID), TheBaseAssets.MySecrets.GetAI()));   //3.083: Must use SecureID
+                    else
+                        pRequestData.SessionState.StateCookies.TryAdd(MySite.cdeMID.ToString() + "CDESEID", TheCommonUtils.cdeEscapeString(TheCommonUtils.cdeEncrypt(TheCommonUtils.CStr(pRequestData.SessionState.cdeMID), TheBaseAssets.MySecrets.GetAI()))); //3.083: Must use SecureID
+                    WriteSession(pRequestData.SessionState);
+                    IsNewState = true;
                 }
             }
             catch (Exception e)
