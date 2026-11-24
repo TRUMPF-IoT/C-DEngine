@@ -375,6 +375,39 @@ namespace CDEngine.Communication.Net45.Tests
             Assert.That(connect.ErrorDescription, Does.StartWith("1717:"));
         }
 
+        // A node polling over HTTP takes its session from the NPA of every telegram it gets, read as older nodes
+        // read it: without unescaping. Once the counter in the path had two digits, that broke.
+        [Test]
+        public void ANodePollingOverHttp_KeepsItsSessionInEveryTelegram()
+        {
+            var nodeId = Guid.NewGuid();
+            var connect = CreateRequest(NewSessionPath(), nodeId);
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+            var session = connect.SessionState.cdeMID;
+            var sender = TheQueuedSenderRegistry.GetSenderByGuid(nodeId);
+
+            var npas = new List<string>();
+            for (var i = 0; i < 6; i++)
+            {
+                for (var m = 0; m < i; m++)
+                    QueueSecretFor(sender);
+                var isbPath = TheBaseAssets.MyScopeManager.GetISBPath("/", cdeSenderType.CDE_BACKCHANNEL, cdeSenderType.CDE_BACKCHANNEL, 2 + i, session, false);
+                var pickup = CreateRequest(isbPath, nodeId);
+                SetBody(pickup, "[{\"TOP\":\"CDE_PICKUP\"}]");
+                TheCommCore.MyHttpService.cdeProcessPost(pickup);
+                Assert.That(pickup.ErrorDescription, Is.Null);
+                npas.AddRange(TheDeviceMessage.DeserializeJSONToObject(ResponseText(pickup)).ConvertAll(t => t.NPA));
+            }
+
+            Assert.That(npas.Count, Is.GreaterThan(10));
+            foreach (var npa in npas)
+            {
+                var parts = Encoding.UTF8.GetString(Convert.FromBase64String(npa.Substring("/ISB".Length))).Split('_');
+                Assert.That(TheCommonUtils.CGuid(parts[3]), Is.EqualTo(session), npa);
+            }
+        }
+
         [Test]
         public void ABrowser_GetsItsSessionFromMyIsbConnectAndInitializesItsWebSocket()
         {
