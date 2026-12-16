@@ -1161,7 +1161,9 @@ namespace nsCDEngine.BaseClasses
                         FinalFileName = tTargetFileName.Substring(0, tTargetFileName.IndexOf("?"));
                     if (!string.IsNullOrEmpty(PathAdd))
                         FinalFileName = Path.Combine(PathAdd.ToLower(), FinalFileName);
-                    FileToReturn = cdeFixupFileName(FinalFileName);
+                    FileToReturn = cdeFixupFileNameInClientBin(FinalFileName);
+                    if (FileToReturn == null)
+                        return null;
                     CreateDirectories(FileToReturn);
 
                     TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush writes to: {0}", FileToReturn), eMsgLevel.l6_Debug), true);
@@ -1285,7 +1287,7 @@ namespace nsCDEngine.BaseClasses
                 finalFileName = tTargetFileName.Substring(0, tTargetFileName.IndexOf("?"));
             if (!string.IsNullOrEmpty(pathAdd))
                 finalFileName = pathAdd.ToLower() + "\\" + finalFileName;
-            string fileToReturn = cdeFixupFileName(finalFileName);
+            string fileToReturn = cdeFixupFileNameInClientBin(finalFileName);
             if (!cdeFileExists(fileToReturn)) return null;
             byte[] returnValue = null;
             try
@@ -1312,7 +1314,7 @@ namespace nsCDEngine.BaseClasses
                 finalFileName = tTargetFileName.Substring(0, tTargetFileName.IndexOf("?"));
             if (!string.IsNullOrEmpty(pathAdd))
                 finalFileName = pathAdd.ToLower() + "\\" + finalFileName;
-            string fileToReturn = cdeFixupFileName(finalFileName);
+            string fileToReturn = cdeFixupFileNameInClientBin(finalFileName);
             if (!cdeFileExists(fileToReturn)) return false;
             try
             {
@@ -1372,6 +1374,31 @@ namespace nsCDEngine.BaseClasses
             if (!AllowCacheAccess && (fileToReturn.ToLower().Contains("\\cache") || fileToReturn.ToLower().Contains("/cache")))
                 return "";
             return fileToReturn;
+        }
+
+        /// <summary>
+        /// Fixes up a file name that was sent by another node or a client and returns its full path.
+        /// Returns null if the name points to a location outside of the ClientBin folder, and an empty string if cdeFixupFileName has no path for it.
+        /// </summary>
+        internal static string cdeFixupFileNameInClientBin(string pFilePath)
+        {
+            string tFile = cdeFixupFileName(pFilePath, false);
+            if (string.IsNullOrEmpty(tFile))
+                return "";
+            try
+            {
+                string tClientBin = Path.GetFullPath(Path.Combine(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory, "ClientBin"));
+                string tFullPath = Path.GetFullPath(tFile);
+                var tComparison = cdeIsFileSystemCaseSensitive() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+                if (tFullPath.Equals(tClientBin, tComparison) || tFullPath.StartsWith(tClientBin + Path.DirectorySeparatorChar, tComparison))
+                    return tFullPath;
+            }
+            catch (Exception)
+            {
+                //a name that cannot be resolved is refused
+            }
+            TheBaseAssets.MySYSLOG?.WriteToLog(5017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file outside of ClientBin was denied", eMsgLevel.l1_Error));
+            return null;
         }
 
         static bool? _fileSystemCaseSensitive;

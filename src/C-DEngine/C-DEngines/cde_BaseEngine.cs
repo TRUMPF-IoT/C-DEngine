@@ -999,7 +999,7 @@ namespace nsCDEngine.Engines
             {
                 if (!TheBaseAssets.MyServiceHostInfo.IsCloudService && pMessage.Message.TXT.StartsWith("CDE_SYNCUSER"))  //SYNC_USER Not allwed between non-cloud nodes. ScopeViolation is normal in that case
                     return;
-                TheBaseAssets.MySYSLOG.WriteToLog(420, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), $"Scope Violation on Command: {pMessage.Topic} from ORG:{TheCommonUtils.GetDeviceIDML(pMessage.Message?.ORG)}", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(420, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), $"Scope Violation on Command: {pMessage.Topic.Split('@')[0]} ScopeHash: {TheBaseAssets.MyScopeManager.GetScopeHash(pMessage.Topic)} from ORG:{TheCommonUtils.GetDeviceIDML(pMessage.Message?.ORG)}", eMsgLevel.l1_Error));
                 return;
             }
             if (nCommand.Equals("HOSTDEBUG"))
@@ -1049,7 +1049,7 @@ namespace nsCDEngine.Engines
                         break;
                     case "CDE_UPDPUSH":
                     case "CDE_FILEPUSH":
-                        if (!EngineState.IsAcceptingFilePush || (TheBaseAssets.MyServiceHostInfo.IsCloudService && !TheBaseAssets.MyScopeManager.IsScopingEnabled) || Command.Length < 2) break;
+                        if (!EngineState.IsAcceptingFilePush || TheBaseAssets.MyServiceHostInfo.IsCloudService || Command.Length < 2) break;
                         string tFileName=TheCommonUtils.SaveBlobToDisk(this, pMessage.Message, Command);
                         bool IsThing = false;
                         if (Command.Length>2)

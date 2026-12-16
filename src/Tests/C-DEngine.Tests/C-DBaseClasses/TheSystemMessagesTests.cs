@@ -5,11 +5,15 @@
 ﻿using C_DEngine.Tests.TestCommon;
 using nsCDEngine.BaseClasses;
 using nsCDEngine.Communication;
+using nsCDEngine.Engines;
 using nsCDEngine.Engines.ThingService;
+using nsCDEngine.Security;
 using nsCDEngine.ViewModels;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace CDEngine.BaseClasses.Net45.Tests
@@ -68,6 +72,130 @@ namespace CDEngine.BaseClasses.Net45.Tests
             TheCommCore.PublishCentral(testMsg, true);
             TheCommonUtils.SleepOneEye(5000, 1000);
             Assert.That(numberOfMessages, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ABlobRequest_ReadsFilesInClientBinOnly()
+        {
+            var outside = Path.Combine(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory, "cdeoutside.txt");
+            var inside = Path.Combine(ClientBin, "cdeinside.txt");
+            Directory.CreateDirectory(ClientBin);
+            File.WriteAllText(outside, "outside");
+            File.WriteAllText(inside, "inside");
+            try
+            {
+                foreach (var name in NamesOutsideClientBin(outside))
+                {
+                    Assert.That(TheCDEngines.MyContentEngine.GetBlob(name, null, false)?.BlobData, Is.Null, name);
+                    Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Null, name);
+                }
+                Assert.That(TheCDEngines.MyContentEngine.GetBlob("cdeinside.txt", null, false)?.BlobData, Is.EqualTo(Encoding.UTF8.GetBytes("inside")));
+            }
+            finally
+            {
+                File.Delete(outside);
+                File.Delete(inside);
+            }
+        }
+
+        [Test]
+        public void AFilePush_WritesFilesInClientBinOnly()
+        {
+            var root = TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory;
+            var inside = Path.Combine(ClientBin, "cdepushed.txt");
+            try
+            {
+                foreach (var name in NamesOutsideClientBin(Path.Combine(root, "cdeoutside.txt")))
+                    Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "pushed"), new[] { "CDE_FILEPUSH", name }, null), Is.Null, name);
+                Assert.That(Directory.GetFiles(root, "cdeoutside*"), Is.Empty);
+
+                TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "pushed"), new[] { "CDE_FILEPUSH", "cdepushed.txt" }, null);
+                Assert.That(File.ReadAllText(inside), Is.EqualTo("pushed"));
+            }
+            finally
+            {
+                foreach (var file in Directory.GetFiles(root, "cdeoutside*"))
+                    File.Delete(file);
+                File.Delete(inside);
+            }
+        }
+
+        [Test]
+        public void ACloudNode_IgnoresFilePushAndProvisioning()
+        {
+            var contentService = TheCDEngines.MyContentEngine;
+            var pushed = Path.Combine(ClientBin, "cdecloudpush.txt");
+            var provisioning = TheBaseAssets.MyCrypto.EncryptKV(new Dictionary<string, string> { ["cdeTestProvisioned"] = "true" });
+            WithScope(() =>
+            {
+                try
+                {
+                    // The second pass is the control: a node that is no cloud node writes the file
+                    foreach (var isCloudService in new[] { true, false })
+                    {
+                        TheBaseAssets.MyServiceHostInfo.IsCloudService = isCloudService;
+                        contentService.GetBaseEngine().ProcessMessage(new TSM(eEngineName.ContentService, "CDE_FILEPUSH:cdecloudpush.txt", "pushed"));
+                        Assert.That(File.Exists(pushed), Is.EqualTo(!isCloudService));
+                    }
+
+                    TheBaseAssets.MyServiceHostInfo.IsCloudService = true;
+                    contentService.HandleMessage(null, new TheProcessMessage { Message = new TSM(eEngineName.ContentService, "CDE_PROVISION_NODE") { PLB = provisioning } });
+                    Assert.That(TheBaseAssets.MySettings.GetSetting("cdeTestProvisioned"), Is.Null.Or.Empty);
+                }
+                finally
+                {
+                    TheBaseAssets.MyServiceHostInfo.IsCloudService = false;
+                    File.Delete(pushed);
+                }
+            });
+        }
+
+        [Test]
+        public void AScopeViolation_IsLoggedWithoutTheScope()
+        {
+            var foreignScope = TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(TheScopeManager.GenerateNewScopeID());
+            var message = new TheProcessMessage { Topic = $"{eEngineName.ContentService}@{foreignScope}", Message = new TSM(eEngineName.ContentService, "CDE_PING") };
+
+            WithScope(() => TheCDEngines.MyContentEngine.GetBaseEngine().ProcessMessage(message));
+
+            // The log is written asynchronously
+            Assert.That(ScopeViolationsInLog, Is.Not.Empty.After(5000, 50));
+            Assert.That(ScopeViolationsInLog(), Has.None.Contain("@"));
+        }
+
+        private static List<string> ScopeViolationsInLog()
+        {
+            return TheBaseAssets.MySYSLOG.MyMessageLog.MyMirrorCache.MyRecords.Values
+                .Select(entry => entry.Message?.TXT)
+                .Where(text => text?.StartsWith("Scope Violation") == true)
+                .ToList();
+        }
+
+        // The test host runs without a scope. Gives it one for the action, without the scope event that restarts the routes of the host
+        private static void WithScope(Action action)
+        {
+            var scopeManager = (TheDefaultScopeManager)TheBaseAssets.MyScopeManager;
+            var (scopeId, isScopingEnabled) = (scopeManager.ScopeID, scopeManager.IsScopingEnabled);
+            scopeManager.ScopeID = scopeManager.GetRealScopeIDFromEasyID(TheScopeManager.GenerateNewScopeID());
+            scopeManager.IsScopingEnabled = true;
+            try
+            {
+                action();
+            }
+            finally
+            {
+                scopeManager.ScopeID = scopeId;
+                scopeManager.IsScopingEnabled = isScopingEnabled;
+            }
+        }
+
+        private static string ClientBin => Path.Combine(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory, "ClientBin");
+
+        // Names that leave ClientBin: relative, in front of a ';' suffix, and rooted
+        private static string[] NamesOutsideClientBin(string outsideFile)
+        {
+            var rooted = "/" + outsideFile.Substring(Path.GetPathRoot(outsideFile).Length - 1);
+            return new[] { "../cdeoutside.txt", "../cdeoutside.txt;x.png", rooted };
         }
 
         [SetUp]

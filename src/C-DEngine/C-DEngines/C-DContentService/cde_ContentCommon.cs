@@ -644,6 +644,7 @@ namespace nsCDEngine.Engines.ContentService
                     TheBaseAssets.MyApplication?.MyISMRoot?.RestartOrWipe(true, true, pMsg?.Message?.PLB, pMsg?.Message?.PLS);
                     break;
                 case "CDE_PROVISION_NODE":
+                    if (TheBaseAssets.MyServiceHostInfo.IsCloudService) return;
                     TheCDESettings.ParseProvisioning(pMsg?.Message?.PLB, false, true);
                     TheQueuedSenderRegistry.ReinitCloudRoutes();
                     break;
@@ -764,6 +765,8 @@ namespace nsCDEngine.Engines.ContentService
             string AssFile = tBlobParts[0];
             if (tBlobParts[0].Contains("?"))
                 AssFile = tBlobParts[0].Substring(0, tBlobParts[0].IndexOf("?", StringComparison.Ordinal));
+            if (TheCommonUtils.cdeFixupFileNameInClientBin(AssFile) == null)
+                return new TheBlobData { HasErrors = true, ErrorMsg = "Access outside of ClientBin denied" };
             bool WasFound = true; 
             var tLastDate = BlobsNotHere.GetOrAdd(AssFile, (key) => { WasFound = false; return DateTimeOffset.Now; });
             if (WasFound)
@@ -918,6 +921,8 @@ namespace nsCDEngine.Engines.ContentService
 
             if (tData == null || tData.BlobData == null) //NEW Beta3: BlobData Test here
                 tData = ProcessBlobRequest(tTSM, sinkBlobReturn, true);
+            if (tData?.HasErrors == true && tData.BlobData == null) //a refused name is not requested from other nodes
+                return tData;
 
             if (tData == null && DoPublishRequest)
             {
