@@ -1587,6 +1587,7 @@ namespace nsCDEngine.Communication
                     else
                         pRequestData.SessionState.SScopeID = null;
                 }
+                tSend.TakeScopeOfValidatedSession(pRequestData.SessionState);
                 tRes.AT = TheBaseAssets.MyServiceHostInfo.ApplicationTitle;
                 tRes.MCS = TheBaseAssets.MyServiceHostInfo.MainConfigScreen;
                 tRes.PS = tQ?.ContainsKey("PS") == true ? tQ["PS"] : TheCDEngines.MyNMIService.MyNMIModel.MainDashboardScreen.ToString();
