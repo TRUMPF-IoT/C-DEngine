@@ -15,7 +15,11 @@ jobs:
 
     runs-on: windows-latest
 
-    env: 
+    permissions:
+      contents: read
+      id-token: write # NuGet Trusted Publishing: NuGet/login exchanges the GitHub OIDC token for a short-lived nuget.org API key
+
+    env:
         cdePackagerCheckOverwrite : true
         CDE_KVU: ${{secrets.CDE_KVU}}
         CDE_KVI: ${{secrets.CDE_KVI}}
@@ -39,11 +43,6 @@ jobs:
         dotnet-version: |
           10.0.x
           11.0.x
-        source-url: https://api.nuget.org/v3/index.json
-        config-file: .\nuget.config
-        owner: ${{secrets.NUGETORG_APIKEY_OWNER}}
-      env:
-        NUGET_AUTH_TOKEN: ${{secrets.NUGETORG_APIKEY}}
 
     - name: Install GitVersion
       uses: gittools/actions/gitversion/setup@v3
@@ -128,19 +127,33 @@ jobs:
         pip3 install --user "reuse[charset-normalizer]"
         reuse lint
 
+    - name: NuGet login (Trusted Publishing)
+      # Only publish if the commit was tagged
+      if: steps.gitversion.outputs.VersionSourceSha == steps.gitversion.outputs.Sha
+      id: nuget-login
+      # Requests the short-lived API key (valid 1 hour) right before the push steps that use it
+      uses: NuGet/login@v1
+      with:
+        # nuget.org profile name (not the e-mail address) of the user who created the Trusted Publishing policy
+        user: ${{secrets.NUGET_USER}}
+
     - name: Push NuGet Packages
       # Only publish if the commit was tagged
       if: steps.gitversion.outputs.VersionSourceSha == steps.gitversion.outputs.Sha
+      env:
+        NUGET_API_KEY: ${{steps.nuget-login.outputs.NUGET_API_KEY}}
       # this should work, but doesn't:
       #run: dotnet nuget push './artifacts/**/*.nupkg' -s Source -k ${{secrets.GITHUB_TOKEN}}
       # workaround:
       # --no-symbols: don't implicitly push the .snupkg here; symbols are pushed in a separate, non-blocking step below
       # --skip-duplicate: a retry after a partially successful push must not fail with 409 Conflict
-      run: "Get-ChildItem ./artifacts/*.nupkg -File -Recurse | Foreach { $retryCount=0; do { if ($retryCount -gt 0) {start-sleep 30}; dotnet nuget push $_.fullname -s https://api.nuget.org/v3/index.json -k ${{secrets.NUGETORG_APIKEY}} --no-symbols --skip-duplicate; $retryCount = $retryCount + 1 } while (($retryCount -lt 10) -and ($LastExitCode -ne 0)); if ($retryCount -ge 10) { throw(\"Error pushing to NuGet: \"+$LastExitCode) } }"
+      run: "Get-ChildItem ./artifacts/*.nupkg -File -Recurse | Foreach { $retryCount=0; do { if ($retryCount -gt 0) {start-sleep 30}; dotnet nuget push $_.fullname -s https://api.nuget.org/v3/index.json -k $env:NUGET_API_KEY --no-symbols --skip-duplicate; $retryCount = $retryCount + 1 } while (($retryCount -lt 10) -and ($LastExitCode -ne 0)); if ($retryCount -ge 10) { throw(\"Error pushing to NuGet: \"+$LastExitCode) } }"
 
     - name: Push NuGet Symbol Packages
       # Only publish if the commit was tagged
       if: steps.gitversion.outputs.VersionSourceSha == steps.gitversion.outputs.Sha
       # Symbol package upload failures must not fail the release: the .nupkg is already published at this point
       continue-on-error: true
-      run: "Get-ChildItem ./artifacts/*.snupkg -File -Recurse | Foreach { $retryCount=0; do { if ($retryCount -gt 0) {start-sleep 30}; dotnet nuget push $_.fullname -s https://api.nuget.org/v3/index.json -k ${{secrets.NUGETORG_APIKEY}} --skip-duplicate; $retryCount = $retryCount + 1 } while (($retryCount -lt 3) -and ($LastExitCode -ne 0)); if ($retryCount -ge 3) { Write-Warning (\"Error pushing symbol package to NuGet: \"+$LastExitCode) } }"
+      env:
+        NUGET_API_KEY: ${{steps.nuget-login.outputs.NUGET_API_KEY}}
+      run: "Get-ChildItem ./artifacts/*.snupkg -File -Recurse | Foreach { $retryCount=0; do { if ($retryCount -gt 0) {start-sleep 30}; dotnet nuget push $_.fullname -s https://api.nuget.org/v3/index.json -k $env:NUGET_API_KEY --skip-duplicate; $retryCount = $retryCount + 1 } while (($retryCount -lt 3) -and ($LastExitCode -ne 0)); if ($retryCount -ge 3) { Write-Warning (\"Error pushing symbol package to NuGet: \"+$LastExitCode) } }"
