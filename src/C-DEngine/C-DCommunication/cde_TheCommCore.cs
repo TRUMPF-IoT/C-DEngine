@@ -905,6 +905,7 @@ namespace nsCDEngine.Communication
                         if (LogOk)
                         {
                             TheBaseAssets.MySession.WriteSession(pRequestData?.SessionState);
+                            tSend?.TakeScopeOfValidatedSession(pRequestData?.SessionState);
                             tSidRes = string.Format("LOGIN_SUCCESS:{0}:{1}:{2}", TheUserManager.GetUserHomeScreen(pRequestData?.SessionState, tUser), tUser.Name, tUser.GetUserPrefString());
                         }
                     }
@@ -936,6 +937,8 @@ namespace nsCDEngine.Communication
                 tSubs += $";{TheBaseAssets.MyScopeManager.AddScopeID(TheCommonUtils.CListToString(lists, ";"), false)}";
                 tSend.Subscribe(tSubs);
             }
+            // On a node without a scope of its own the user brings the scope
+            tSend.TakeScopeOfValidatedSession(pRequestData?.SessionState);
             return tLogRes;
         }
 
@@ -1013,6 +1016,9 @@ namespace nsCDEngine.Communication
                                 TheBaseAssets.MySession.RemoveSessionsByDeviceID(pRequestData.DeviceID, pRequestData.SessionState.cdeMID);
                             }
                             tSend.MyTargetNodeChannel.MySessionState ??= pRequestData.SessionState;
+                            // A browser or app whose QSender went away keeps the scope its login gave its session
+                            if (TheCommonUtils.IsDeviceSenderType(tSenderType))   //IDST-OK: Only browsers and apps get their scope from a login
+                                tSend.TakeScopeOfValidatedSession(tSend.MyTargetNodeChannel.MySessionState);
                         }
                     }
                     else

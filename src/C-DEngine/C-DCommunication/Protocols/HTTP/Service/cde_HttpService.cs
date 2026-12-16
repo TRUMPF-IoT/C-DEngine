@@ -497,10 +497,10 @@ namespace nsCDEngine.Communication.HttpService
                         pRequestData.AllowStatePush = false;
                         break;
                     case "/CDEDIAG.ASPX":
+                        if (!IsTokenValid(pRequestData, tQ))
+                            break;
                         if (!RemoteLoad(pRequestData, tQ))
                         {
-                            if (!IsTokenValid(pRequestData, tQ))
-                                break;
                             if (tQ != null)
                             {
                                 tQ.TryGetValue("FLUSH", out string InKey);
@@ -527,10 +527,10 @@ namespace nsCDEngine.Communication.HttpService
                         pRequestData.AllowStatePush = false;
                         break;
                     case "/CDEHSI.ASPX":
+                        if (!IsTokenValid(pRequestData, tQ))
+                            break;
                         if (!RemoteLoad(pRequestData, tQ))
                         {
-                            if (!IsTokenValid(pRequestData, tQ))
-                                break;
                             pRequestData.ResponseBufferStr = cdeStatus.RenderHostServiceInfo(true, pRequestData);
                             pRequestData.ResponseBufferStr += cdeStatus.AddHTMLFooter;
                             pRequestData.ResponseBuffer = TheCommonUtils.CUTF8String2Array(pRequestData.ResponseBufferStr);
@@ -541,10 +541,10 @@ namespace nsCDEngine.Communication.HttpService
                         break;
                     case "/CDEKPIS.ASPX":
                         bool DoReset = false;
+                        if (!IsTokenValid(pRequestData, tQ))
+                            break;
                         if (!RemoteLoad(pRequestData, tQ))
                         {
-                            if (!IsTokenValid(pRequestData, tQ))
-                                break;
                             if (tQ != null)
                             {
                                 DoReset = tQ.TryGetValue("RESET", out string InTopicRes);
@@ -561,10 +561,10 @@ namespace nsCDEngine.Communication.HttpService
                         {
                             TSM tgetServiceInfo = new (eEngineName.ContentService, "CDE_GET_SERVICEINFO", Query);
 
+                            if (!IsTokenValid(pRequestData, tQ))
+                                break;
                             if (!RemoteLoad(pRequestData, tQ))
                             {
-                                if (!IsTokenValid(pRequestData, tQ))
-                                    break;
                                 TheCDEngines.MyContentEngine.HandleMessage(null, new TheProcessMessage(tgetServiceInfo, (r) =>
                                      {
                                          pRequestData.ResponseBufferStr = r.PLS;
@@ -604,10 +604,10 @@ namespace nsCDEngine.Communication.HttpService
                                 Force = tQ.ContainsKey("FORCE");
                                 statusOptions.ShowQueueContent = tQ.ContainsKey("QUEUE");
                             }
+                            if (!IsTokenValid(pRequestData, tQ))
+                                break;
                             if (!RemoteLoad(pRequestData, tQ))
                             {
-                                if (!IsTokenValid(pRequestData, tQ))
-                                    break;
                                 if (TheBaseAssets.MyServiceHostInfo.IsCloudService || Force || DateTimeOffset.Now.Subtract(LastCdeStatusTime).TotalSeconds > 30)
                                 {
                                     string InTopic = "";
@@ -770,26 +770,35 @@ namespace nsCDEngine.Communication.HttpService
         internal static bool IsTokenValid(TheRequestData pData, Dictionary<string, string> tQ)
         {
             string token = TheBaseAssets.MySettings.GetSetting("StatusToken");
-            if ((string.IsNullOrEmpty(token) && !TheBaseAssets.MyServiceHostInfo.IsCloudService) || (tQ != null && tQ.ContainsKey(token?.ToUpperInvariant()))) //new in 4.0121 - StatusToken in cdeAppConfig blocks cdestatus.aspx access if token was not added to URL
+            // A cloud node without StatusToken shows these pages to nobody
+            if ((string.IsNullOrEmpty(token) && !TheBaseAssets.MyServiceHostInfo.IsCloudService) || (!string.IsNullOrEmpty(token) && tQ != null && tQ.ContainsKey(token.ToUpperInvariant()))) //new in 4.0121 - StatusToken in cdeAppConfig blocks cdestatus.aspx access if token was not added to URL
                 return true;
             pData.StatusCode = 404;
             pData.ResponseBuffer = TheCommonUtils.CUTF8String2Array("Access denied");
             return false;
         }
 
+        // Loads a diagnostic page from the node named in NID. Callers check the StatusToken first.
         internal static bool RemoteLoad(TheRequestData pRequestData, Dictionary<string, string> tQ)
         {
-            if (tQ != null && tQ.ContainsKey("NID") && TheCommonUtils.CGuid(tQ["NID"]) != TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID)
+            if (tQ == null || !tQ.TryGetValue("NID", out string tNodeID) || TheCommonUtils.CGuid(tNodeID) == TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID)
+                return false;
+            // A cloud node passes no diagnostic page on to the nodes of its customers: the StatusToken of the cloud
+            // node is no permission for their pages
+            if (TheBaseAssets.MyServiceHostInfo.IsCloudService)
             {
-                if (tQ.ContainsKey("SID"))
-                    pRequestData.SessionState.SScopeID = TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(tQ["SID"]);
-                else
-                    pRequestData.SessionState.SScopeID = TheBaseAssets.MyScopeManager.GetScrambledScopeID();     //GRSI: rare
-                cdeStreamFile(pRequestData, true, 10, TheCommonUtils.CGuid(tQ["NID"]),true);
-                pRequestData.ResponseBuffer ??= TheCommonUtils.CUTF8String2Array("Node did not respond");
+                pRequestData.StatusCode = 404;
+                pRequestData.ResponseBuffer = TheCommonUtils.CUTF8String2Array("Access denied");
                 return true;
             }
-            return false;
+            // The scope is for this request only. In the session it would scope the QSender of a browser with the same
+            // session and the telegrams of that browser.
+            string tSScopeID = tQ.TryGetValue("SID", out string tEasyScope)
+                ? TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(tEasyScope)
+                : TheBaseAssets.MyScopeManager.GetScrambledScopeID();     //GRSI: rare
+            cdeStreamFile(pRequestData, true, 10, TheCommonUtils.CGuid(tNodeID), true, tSScopeID);
+            pRequestData.ResponseBuffer ??= TheCommonUtils.CUTF8String2Array("Node did not respond");
+            return true;
         }
 
         internal static void ProcessAfterInterceptors(TheRequestData pRequestData, bool ProcessWRIntercept)
@@ -831,7 +840,8 @@ namespace nsCDEngine.Communication.HttpService
 
         #region BLOBLOADERS
         internal static cdeConcurrentDictionary<string, DateTimeOffset> IsStreaming = new ();
-        internal static void cdeStreamFile(TheRequestData pRequest, bool IsSynchron, long pCacheTime, Guid pTargetNode, bool IncludeTRD = false)
+        // pSScopeID, if set, is the scope to load the file in instead of the one of the session
+        internal static void cdeStreamFile(TheRequestData pRequest, bool IsSynchron, long pCacheTime, Guid pTargetNode, bool IncludeTRD = false, string pSScopeID = null)
         {
             if (pRequest.cdeRealPage.Length < 2) return;
             string htmlFile = pRequest.cdeRealPage.Substring(1);
@@ -859,12 +869,17 @@ namespace nsCDEngine.Communication.HttpService
                 return;
             }
             string tSScopeID = "";
-            if (pRequest.SessionState?.SScopeID==null && pRequest.RequestUri?.Query?.StartsWith("?SID=")==true)
+            if (pSScopeID != null)
+                tSScopeID = pSScopeID;
+            else
             {
-                var tSessionID=TheBaseAssets.MyScopeManager.GetSessionIDFromISB(pRequest.RequestUri.Query.Substring(5));
-                TheBaseAssets.MySession.GetSessionState(TheCommonUtils.CGuid(tSessionID), pRequest, true);
+                if (pRequest.SessionState?.SScopeID == null && pRequest.RequestUri?.Query?.StartsWith("?SID=") == true)
+                {
+                    var tSessionID = TheBaseAssets.MyScopeManager.GetSessionIDFromISB(pRequest.RequestUri.Query.Substring(5));
+                    TheBaseAssets.MySession.GetSessionState(TheCommonUtils.CGuid(tSessionID), pRequest, true);
+                }
+                if (pRequest.SessionState != null) tSScopeID = pRequest.SessionState.SScopeID;
             }
-            if (pRequest.SessionState != null) tSScopeID = pRequest.SessionState.SScopeID;
             if (IncludeTRD && string.IsNullOrEmpty(tSScopeID))
                 tSScopeID = TheBaseAssets.MyScopeManager.GetScrambledScopeID();     //GRSI: rare
             do
