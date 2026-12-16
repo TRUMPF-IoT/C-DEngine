@@ -68,7 +68,8 @@ namespace nsCDEngine.Communication
             {
                 localIP = Discovery.TheNetworkInfo.GetIPAddress(false).ToString();
             }
-            catch {
+            catch
+            {
                 //ignored
             }
             string tTRGTSRV = MySite.TrgtSrv;
@@ -78,13 +79,14 @@ namespace nsCDEngine.Communication
                 if (!string.IsNullOrEmpty(debRGTSRV) && !string.IsNullOrEmpty(localIP) && (localIP.Substring(0, 7).Equals("192.168") || localIP.Substring(0, 5).Equals("127.0")))
                     tTRGTSRV = debRGTSRV;
             }
-            catch {
+            catch
+            {
                 //ignored
             }
 
             if (strAcceptLanguage.Length > 10) strAcceptLanguage = strAcceptLanguage.Substring(0, 10);
 
-            TheSessionState pSession = new ();
+            TheSessionState pSession = new();
             if (pSessionID != Guid.Empty)
                 pSession.cdeMID = pSessionID;
             try
@@ -115,7 +117,7 @@ namespace nsCDEngine.Communication
                     if (string.IsNullOrEmpty(pSession.InitReferer) && pRequest.Header != null)
                     {
                         pSession.InitReferer = pRequest.Header.cdeSafeGetValue("Referer");
-                        if (string.IsNullOrEmpty(pSession.TETO) && pSession.InitReferer?.Length>1)
+                        if (string.IsNullOrEmpty(pSession.TETO) && pSession.InitReferer?.Length > 1)
                         {
                             string[] tP = pSession.InitReferer.Split('?');
                             if (tP?.Length > 1 && tP[1].StartsWith("TETO="))
@@ -142,7 +144,7 @@ namespace nsCDEngine.Communication
         }
 
         // order is in trust/use order top to bottom
-        private static readonly List<string> s_HeaderItems = new () {
+        private static readonly List<string> s_HeaderItems = new() {
             "REMOTE_ADDR",
             "HTTP_CLIENT_IP",
             "HTTP_X_FORWARDED_FOR",
@@ -157,8 +159,8 @@ namespace nsCDEngine.Communication
         internal TheSessionState ValidateSEID(Guid pSEID)
         {
             if (pSEID == Guid.Empty) return null;
-            var tS=MySessionStates.MyMirrorCache.GetEntryByID(pSEID);
-            if (tS?.HasExpired==true)
+            var tS = MySessionStates.MyMirrorCache.GetEntryByID(pSEID);
+            if (tS?.HasExpired == true)
                 tS = null;
             return tS;
         }
@@ -178,16 +180,6 @@ namespace nsCDEngine.Communication
             return false;
         }
 
-        internal TheSessionState GetSessionIDByDeviceID(Guid pDeviceID)
-        {
-            if (pDeviceID == Guid.Empty) return null;
-            List<TheSessionState> tList = MySessionStates.MyMirrorCache.GetEntriesByFunc(a => a.MyDevice.Equals(pDeviceID));
-            if (tList.Count > 1)
-                TheBaseAssets.MySYSLOG.WriteToLog(1236, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("SSM", $"GetSession By Device Too Many Found {tList.Count}", eMsgLevel.l6_Debug));
-            if (tList.Count > 0)
-                return tList[0];
-            return null;
-        }
         internal TheSessionState[] GetSessionsIDByDeviceID(Guid pDeviceID)
         {
             if (pDeviceID == Guid.Empty) return null;
@@ -195,7 +187,7 @@ namespace nsCDEngine.Communication
         }
         internal List<TheSessionState> ExpireSessionByDeviceID(Guid pDeviceID, Guid pExceptID)
         {
-            return MySessionStates?.MyMirrorCache?.GetEntriesByFunc(a => a.MyDevice.Equals(pDeviceID) && (pExceptID == Guid.Empty || a.cdeMID!=pExceptID)).Select(c => { c.HasExpired = true; return c; }).ToList();
+            return MySessionStates?.MyMirrorCache?.GetEntriesByFunc(a => a.MyDevice.Equals(pDeviceID) && (pExceptID == Guid.Empty || a.cdeMID != pExceptID)).Select(c => { c.HasExpired = true; return c; }).ToList();
         }
         internal TheSessionState GetOrCreateSessionState(Guid pSessionID, TheRequestData pRequest)
         {
@@ -212,21 +204,20 @@ namespace nsCDEngine.Communication
             {
                 if (Guid.Empty != pSessionID)
                     pRequestData.SessionState = ValidateSEID(pSessionID);   //Measure Frequency
-                if (pRequestData.SessionState == null)
+                // The DeviceID of a request comes from its cdeDeviceID header, which nothing checks: it neither finds the
+                // session of a node nor binds a new one to it. Only a connect that CreateSenderFromISB accepted does that.
+                if (pRequestData.SessionState == null && !NoCreate)
                 {
-                    pRequestData.SessionState = GetSessionIDByDeviceID(pRequestData.DeviceID);
-                    if (pRequestData.SessionState == null && !NoCreate)
-                    {
-                        TheBaseAssets.MySYSLOG.WriteToLog(1234, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("SSM", $"SESS: Creating new Session for {pRequestData.cdeRealPage}"));
-                        pRequestData.SessionState = CreateSession(pRequestData, pSessionID);
-                        if (pRequestData.SessionState.StateCookies == null) pRequestData.SessionState.StateCookies = new cdeConcurrentDictionary<string, string>();
-                        if (pRequestData.SessionState.StateCookies.ContainsKey(MySite.cdeMID.ToString() + "CDESEID"))
-                            pRequestData.SessionState.StateCookies[MySite.cdeMID.ToString() + "CDESEID"] = TheCommonUtils.cdeEscapeString(TheCommonUtils.cdeEncrypt(TheCommonUtils.CStr(pRequestData.SessionState.cdeMID), TheBaseAssets.MySecrets.GetAI()));   //3.083: Must use SecureID
-                        else
-                            pRequestData.SessionState.StateCookies.TryAdd(MySite.cdeMID.ToString() + "CDESEID", TheCommonUtils.cdeEscapeString(TheCommonUtils.cdeEncrypt(TheCommonUtils.CStr(pRequestData.SessionState.cdeMID), TheBaseAssets.MySecrets.GetAI()))); //3.083: Must use SecureID
-                        WriteSession(pRequestData.SessionState);
-                        IsNewState = true;
-                    }
+                    TheBaseAssets.MySYSLOG.WriteToLog(1234, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("SSM", $"SESS: Creating new Session for {pRequestData.cdeRealPage}"));
+                    pRequestData.SessionState = CreateSession(pRequestData, pSessionID);
+                    pRequestData.SessionState.MyDevice = Guid.Empty;
+                    if (pRequestData.SessionState.StateCookies == null) pRequestData.SessionState.StateCookies = new cdeConcurrentDictionary<string, string>();
+                    if (pRequestData.SessionState.StateCookies.ContainsKey(MySite.cdeMID.ToString() + "CDESEID"))
+                        pRequestData.SessionState.StateCookies[MySite.cdeMID.ToString() + "CDESEID"] = TheCommonUtils.cdeEscapeString(TheCommonUtils.cdeEncrypt(TheCommonUtils.CStr(pRequestData.SessionState.cdeMID), TheBaseAssets.MySecrets.GetAI()));   //3.083: Must use SecureID
+                    else
+                        pRequestData.SessionState.StateCookies.TryAdd(MySite.cdeMID.ToString() + "CDESEID", TheCommonUtils.cdeEscapeString(TheCommonUtils.cdeEncrypt(TheCommonUtils.CStr(pRequestData.SessionState.cdeMID), TheBaseAssets.MySecrets.GetAI()))); //3.083: Must use SecureID
+                    WriteSession(pRequestData.SessionState);
+                    IsNewState = true;
                 }
             }
             catch (Exception e)
@@ -289,7 +280,7 @@ namespace nsCDEngine.Communication
                     TheUserManager.RemoveTempUser(pState.CID);
                 TheQueuedSender tQSend = TheQueuedSenderRegistry.GetSenderBySEID(pState.cdeMID);
                 if (tQSend != null)
-                    tQSend.FireSenderProblem(new TheRequestData() {ErrorDescription = "1500:Session for this QSender expired"});
+                    tQSend.FireSenderProblem(new TheRequestData() { ErrorDescription = "1500:Session for this QSender expired" });
             }
         }
 
@@ -369,7 +360,7 @@ namespace nsCDEngine.Communication
             MySessionStates.UpdateID(pState.cdeMID, pNewID);
         }
 
-        private readonly object MySessionStateLock = new ();
+        private readonly object MySessionStateLock = new();
         internal object GetLock()
         {
             return MySessionStateLock; //LOCK-REVIEW: no longer in StorageMirror - SessionManager has its own lock now
@@ -379,13 +370,13 @@ namespace nsCDEngine.Communication
         public void LogSession(Guid pSessionID, string pUrl, string pBrowser, string pBrowserDesc, string pRef, string pCustomData)
         {
             if (TheCDEngines.MyIStorageService == null) return;
-            if (EnableLogSession==null)
+            if (EnableLogSession == null)
             {
-                EnableLogSession=TheCommonUtils.CBool(TheBaseAssets.MySettings.GetSetting("EnableSessionLogging"));
+                EnableLogSession = TheCommonUtils.CBool(TheBaseAssets.MySettings.GetSetting("EnableSessionLogging"));
             }
             if (EnableLogSession != true)
                 return;
-            TheSessionState pSess = new ()
+            TheSessionState pSess = new()
             {
                 cdeMID = pSessionID,
                 CurrentURL = pUrl,
@@ -425,7 +416,7 @@ namespace nsCDEngine.Communication
 
         public string GetSessionLog()
         {
-            StringBuilder retString =new($"<div class=\"cdeInfoBlock\" style=\"clear:both; max-width:1570px; width:initial; \"><div class=\"cdeInfoBlockHeader cdeInfoBlockHeaderText\" id=\"sessionLog\">Session Log: ({MySessionStates.Count}) ");
+            StringBuilder retString = new($"<div class=\"cdeInfoBlock\" style=\"clear:both; max-width:1570px; width:initial; \"><div class=\"cdeInfoBlockHeader cdeInfoBlockHeaderText\" id=\"sessionLog\">Session Log: ({MySessionStates.Count}) ");
             retString.Append($"<a download =\"SessionLog_{TheCommonUtils.GetMyNodeName()}.csv\" href=\"#\" class=\'cdeExportLink\' onclick=\"return ExcellentExport.csv(this, 'sessionLogTable');\">(Export as CSV)</a></div>");
             List<string> tSessions = MySessionStates.TheKeys;
             string tFont;
@@ -456,12 +447,12 @@ namespace nsCDEngine.Communication
                 retString.Append($"<tr {tFont}>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{tSession.cdeMID}</td>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{TheCommonUtils.GetDeviceIDML(tSession.MyDevice)}</td>");
-                retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:center;\">{TheCommonUtils.GetDateTimeString(tSession.LastAccess,-1)}</td>");
-                retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:center;\">{TheCommonUtils.GetDateTimeString(tSession.EndTime,-1)}</td>");
+                retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:center;\">{TheCommonUtils.GetDateTimeString(tSession.LastAccess, -1)}</td>");
+                retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:center;\">{TheCommonUtils.GetDateTimeString(tSession.EndTime, -1)}</td>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{tSession.Browser} {tSession.BrowserDesc}</td>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"max-width:200px; width: 200px;\"><div class=\"cdeClip\" style=\"max-height:100px; overflow-y:auto;\">{tSession.CurrentURL}</div></td>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{tSession.RemoteAddress}</td>");
-                retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{(tSession.CID==Guid.Empty?"Not Set":tSession.CID.ToString().Substring(0,4))}</td>");
+                retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{(tSession.CID == Guid.Empty ? "Not Set" : tSession.CID.ToString().Substring(0, 4))}</td>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{(string.IsNullOrEmpty(tSession.SScopeID) ? "Not Set" : cdeStatus.GetSScopeHashML(tSession.SScopeID))}</td>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"max-width:400px; width: 400px;\"><div class=\"cdeClip\" style=\"max-height:100px; overflow-y:auto;\">{tSession.UserAgent}</div></td>");
                 retString.Append("</tr>");
@@ -476,7 +467,7 @@ namespace nsCDEngine.Communication
 
         internal List<Guid> GetCurrentUsers()
         {
-            List<Guid> tUsers = new ();
+            List<Guid> tUsers = new();
             List<string> tSessions = MySessionStates?.TheKeys;
             if (tSessions == null || tSessions.Count == 0) return new();
             foreach (string tKey in tSessions)
@@ -493,7 +484,7 @@ namespace nsCDEngine.Communication
         public List<string> GetSessionLogList()
         {
             List<TheSessionState> tSessions = MySessionStates.TheValues;
-            List<string> loglist = new ();
+            List<string> loglist = new();
             foreach (TheSessionState tSession in tSessions)
             {
                 loglist.Add(tSession.ToString());
