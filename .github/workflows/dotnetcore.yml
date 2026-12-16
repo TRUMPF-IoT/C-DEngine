@@ -17,7 +17,10 @@ jobs:
 
     permissions:
       contents: read
-      id-token: write # NuGet Trusted Publishing: NuGet/login exchanges the GitHub OIDC token for a short-lived nuget.org API key
+
+    outputs:
+      # Only publish if the commit was tagged
+      publish: ${{steps.gitversion.outputs.VersionSourceSha == steps.gitversion.outputs.Sha}}
 
     env:
         cdePackagerCheckOverwrite : true
@@ -127,9 +130,25 @@ jobs:
         pip3 install --user "reuse[charset-normalizer]"
         reuse lint
 
+  publish-nuget:
+    # A separate job, so a failed push does not block the GitHub release below,
+    # and "Re-run failed jobs" repeats only the push without rebuilding and re-signing
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+
+    runs-on: windows-latest
+
+    permissions:
+      id-token: write # NuGet Trusted Publishing: NuGet/login exchanges the GitHub OIDC token for a short-lived nuget.org API key
+
+    steps:
+    - name: Download artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: C-DEngine
+        path: ./artifacts
+
     - name: NuGet login (Trusted Publishing)
-      # Only publish if the commit was tagged
-      if: steps.gitversion.outputs.VersionSourceSha == steps.gitversion.outputs.Sha
       id: nuget-login
       # Requests the short-lived API key (valid 1 hour) right before the push steps that use it
       uses: NuGet/login@v1
@@ -138,8 +157,6 @@ jobs:
         user: ${{secrets.NUGET_USER}}
 
     - name: Push NuGet Packages
-      # Only publish if the commit was tagged
-      if: steps.gitversion.outputs.VersionSourceSha == steps.gitversion.outputs.Sha
       env:
         NUGET_API_KEY: ${{steps.nuget-login.outputs.NUGET_API_KEY}}
       # this should work, but doesn't:
@@ -150,10 +167,43 @@ jobs:
       run: "Get-ChildItem ./artifacts/*.nupkg -File -Recurse | Foreach { $retryCount=0; do { if ($retryCount -gt 0) {start-sleep 30}; dotnet nuget push $_.fullname -s https://api.nuget.org/v3/index.json -k $env:NUGET_API_KEY --no-symbols --skip-duplicate; $retryCount = $retryCount + 1 } while (($retryCount -lt 10) -and ($LastExitCode -ne 0)); if ($retryCount -ge 10) { throw(\"Error pushing to NuGet: \"+$LastExitCode) } }"
 
     - name: Push NuGet Symbol Packages
-      # Only publish if the commit was tagged
-      if: steps.gitversion.outputs.VersionSourceSha == steps.gitversion.outputs.Sha
       # Symbol package upload failures must not fail the release: the .nupkg is already published at this point
       continue-on-error: true
       env:
         NUGET_API_KEY: ${{steps.nuget-login.outputs.NUGET_API_KEY}}
       run: "Get-ChildItem ./artifacts/*.snupkg -File -Recurse | Foreach { $retryCount=0; do { if ($retryCount -gt 0) {start-sleep 30}; dotnet nuget push $_.fullname -s https://api.nuget.org/v3/index.json -k $env:NUGET_API_KEY --skip-duplicate; $retryCount = $retryCount + 1 } while (($retryCount -lt 3) -and ($LastExitCode -ne 0)); if ($retryCount -ge 3) { Write-Warning (\"Error pushing symbol package to NuGet: \"+$LastExitCode) } }"
+
+  github-release:
+    # Attaches the NuGet packages to the GitHub release of the tag, so a tagged version
+    # can be downloaded even if it is not (yet) on nuget.org
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # create the release if it is missing and upload its assets
+
+    steps:
+    - name: Download artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: C-DEngine
+        path: ./artifacts
+
+    - name: Attach NuGet packages to GitHub release
+      env:
+        GH_TOKEN: ${{github.token}}
+        GH_REPO: ${{github.repository}}
+        TAG: ${{github.ref_name}}
+      run: |
+        shopt -s globstar nullglob
+        packages=(artifacts/**/*.nupkg artifacts/**/*.snupkg)
+        # Maintainers usually create the release together with the tag; create one only if it is missing
+        if ! gh release view "$TAG" > /dev/null 2>&1; then
+          prerelease=()
+          if [[ "$TAG" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$TAG" --verify-tag --title "C-DEngine $TAG" --generate-notes "${prerelease[@]}"
+        fi
+        # --clobber: a re-run replaces the assets instead of failing on existing names
+        gh release upload "$TAG" "${packages[@]}" --clobber
