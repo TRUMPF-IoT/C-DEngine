@@ -56,7 +56,7 @@ namespace nsCDEngine.Communication
         /// <param name="psinkNewRelayConnection">Event is fired when a new connection was established to the Relay</param>
         /// <param name="psinkConnectionDropped">Event is fired when a connection was dropped from the Relay</param>
         /// <param name="psinkNewSession">Event is fired when a new session for a connection was created</param>
-        public static void RegisterRelayEvents(Action<ICDEThing, TheChannelInfo> psinkNewRelayConnection, Action<ICDEThing, TheChannelInfo> psinkConnectionDropped=null,Action<TheSessionState> psinkNewSession=null)
+        public static void RegisterRelayEvents(Action<ICDEThing, TheChannelInfo> psinkNewRelayConnection, Action<ICDEThing, TheChannelInfo> psinkConnectionDropped = null, Action<TheSessionState> psinkNewSession = null)
         {
             if (psinkConnectionDropped != null)
             {
@@ -94,7 +94,7 @@ namespace nsCDEngine.Communication
         /// </summary>
         public static IHttpInterceptor MyHttpService;
         internal static HttpService.cdeMidiHttpService MyWebService;
-        internal static TheWSServer8 MyWebSockets8 ;
+        internal static TheWSServer8 MyWebSockets8;
         internal static bool ValidateServerCertificate(object sender, System.Security.Cryptography.X509Certificates.X509Certificate certificate,
                                                                     System.Security.Cryptography.X509Certificates.X509Chain chain,
                                                                     System.Net.Security.SslPolicyErrors sslPolicyErrors)
@@ -117,7 +117,7 @@ namespace nsCDEngine.Communication
             }
             var remainingPolicyErrors = sslPolicyErrors & ~(System.Net.Security.SslPolicyErrors.RemoteCertificateNotAvailable | System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch | System.Net.Security.SslPolicyErrors.RemoteCertificateChainErrors);
             return remainingPolicyErrors == System.Net.Security.SslPolicyErrors.None;
-       }
+        }
 
         internal static bool StartCommunications()
         {
@@ -219,10 +219,10 @@ namespace nsCDEngine.Communication
         /// handler if the ENG is a live engine on the current node</param>
         public static void PublishToOriginator(TSM sourceMessage, TSM TargetMessage, bool IncludeLocalNode)
         {
-            if (sourceMessage == null || TargetMessage==null) return;
+            if (sourceMessage == null || TargetMessage == null) return;
             TargetMessage.SID = sourceMessage.SID;
-            Guid tOrg=sourceMessage.GetOriginator();
-            if (tOrg==Guid.Empty) return;
+            Guid tOrg = sourceMessage.GetOriginator();
+            if (tOrg == Guid.Empty) return;
             TargetMessage.GRO = sourceMessage.ORG;
             Guid tOriginatorThing = sourceMessage.GetOriginatorThing();
             if (tOriginatorThing != Guid.Empty)
@@ -230,7 +230,7 @@ namespace nsCDEngine.Communication
                 TargetMessage.OWN = tOriginatorThing.ToString();
             }
 
-            var topicWithScope = TheBaseAssets.MyScopeManager.AddScopeID("CDE_SYSTEMWIDE;" + tOrg, sourceMessage.SID,ref sourceMessage.SID, true, false);
+            var topicWithScope = TheBaseAssets.MyScopeManager.AddScopeID("CDE_SYSTEMWIDE;" + tOrg, sourceMessage.SID, ref sourceMessage.SID, true, false);
             TheBaseAssets.MySYSLOG.WriteToLog(5060, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("TheCommCore", $"PublishToOriginator: {topicWithScope} {tOrg} {TargetMessage.SID} {sourceMessage.SID} {IncludeLocalNode}", eMsgLevel.l6_Debug, TSM.L(eDEBUG_LEVELS.VERBOSE) ? TargetMessage.TXT : TargetMessage?.ToString()), false);
             PublishCentral(topicWithScope, TargetMessage, false, null, IncludeLocalNode);
         }
@@ -271,7 +271,7 @@ namespace nsCDEngine.Communication
         public static void PublishToNode(Guid pTargetGuid, TSM TargetMessage)
         {
             if (TargetMessage == null || pTargetGuid == Guid.Empty) return;
-            if (TheBaseAssets.MyScopeManager?.IsScopingEnabled==true && string.IsNullOrEmpty(TargetMessage.SID))
+            if (TheBaseAssets.MyScopeManager?.IsScopingEnabled == true && string.IsNullOrEmpty(TargetMessage.SID))
             {
                 TheBaseAssets.MySYSLOG.WriteToLog(5060, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommCore", $"PublishToNode: No SID on TargetMessage TXT={TargetMessage.TXT}. PublishToOriginator from another node may not work correctly.", eMsgLevel.l2_Warning, ""), false);
             }
@@ -288,7 +288,7 @@ namespace nsCDEngine.Communication
                 }
             }
             else
-                PublishCentral(TheBaseAssets.MyScopeManager.AddScopeID("CDE_SYSTEMWIDE;" + pTargetGuid,true, TheBaseAssets.MyScopeManager.ScopeID), TargetMessage, false, null);
+                PublishCentral(TheBaseAssets.MyScopeManager.AddScopeID("CDE_SYSTEMWIDE;" + pTargetGuid, true, TheBaseAssets.MyScopeManager.ScopeID), TargetMessage, false, null);
         }
 
 
@@ -298,8 +298,8 @@ namespace nsCDEngine.Communication
         /// <param name="pTopics"></param>
         public static void SubscribeCentral(string pTopics)
         {
-            TSM TargetMessage = new (eEngineName.ContentService, "CDE_SUBSCRIBE", pTopics);
-            PublishCentral(TheBaseAssets.MyScopeManager.AddScopeID("CDE_SYSTEMWIDE",true, TheBaseAssets.MyScopeManager.ScopeID), TargetMessage, false, null);
+            TSM TargetMessage = new(eEngineName.ContentService, "CDE_SUBSCRIBE", pTopics);
+            PublishCentral(TheBaseAssets.MyScopeManager.AddScopeID("CDE_SYSTEMWIDE", true, TheBaseAssets.MyScopeManager.ScopeID), TargetMessage, false, null);
         }
 
         /// <summary>
@@ -320,7 +320,7 @@ namespace nsCDEngine.Communication
         {
             if (TargetMessage == null) return;
             TargetMessage.SetToServiceOnly(true);
-            PublishCentral(TargetMessage,IncludeLocalNode);
+            PublishCentral(TargetMessage, IncludeLocalNode);
         }
 
         /// <summary>
@@ -382,7 +382,7 @@ namespace nsCDEngine.Communication
         /// <param name="pMessage"></param>
         public static void PublishCentral(string pTopic, TSM pMessage)
         {
-            PublishCentral(pTopic, pMessage, true,null);
+            PublishCentral(pTopic, pMessage, true, null);
         }
         /// <summary>
         /// Use this method to send a message to all nodes in the solution that have an active subscription of the custom Scope for the pTopic
@@ -390,10 +390,10 @@ namespace nsCDEngine.Communication
         /// <param name="pTopic"></param>
         /// <param name="SScopeID">Scrambled ScopeID. Only if the Target Node is of this scope, it can receive the message</param>
         /// <param name="pMessage"></param>
-        public static void PublishCentral(string pTopic,string SScopeID, TSM pMessage)
+        public static void PublishCentral(string pTopic, string SScopeID, TSM pMessage)
         {
             if (pMessage == null) return;
-            pTopic = TheBaseAssets.MyScopeManager.AddScopeID(pTopic,SScopeID,ref pMessage.SID, true,false);
+            pTopic = TheBaseAssets.MyScopeManager.AddScopeID(pTopic, SScopeID, ref pMessage.SID, true, false);
             PublishCentral(pTopic, pMessage, false, null);
         }
 
@@ -406,10 +406,10 @@ namespace nsCDEngine.Communication
 #endif
 
                 var tEng = TheThingRegistry.GetBaseEngineAsThing(pMessage.ENG);
-                if (tEng?.HasRegisteredEvents("PublishCentraled")==true)
-                    tEng?.FireEvent("PublishCentraled",tEng, new TheProcessMessage { Topic = pTopic, Message = TSM.Clone(pMessage,false) }, true);
+                if (tEng?.HasRegisteredEvents("PublishCentraled") == true)
+                    tEng?.FireEvent("PublishCentraled", tEng, new TheProcessMessage { Topic = pTopic, Message = TSM.Clone(pMessage, false) }, true);
 
-                TheQueuedSenderRegistry.DoPublish(pTopic, pMessage,AddScopeToTopic, pLocalCallback, IsTrustedSender);
+                TheQueuedSenderRegistry.DoPublish(pTopic, pMessage, AddScopeToTopic, pLocalCallback, IsTrustedSender);
                 //return; // Must go through local as well
 #if !JC_COMMDEBUG
             }
@@ -435,7 +435,7 @@ namespace nsCDEngine.Communication
                 {
                     //New 4.0120: Teardown of any QSender that had an illegal request coming in
                     Guid tDID = TheCommonUtils.CGuid(tDeviceID);
-                    if (Guid.Empty!=tDID)
+                    if (Guid.Empty != tDID)
                     {
                         //New 7.111.3: Security Review by TRUMPF could lead unwanted Node Teardown. Validation still required
                         //var tSend=TheQueuedSenderRegistry.GetSenderByGuid(tDID);
@@ -488,7 +488,7 @@ namespace nsCDEngine.Communication
                     }
                     if (pRequestData.WebSocket == null || pRequestData.SessionState == null)
                     {
-                        if (tSessionID!=null)
+                        if (tSessionID != null)
                         {
                             if (tSessionID == Guid.Empty)
                             {
@@ -503,7 +503,7 @@ namespace nsCDEngine.Communication
                                         SendError("1701:Node blacklisted", pRequestData, eHttpStatusCode.AccessDenied);
                                         return IsValidISB;
                                     }
-                                    TheBaseAssets.MySession.RemoveSessionsByDeviceID(pRequestData.DeviceID, Guid.Empty);
+                                    // The sessions of the node go once CreateSenderFromISB accepted the connect
                                 }
                                 TheCDEKPIs.IncrementKPI(eKPINames.BruteDelay);
                                 //Security Fix: ID#770 - wait 200 ms before returning anything with error code to limit BruteForce
@@ -534,11 +534,18 @@ namespace nsCDEngine.Communication
                         pRequestData.SessionState.SiteVersion = tVersion;
                         pRequestData.SessionState.FID = tFID;
                     }
-                    if (tSenderType==cdeSenderType.CDE_JAVAJASON && pRequestData.SessionState!=null && pRequestData.SessionState.cdeMID!=tSessionID)
-                        TheBaseAssets.MySession.GetSessionState(TheCommonUtils.CGuid(tSessionID), pRequestData, !DoCreateNewSession);
-                    if (MyHttpService != null && TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage > 0 && pRequestData.SessionState?.CertScopes==null)
+                    if (tSenderType == cdeSenderType.CDE_JAVAJASON && pRequestData.SessionState != null && pRequestData.SessionState.cdeMID != tSessionID)
                     {
-                        List<string> tEasyScopes = new ();
+                        TheBaseAssets.MySession.GetSessionState(TheCommonUtils.CGuid(tSessionID), pRequestData, !DoCreateNewSession);
+                        if (pRequestData.SessionState == null)
+                        {
+                            SendError($"1703:No Valid Session Found for SessionID:{tSessionID} possibly expired - request terminated.", pRequestData, eHttpStatusCode.AccessDenied);
+                            return IsValidISB;
+                        }
+                    }
+                    if (MyHttpService != null && TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage > 0 && pRequestData.SessionState?.CertScopes == null)
+                    {
+                        List<string> tEasyScopes = new();
                         switch (TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage)
                         {
                             case 4: //Cert MUST contain scope - if that does not match the SCope in the connect TDM connection will be closed
@@ -564,21 +571,18 @@ namespace nsCDEngine.Communication
                             pRequestData.SessionState.CertScopes.Add(TheBaseAssets.MyScopeManager.GetRealScopeIDFromEasyID(tEZ));
                         }
                     }
-                    if (TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage > 2 && pRequestData.SessionState?.CertScopes?.Count==0
-                        && (tSenderType!=cdeSenderType.CDE_JAVAJASON || TheBaseAssets.MyServiceHostInfo.DisableNMI)
+                    if (TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage > 2 && pRequestData.SessionState?.CertScopes?.Count == 0
+                        && (tSenderType != cdeSenderType.CDE_JAVAJASON || TheBaseAssets.MyServiceHostInfo.DisableNMI)
                         ) //If no scopes found but was required by UseClientCert policy - connection not permitted
                     {
                         SendError($"1706:This node requires valid Client Certificates with valid scopes but incoming connection request did not provide a proper client certificate - request denied and terminated.", pRequestData, eHttpStatusCode.AccessDenied);
                         TheCDEKPIs.IncrementKPI(eKPINames.RejectedClientConnections);
                         return IsValidISB;
                     }
-                    if (pRequestData.SessionState.MyDevice != Guid.Empty)
+                    // A session belongs to a node only once CreateSenderFromISB accepted its connect. Until then the
+                    // cdeDeviceID header is a mere claim, and only a connect gets to make one.
+                    if (pRequestData.SessionState.MyDevice != Guid.Empty || !DoCreateNewSession)
                         pRequestData.DeviceID = pRequestData.SessionState.MyDevice;
-                    else if (pRequestData.DeviceID != Guid.Empty && pRequestData.SessionState.MyDevice != pRequestData.DeviceID)
-                    {
-                        TheBaseAssets.MySYSLOG.WriteToLog(5057, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"1-DeviceIDs Different: {TheCommonUtils.GetDeviceIDML(pRequestData.SessionState.MyDevice)} != {TheCommonUtils.GetDeviceIDML(pRequestData.DeviceID)}", eMsgLevel.l2_Warning));
-                        pRequestData.SessionState.MyDevice = pRequestData.DeviceID;
-                    }
                     if (((TheWSProcessorBase)pRequestData.WebSocket)?.MyQSender != null)
                     {
                         tSend = ((TheWSProcessorBase)pRequestData.WebSocket).MyQSender;
@@ -628,7 +632,7 @@ namespace nsCDEngine.Communication
                         }
                         else
                         {
-                            if (tSend?.MyTargetNodeChannel!=null && tSend?.MyTargetNodeChannel?.MySessionState?.cdeMID != pRequestData?.SessionState?.cdeMID) //CODE-REVIEW: 4.0112 saw crashes here under stress. Does not look right yet
+                            if (tSend?.MyTargetNodeChannel != null && tSend?.MyTargetNodeChannel?.MySessionState?.cdeMID != pRequestData?.SessionState?.cdeMID) //CODE-REVIEW: 4.0112 saw crashes here under stress. Does not look right yet
                             {
                                 TheBaseAssets.MySYSLOG.WriteToLog(5057, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"Session states are Different for {tSend?.MyTargetNodeChannel?.cdeMID}: Req={pRequestData?.SessionState?.cdeMID} != QS={tSend?.MyTargetNodeChannel?.MySessionState?.cdeMID}", eMsgLevel.l2_Warning));
                                 TheBaseAssets.MySession.RemoveSessionsByDeviceID(tSend.MyTargetNodeChannel.cdeMID, tSend.MyTargetNodeChannel.MySessionState.cdeMID);
@@ -649,7 +653,7 @@ namespace nsCDEngine.Communication
 
                     string Topic = null;
                     List<TheDeviceMessage> tDevMsg = null;
-                    if (!string.IsNullOrEmpty(pRequestData.RequestUri.Query) && tSenderType == cdeSenderType.CDE_JAVAJASON)   
+                    if (!string.IsNullOrEmpty(pRequestData.RequestUri.Query) && tSenderType == cdeSenderType.CDE_JAVAJASON)
                     {
                         Topic = TheCommonUtils.cdeUnescapeString(pRequestData.RequestUri.Query.Substring(1));
                         if (CheckSimpleTopics(Topic, pRequestData, tSend))
@@ -740,7 +744,7 @@ namespace nsCDEngine.Communication
             return IsValidISB;
         }
 
-        private static bool CheckSimpleTopics(string Topic, TheRequestData pRequestData,TheQueuedSender tSend)
+        private static bool CheckSimpleTopics(string Topic, TheRequestData pRequestData, TheQueuedSender tSend)
         {
             if (string.IsNullOrEmpty(Topic) || Topic.StartsWith("CDE_PICKUP"))
             {
@@ -935,8 +939,18 @@ namespace nsCDEngine.Communication
             return tLogRes;
         }
 
-        private static bool CreateSenderFromISB(TheRequestData pRequestData,bool IsValidISB, ref cdeSenderType tSenderType, ref TheQueuedSender tSend)
+        private sealed record TheConnectTelegram(string RealScopeID, string Services, string ISBConnect);
+
+        private static bool CreateSenderFromISB(TheRequestData pRequestData, bool IsValidISB, ref cdeSenderType tSenderType, ref TheQueuedSender tSend)
         {
+            TheConnectTelegram tConnect = null;
+            if (pRequestData.PostData != null && !TryReadConnectTelegram(pRequestData, tSenderType, out tConnect))
+                return IsValidISB;
+            // The telegram names the node, the cdeDeviceID header only claims one
+            if (tSend?.MyTargetNodeChannel != null && tSend.MyTargetNodeChannel.cdeMID != pRequestData.DeviceID)
+                tSend = null;
+            if (!MayConnectAs(TheQueuedSenderRegistry.GetSenderByGuid(pRequestData.DeviceID), tConnect, pRequestData))
+                return IsValidISB;
             if (tSend?.MyTargetNodeChannel != null)
             {
                 TheBaseAssets.MySYSLOG.WriteToLog(299, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Existing QSender will be used. {tSend.MyTargetNodeChannel} Session:{tSend.MyTargetNodeChannel.MySessionState?.cdeMID} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l3_ImportantMessage));
@@ -946,82 +960,15 @@ namespace nsCDEngine.Communication
                     TheBaseAssets.MySession.RemoveSession(tSend.MyTargetNodeChannel.MySessionState);
                     tSend.MyTargetNodeChannel.MySessionState = pRequestData.SessionState;
                 }
+                pRequestData.SessionState.MyDevice = pRequestData.DeviceID;
+                TheBaseAssets.MySession.RemoveSessionsByDeviceID(pRequestData.DeviceID, pRequestData.SessionState.cdeMID);
             }
-            string tRealScopeID = "";
+            string tRealScopeID = tConnect?.RealScopeID ?? "";
             if (tSend?.MyTargetNodeChannel == null)
             {
                 TheBaseAssets.MySYSLOG.WriteToLog(2990, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Create from ISB: creating new Sender {tSend} tNC:{tSend?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l4_Message));
-                string tServices = null;
-                string isbConnect = null;
-                if (pRequestData.PostData != null)
-                {
-                    string tPostDataString = "";
-                    if (!string.IsNullOrEmpty(pRequestData.ResponseMimeType) && pRequestData.ResponseMimeType.ToLower().Contains("zip"))
-                        tPostDataString = TheCommonUtils.cdeDecompressToString(pRequestData.PostData, pRequestData.PostDataIdx, pRequestData.PostDataLength > 0 ? pRequestData.PostDataLength : pRequestData.PostData.Length);
-                    else
-                        tPostDataString = TheCommonUtils.CArray2UTF8String(pRequestData.PostData, pRequestData.PostDataIdx, pRequestData.PostDataLength > 0 ? pRequestData.PostDataLength : pRequestData.PostData.Length);
-                    if (string.IsNullOrEmpty(tPostDataString))
-                    {
-                        SendError("1712:Illegal Post - No Body transmitted", pRequestData, eHttpStatusCode.AccessDenied);
-                        return IsValidISB;
-                    }
-                    try
-                    {
-                        List<TheDeviceMessage> tDev = TheDeviceMessage.DeserializeJSONToObject(tPostDataString);
-                        if (tDev == null || tDev.Count == 0 || tDev[0].TOP == null || (!tDev[0].TOP.StartsWith("CDE_CONNECT") && !tDev[0].TOP.StartsWith("CDE_INITWS")))
-                        {
-                            SendError($"1713:Illegal Post - Invalid or missing TDM ({(tDev?.Count == 0 ? "No Telegrams Sent" : tDev?[0]?.TOP)})", pRequestData, eHttpStatusCode.AccessDenied);
-                            return IsValidISB;
-                        }
-                        if (TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage > 2 && pRequestData.SessionState?.CertScopes?.Count > 0 && tSenderType != cdeSenderType.CDE_JAVAJASON)  //Use the ScopeID in the Certificate as the ScopeID for the QSender if Usage>2
-                        {
-                            tRealScopeID = pRequestData.SessionState?.CertScopes[0];
-                            if (TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage > 3 && tRealScopeID != TheBaseAssets.MyScopeManager.GetRealScopeID(tDev[0].SID))
-                            {
-                                SendError("1714:Illegal connection - scope IDs in Certificate and connection do not match", pRequestData, eHttpStatusCode.AccessDenied);
-                                return IsValidISB;
-                            }
-                        }
-                        else
-                            tRealScopeID = TheBaseAssets.MyScopeManager.GetRealScopeID(tDev[0].SID);     //GRSI: rare
-                        if (!TheBaseAssets.MyServiceHostInfo.IsCloudService && TheBaseAssets.MyScopeManager.IsScopingEnabled && !TheBaseAssets.MyScopeManager.ScopeID.Equals(tRealScopeID))
-                        {
-                            if (!(TheBaseAssets.MyServiceHostInfo.cdeNodeType == cdeNodeType.Relay && TheBaseAssets.MyServiceHostInfo.AllowForeignScopeIDRouting))
-                            {
-                                TheBaseAssets.MySYSLOG.WriteToLog(2991, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: Access from Node with differnet Scope not allowed", eMsgLevel.l2_Warning));
-                                SendError("1715:Access from Node with differnet Scope not allowed", pRequestData, eHttpStatusCode.AccessDenied);
-                                return IsValidISB;
-                            }
-                        }
-                        if (pRequestData.DeviceID != TheCommonUtils.CGuid(tDev[0].DID))
-                        {
-                            if (pRequestData.DeviceID != Guid.Empty)
-                                TheBaseAssets.MySYSLOG.WriteToLog(5057, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"2-DeviceIDs Different: {tDev[0].DID} != Re:{pRequestData.DeviceID}", eMsgLevel.l2_Warning));
-                            pRequestData.DeviceID = TheCommonUtils.CGuid(tDev[0].DID);
-                        }
-                        if (pRequestData.DeviceID==Guid.Empty)
-                        {
-                            TheBaseAssets.MySYSLOG.WriteToLog(2996, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: No DeviceID Set - access denied", eMsgLevel.l1_Error));
-                            SendError("1716:No DeviceID Set - access denied", pRequestData, eHttpStatusCode.AccessDenied);
-                            return IsValidISB;
-                        }
-                        string[] tParts = TheCommonUtils.cdeSplit(tDev[0].TOP, ";:;", true, false);
-                        if (tParts.Length > 1)
-                        {
-                            isbConnect = tServices = tParts[1];
-                        }
-                        else
-                        {
-                            if (tDev[0].TOP.StartsWith("CDE_CONNECT:;:"))
-                                isbConnect = tDev[0].TOP.Substring(14);
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2992, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", "ProcessISBRequest: Initial Device Message not in proper format - old client? " + pRequestData.ResponseMimeType, eMsgLevel.l1_Error, tPostDataString + " : " + pRequestData.ToString() + ":" + e.ToString()));
-                        return IsValidISB;
-                    }
-                }
+                string tServices = tConnect?.Services;
+                string isbConnect = tConnect?.ISBConnect;
                 tSend ??= new TheQueuedSender();
                 if (pRequestData.DeviceID != Guid.Empty)
                 {
@@ -1092,26 +1039,124 @@ namespace nsCDEngine.Communication
                 }
             }
             if (tSend?.MyTargetNodeChannel != null && (!TheBaseAssets.MyServiceHostInfo.AllowMessagesInConnect || pRequestData.PostDataLength == 0)) // If payload, it will be processed and generate a real response (Enable MSB scenario).
-                TheCorePubSub.SetResponseBuffer(pRequestData, tSend.MyTargetNodeChannel, true,SetConnectingBufferStr(tSend?.MyTargetNodeChannel, null));  //FIX for Unscoped Subscriptions coming from Cloud in 4.0110 //RScope-OK: Initial Connect from Primary Scope Only
+                TheCorePubSub.SetResponseBuffer(pRequestData, tSend.MyTargetNodeChannel, true, SetConnectingBufferStr(tSend?.MyTargetNodeChannel, null));  //FIX for Unscoped Subscriptions coming from Cloud in 4.0110 //RScope-OK: Initial Connect from Primary Scope Only
             return IsValidISB;
+        }
+
+        // Reads the CDE_CONNECT or CDE_INITWS telegram of a connect and sets the DeviceID of the request to the node it names.
+        // Returns false if the telegram is illegal, after answering with the error.
+        private static bool TryReadConnectTelegram(TheRequestData pRequestData, cdeSenderType tSenderType, out TheConnectTelegram pConnect)
+        {
+            pConnect = null;
+            string tPostDataString = "";
+            if (!string.IsNullOrEmpty(pRequestData.ResponseMimeType) && pRequestData.ResponseMimeType.ToLower().Contains("zip"))
+                tPostDataString = TheCommonUtils.cdeDecompressToString(pRequestData.PostData, pRequestData.PostDataIdx, pRequestData.PostDataLength > 0 ? pRequestData.PostDataLength : pRequestData.PostData.Length);
+            else
+                tPostDataString = TheCommonUtils.CArray2UTF8String(pRequestData.PostData, pRequestData.PostDataIdx, pRequestData.PostDataLength > 0 ? pRequestData.PostDataLength : pRequestData.PostData.Length);
+            if (string.IsNullOrEmpty(tPostDataString))
+            {
+                SendError("1712:Illegal Post - No Body transmitted", pRequestData, eHttpStatusCode.AccessDenied);
+                return false;
+            }
+            try
+            {
+                List<TheDeviceMessage> tDev = TheDeviceMessage.DeserializeJSONToObject(tPostDataString);
+                if (tDev == null || tDev.Count == 0 || tDev[0].TOP == null || (!tDev[0].TOP.StartsWith("CDE_CONNECT") && !tDev[0].TOP.StartsWith("CDE_INITWS")))
+                {
+                    SendError($"1713:Illegal Post - Invalid or missing TDM ({(tDev?.Count == 0 ? "No Telegrams Sent" : tDev?[0]?.TOP)})", pRequestData, eHttpStatusCode.AccessDenied);
+                    return false;
+                }
+                string tRealScopeID;
+                if (TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage > 2 && pRequestData.SessionState?.CertScopes?.Count > 0 && tSenderType != cdeSenderType.CDE_JAVAJASON)  //Use the ScopeID in the Certificate as the ScopeID for the QSender if Usage>2
+                {
+                    tRealScopeID = pRequestData.SessionState?.CertScopes[0];
+                    if (TheBaseAssets.MyServiceHostInfo.ClientCertificateUsage > 3 && tRealScopeID != TheBaseAssets.MyScopeManager.GetRealScopeID(tDev[0].SID))
+                    {
+                        SendError("1714:Illegal connection - scope IDs in Certificate and connection do not match", pRequestData, eHttpStatusCode.AccessDenied);
+                        return false;
+                    }
+                }
+                else
+                    tRealScopeID = TheBaseAssets.MyScopeManager.GetRealScopeID(tDev[0].SID);     //GRSI: rare
+                if (!TheBaseAssets.MyServiceHostInfo.IsCloudService && TheBaseAssets.MyScopeManager.IsScopingEnabled && !TheBaseAssets.MyScopeManager.ScopeID.Equals(tRealScopeID))
+                {
+                    if (!(TheBaseAssets.MyServiceHostInfo.cdeNodeType == cdeNodeType.Relay && TheBaseAssets.MyServiceHostInfo.AllowForeignScopeIDRouting))
+                    {
+                        TheBaseAssets.MySYSLOG.WriteToLog(2991, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: Access from Node with differnet Scope not allowed", eMsgLevel.l2_Warning));
+                        SendError("1715:Access from Node with differnet Scope not allowed", pRequestData, eHttpStatusCode.AccessDenied);
+                        return false;
+                    }
+                }
+                if (pRequestData.DeviceID != TheCommonUtils.CGuid(tDev[0].DID))
+                {
+                    if (pRequestData.DeviceID != Guid.Empty)
+                        TheBaseAssets.MySYSLOG.WriteToLog(5057, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"2-DeviceIDs Different: {tDev[0].DID} != Re:{pRequestData.DeviceID}", eMsgLevel.l2_Warning));
+                    pRequestData.DeviceID = TheCommonUtils.CGuid(tDev[0].DID);
+                }
+                if (pRequestData.DeviceID == Guid.Empty)
+                {
+                    TheBaseAssets.MySYSLOG.WriteToLog(2996, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: No DeviceID Set - access denied", eMsgLevel.l1_Error));
+                    SendError("1716:No DeviceID Set - access denied", pRequestData, eHttpStatusCode.AccessDenied);
+                    return false;
+                }
+                string tServices = null;
+                string isbConnect = null;
+                string[] tParts = TheCommonUtils.cdeSplit(tDev[0].TOP, ";:;", true, false);
+                if (tParts.Length > 1)
+                {
+                    isbConnect = tServices = tParts[1];
+                }
+                else
+                {
+                    if (tDev[0].TOP.StartsWith("CDE_CONNECT:;:"))
+                        isbConnect = tDev[0].TOP.Substring(14);
+                }
+                pConnect = new TheConnectTelegram(tRealScopeID, tServices, isbConnect);
+                return true;
+            }
+            catch (Exception e)
+            {
+                TheBaseAssets.MySYSLOG.WriteToLog(2992, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", "ProcessISBRequest: Initial Device Message not in proper format - old client? " + pRequestData.ResponseMimeType, eMsgLevel.l1_Error, tPostDataString + " : " + pRequestData.ToString() + ":" + e.ToString()));
+                return false;
+            }
+        }
+
+        // The QSender of a connected node goes to a connect only with the scope of that node. Otherwise the connect would
+        // add its own scope to the QSender, take its session and with it what is queued for the node. Browsers get their
+        // QSender from MYISBCONNECT and never send a connect for it.
+        private static bool MayConnectAs(TheQueuedSender pConnected, TheConnectTelegram pConnect, TheRequestData pRequestData)
+        {
+            var tChannel = pConnected?.MyTargetNodeChannel;
+            if (tChannel == null)
+                return true;
+            if (pConnect == null)
+            {
+                SendError("1713:Illegal Post - Invalid or missing TDM (No Telegrams Sent)", pRequestData, eHttpStatusCode.AccessDenied);
+                return false;
+            }
+            if (tChannel.HasRScope(pConnect.RealScopeID))
+                return true;
+            TheBaseAssets.MySYSLOG.WriteToLog(2997, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"ProcessISBRequest: {TheCommonUtils.GetDeviceIDML(tChannel.cdeMID)} is connected with another scope - connect denied", eMsgLevel.l2_Warning));
+            SendError("1717:Illegal connection - node is connected with another scope", pRequestData, eHttpStatusCode.AccessDenied);
+            return false;
         }
 
         //ATTENTION: This only works with Primary Scope - not with AltScopes.
 
         internal static byte[] SetConnectingBuffer(TheQueuedSender pSender)
         {
-            if (pSender==null)
+            if (pSender == null)
             {
                 return null;
             }
-            TheDeviceMessage tDev = new ()
+            TheDeviceMessage tDev = new()
             {
                 SID = pSender?.MyTargetNodeChannel?.RealScopeID != null ? TheBaseAssets.MyScopeManager.GetScrambledScopeID(pSender.MyTargetNodeChannel.RealScopeID, true) : TheBaseAssets.MyScopeManager.GetScrambledScopeID(), //GRSI: rare //RScope-OK: Initial Connect from Primary Scope Only //4.209: Ok no to JavaJson
                 NPA = TheBaseAssets.MyScopeManager.GetISBPath(TheBaseAssets.MyServiceHostInfo.RootDir, pSender.MyTargetNodeChannel.SenderType, TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.SenderType, 1, Guid.Empty, true),
                 TOP = pSender?.MyISBlock != null ? $"CDE_CONNECT:;:{TheCommonUtils.SerializeObjectToJSONString<TheISBConnect>(pSender.MyISBlock)}" : SetConnectingBufferStr(pSender.MyTargetNodeChannel, pSender?.MyTargetNodeChannel?.RealScopeID), //RScope-OK: Initial Connect from Primary Scope Only
                 DID = pSender.MyTargetNodeChannel.SenderType == cdeSenderType.CDE_JAVAJASON || pSender.MyTargetNodeChannel.SenderType == cdeSenderType.CDE_CUSTOMISB ? pSender.MyTargetNodeChannel.cdeMID.ToString() : TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID.ToString()
             };
-            List<TheDeviceMessage> tDevList = new () {tDev};
+            List<TheDeviceMessage> tDevList = new() { tDev };
             return TheCommonUtils.CUTF8String2Array(TheCommonUtils.SerializeObjectToJSONString(tDevList));
         }
         internal static string SetConnectingBufferStr(TheChannelInfo pChannel, string pRealScopeID)
@@ -1138,7 +1183,7 @@ namespace nsCDEngine.Communication
             return true;
         }
 
-#region Publish Error handling
+        #region Publish Error handling
         internal static void sinkConnected(TheQueuedSender pSend, TheChannelInfo pChannel)
         {
             //JavaScript Connection
@@ -1152,7 +1197,7 @@ namespace nsCDEngine.Communication
                 pSend.eventConnected -= sinkConnected;
             }
         }
-#endregion
+        #endregion
 
 
     }

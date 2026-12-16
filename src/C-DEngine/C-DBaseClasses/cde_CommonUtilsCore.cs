@@ -1469,7 +1469,7 @@ namespace nsCDEngine.BaseClasses
             {
                 Port = newPort
             };
-            if (newPort == 443)
+            if (newPort == 443 || uri.Scheme=="https")
                 builder.Scheme = "https";
             else
                 builder.Scheme = "http";
