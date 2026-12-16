@@ -997,6 +997,7 @@ namespace nsCDEngine.BaseClasses
                 using MemoryStream ms = new();
                 imgStream.CopyTo(ms);
                 tBlobBuffer = ms.ToArray();
+                imgStream.Dispose();
             }
             return tBlobBuffer;
         }
@@ -1366,7 +1367,7 @@ namespace nsCDEngine.BaseClasses
         {
             try
             {
-                string fileToReturn = cdeFixupFileName(pFileName);
+                string fileToReturn = cdeFixupFileNameInClientBin(pFileName);
                 TheBaseAssets.MySYSLOG.WriteToLog(5014, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CommonUtils", string.Format("opening File :{0}", fileToReturn), eMsgLevel.l6_Debug), true);
                 return File.Exists(fileToReturn) ? new FileStream(fileToReturn, pMode, pAccess) : null;
             }
@@ -1433,7 +1434,7 @@ namespace nsCDEngine.BaseClasses
                 finalFileName = tTargetFileName.Substring(0, tTargetFileName.IndexOf("?"));
             if (!string.IsNullOrEmpty(pathAdd))
                 finalFileName = pathAdd.ToLower() + "\\" + finalFileName;
-            string fileToReturn = cdeFixupFileName(finalFileName);
+            string fileToReturn = cdeFixupFileNameInClientBin(finalFileName);
             if (!cdeFileExists(fileToReturn)) return null;
             string resStr = null;
             try
