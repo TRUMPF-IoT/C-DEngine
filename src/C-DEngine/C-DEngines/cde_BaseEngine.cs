@@ -985,8 +985,9 @@ namespace nsCDEngine.Engines
 
         /// <summary>
         /// Decides whether a request for the state of this node (node topics, system log, service info and service log) is answered.
-        /// The nodes of a cloud node belong to different customers, so a cloud node answers only calls on the node itself and admins (ACL 128) on a first node.
+        /// The nodes of a cloud node belong to different customers, so a cloud node answers only calls on the node itself.
         /// A call on the node itself has a local callback, which a telegram from another node never has.
+        /// No exception for admins: the user of a telegram comes from its UID or SEID, which the sending node sets.
         /// Other nodes answer their mesh as before: a cloud node asks the nodes connected to it for their service info.
         /// </summary>
         /// <param name="pMessage">The request</param>
@@ -995,9 +996,7 @@ namespace nsCDEngine.Engines
         {
             if (!TheBaseAssets.MyServiceHostInfo.IsCloudService || pMessage?.LocalCallback != null)
                 return true;
-            if (pMessage?.Message?.IsFirstNode() == true && TheUserManager.HasUserAccess(pMessage.CurrentUserID, 128))
-                return true;
-            TheBaseAssets.MySYSLOG.WriteToLog(4020, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"Request for the node state ({pMessage?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMessage?.Message?.GetOriginator() ?? Guid.Empty)} refused: a cloud node answers only local calls and admins on a first node", eMsgLevel.l2_Warning));
+            TheBaseAssets.MySYSLOG.WriteToLog(4020, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"Request for the node state ({pMessage?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMessage?.Message?.GetOriginator() ?? Guid.Empty)} refused: a cloud node answers only local calls", eMsgLevel.l2_Warning));
             return false;
         }
 
