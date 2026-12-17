@@ -578,6 +578,7 @@ namespace nsCDEngine.Communication
             {
                 if (finfo.ToString().StartsWith("System.Collection")) continue;
                 if (TheBaseAssets.MySettings.GetHiddenKeyList()?.Contains(finfo.Name)==true) continue;
+                if (finfo.Name == nameof(TheServiceHostInfo.ConnToken)) continue;   //Enables and disables plugins (CDE_ENDISPLUGIN)
                 outText.Append($"<tr><th class='cdeLogEntryHeader'>{finfo.Name}</th>");
                 object tObj = finfo.GetValue(pSource, null);
                 string tFld = tObj != null ? TheCommonUtils.CStr(tObj) : "Not set (NULL)";

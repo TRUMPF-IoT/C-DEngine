@@ -982,6 +982,24 @@ namespace nsCDEngine.Engines
         {
             ProcessMessage(new TheProcessMessage() { Topic = TheBaseAssets.MyScopeManager.AddScopeID(pMessage.ENG,ref pMessage.SID, true), Message = pMessage, LocalCallback = pLocalCallback });
         }
+
+        /// <summary>
+        /// Decides whether a request for the state of this node (node topics, system log, service info and service log) is answered.
+        /// The nodes of a cloud node belong to different customers, so a cloud node answers only calls on the node itself.
+        /// A call on the node itself has a local callback, which a telegram from another node never has.
+        /// No exception for admins: the user of a telegram comes from its UID or SEID, which the sending node sets.
+        /// Other nodes answer their mesh as before: a cloud node asks the nodes connected to it for their service info.
+        /// </summary>
+        /// <param name="pMessage">The request</param>
+        /// <returns>True if the request is answered</returns>
+        internal static bool IsNodeStateRequestAllowed(TheProcessMessage pMessage)
+        {
+            if (!TheBaseAssets.MyServiceHostInfo.IsCloudService || pMessage?.LocalCallback != null)
+                return true;
+            TheBaseAssets.MySYSLOG.WriteToLog(4020, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"Request for the node state ({pMessage?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMessage?.Message?.GetOriginator() ?? Guid.Empty)} refused: a cloud node answers only local calls", eMsgLevel.l2_Warning));
+            return false;
+        }
+
         /// <summary>
         /// Incoming Publish Notification from Service
         /// Handled on the Client
@@ -1019,12 +1037,18 @@ namespace nsCDEngine.Engines
                 switch (Command[0])
                 {
                     case "CDE_SYSTEMMSG":
-                        EngineState.LastMessage = pMessage.Message.PLS;
-                        TheBaseAssets.MySYSLOG.WriteToLog(302, new TSM(pMessage.Message.ENG, pMessage.Message.PLS, eMsgLevel.l3_ImportantMessage) { ORG = pMessage.Message.ORG, TIM = pMessage.Message.TIM });//ORG-OK
-                        if (TheBaseAssets.MyApplication != null)
-                            TheBaseAssets.MyApplication.ShowMessageToast(new TSM(pMessage.Message.ENG, pMessage.Message.PLS, eMsgLevel.l3_ImportantMessage), null);
+                        {
+                            // Text from another node: the system log and the status pages show engine and message as HTML
+                            string tEngine = TheCommonUtils.cdeESCXML(TheCommonUtils.CStr(pMessage.Message.ENG));
+                            string tSystemMessage = TheCommonUtils.cdeESCXML(TheCommonUtils.CStr(pMessage.Message.PLS));
+                            EngineState.LastMessage = tSystemMessage;
+                            TheBaseAssets.MySYSLOG.WriteToLog(302, new TSM(tEngine, tSystemMessage, eMsgLevel.l3_ImportantMessage) { ORG = pMessage.Message.ORG, TIM = pMessage.Message.TIM });//ORG-OK
+                            if (TheBaseAssets.MyApplication != null)
+                                TheBaseAssets.MyApplication.ShowMessageToast(new TSM(tEngine, tSystemMessage, eMsgLevel.l3_ImportantMessage), null);
+                        }
                         break;
                     case "CDE_GET_SERVICELOG":
+                        if (!IsNodeStateRequestAllowed(pMessage)) break;
                         try
                         {
                             Guid tOrg = pMessage.Message.GetOriginator();
