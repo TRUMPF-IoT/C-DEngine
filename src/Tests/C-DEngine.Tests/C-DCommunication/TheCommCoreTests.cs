@@ -532,6 +532,23 @@ namespace CDEngine.Communication.Net45.Tests
             Assert.That(browser.Sender.MyTargetNodeChannel.RealScopeID, Is.Null.Or.Empty);
         }
 
+        // The other node takes no request data, and the query of the page holds the StatusToken of this node
+        [Test]
+        public void APageForAnotherNode_IsAskedForWithoutTheRequestData()
+        {
+            SetStatusToken(StatusToken);
+            UseShortStreamFileTimeouts();
+            var nodeId = Guid.NewGuid();
+            var node = ConnectNode(nodeId);
+            var browser = ConnectBrowser();
+
+            RequestPage($"/CDESTATUS.ASPX?{StatusToken}&NID={nodeId}", browser);
+            var sent = PickUp(node.Session);
+
+            Assert.That(sent, Does.Contain("CDE_GETBLOB:"));
+            Assert.That(sent, Does.Not.Contain(StatusToken));
+        }
+
         // Only a login or a connect gives a QSender its scope, never a heartbeat with whatever its session carries
         [Test]
         public void AHeartbeat_GivesTheBrowserNotTheScopeOfItsSession([Values] bool onCloudService)

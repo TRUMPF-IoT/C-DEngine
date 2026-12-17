@@ -799,13 +799,16 @@ namespace nsCDEngine.Engines.ContentService
             }
 
             TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Process-BlobRequest is looking for Asset:{0}", AssFile), eMsgLevel.l6_Debug), true);
-            // A cloud node answers a request from another node (no local callback) only with a file. The HTTP interceptors and pages would run
-            // for the other node with the request data it sends along, past the web server and with any host, session and query.
-            bool tFilesOnly = IsLocalOnly || (pLocalCallback == null && TheBaseAssets.MyServiceHostInfo.IsCloudService);
+            // A request from another node has no local callback. A cloud node answers it only with a file. Other nodes also run their HTTP
+            // interceptors and pages for the name, as the scripts and styles of their plugins are served to the browsers on other nodes.
+            bool tFromOtherNode = pLocalCallback == null;
+            bool tFilesOnly = IsLocalOnly || (tFromOtherNode && TheBaseAssets.MyServiceHostInfo.IsCloudService);
             TheRequestData tRequest = null;
             if (!tFilesOnly)
             {
-                if (!string.IsNullOrEmpty(pMessage.PLS))
+                // Never with the request data another node sends along: its host, session and query would run past the web server.
+                // With a session and the host localhost it passed /MYISBCONNECT, which then made a browser connection for the other node.
+                if (!string.IsNullOrEmpty(pMessage.PLS) && !tFromOtherNode)
                 {
                     tRequest = TheCommonUtils.DeserializeJSONStringToObject<TheRequestData>(pMessage.PLS);
                     tRequest.RequestUri = TheCommonUtils.CUri(tRequest.RequestUriString, true);
