@@ -1106,6 +1106,26 @@ namespace nsCDEngine.ViewModels
             get;
             internal set;
         }
+
+        /// <summary>
+        /// If set, only the nodes in this list may connect to this node, and an empty list lets no node connect. Browsers
+        /// and apps get a new NodeID with each connection, so the list keeps them out as well. Null lets every node connect.
+        /// Internal, so that CDE_SERVICE_INFO and the status page, which show this class, tell nobody the NodeIDs that may connect.
+        /// </summary>
+        internal HashSet<Guid> NodeWhitelist
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// True if no NodeWhitelist is set or the NodeWhitelist holds the node
+        /// </summary>
+        internal bool IsNodeWhitelisted(Guid pNodeID)
+        {
+            var tWhitelist = NodeWhitelist;
+            return tWhitelist == null || tWhitelist.Contains(pNodeID);
+        }
         /// <summary>
         /// If known, this holds the IP of the current instance of the C-DEngine
         /// </summary>
