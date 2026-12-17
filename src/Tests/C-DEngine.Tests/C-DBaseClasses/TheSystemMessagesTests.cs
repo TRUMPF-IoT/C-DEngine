@@ -11,9 +11,11 @@ using nsCDEngine.Security;
 using nsCDEngine.ViewModels;
 using NUnit.Framework;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace CDEngine.BaseClasses.Net45.Tests
@@ -130,6 +132,7 @@ namespace CDEngine.BaseClasses.Net45.Tests
             {
                 try
                 {
+                    TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration = true;
                     // The second pass is the control: a node that is no cloud node writes the file
                     foreach (var isCloudService in new[] { true, false })
                     {
@@ -145,9 +148,262 @@ namespace CDEngine.BaseClasses.Net45.Tests
                 finally
                 {
                     TheBaseAssets.MyServiceHostInfo.IsCloudService = false;
+                    TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration = false;
                     File.Delete(pushed);
                 }
             });
+        }
+
+        [Test]
+        public void ANode_TakesProvisioningAndFilesOnlyWithRemoteAdministration()
+        {
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var requiresConfiguration = hostInfo.RequiresConfiguration;
+            var engine = TheCDEngines.MyContentEngine.GetBaseEngine();
+            var pushed = new[] { Path.Combine(ClientBin, "cdenodepush.txt"), Path.Combine(ClientBin, "updates", "cdenodeupdate.txt") };
+            var hadUpdates = Directory.Exists(Path.Combine(ClientBin, "updates"));
+            try
+            {
+                // The second pass is the control
+                foreach (var allowed in new[] { false, true })
+                {
+                    hostInfo.AllowRemoteAdministration = allowed;
+                    Provision("node", allowed);
+                    engine.ProcessMessage(new TSM(eEngineName.ContentService, "CDE_FILEPUSH:cdenodepush.txt", "pushed"));
+                    engine.ProcessMessage(new TSM(eEngineName.ContentService, "CDE_UPDPUSH:updates/cdenodeupdate.txt", "pushed"));
+
+                    Assert.That(TheBaseAssets.MySettings.GetSetting("cdeTestProvisionedNode"), allowed ? Is.EqualTo("node") : Is.Null.Or.Empty);
+                    Assert.That(pushed.Select(File.Exists), Is.All.EqualTo(allowed));
+                }
+            }
+            finally
+            {
+                // Provisioning is also the way to take back what it left in the settings of the host
+                hostInfo.AllowRemoteAdministration = true;
+                Provision("", false);
+                hostInfo.AllowRemoteAdministration = false;
+                hostInfo.RequiresConfiguration = requiresConfiguration;
+                foreach (var file in pushed.Where(File.Exists))
+                    File.Delete(file);
+                if (!hadUpdates && Directory.Exists(Path.Combine(ClientBin, "updates")))
+                    Directory.Delete(Path.Combine(ClientBin, "updates"), true);
+            }
+        }
+
+        private static void Provision(string value, bool allowRemoteAdministration)
+        {
+            var settings = new Dictionary<string, string> { ["cdeTestProvisionedNode"] = value, ["AllowRemoteAdministration"] = allowRemoteAdministration.ToString() };
+            TheCDEngines.MyContentEngine.HandleMessage(null, new TheProcessMessage { Message = new TSM(eEngineName.ContentService, "CDE_PROVISION_NODE") { PLB = TheBaseAssets.MyCrypto.EncryptKV(settings) } });
+        }
+
+        [Test]
+        public void AFileName_NeverReachesTheFoldersOfTheEngine()
+        {
+            var closed = new[] { "cache", "__cachetorestore", "__cacheold", "backups", "config" };
+            var readOnly = new[] { "scripts", "updates" };
+            // Other names a file system opens the same folders for: Windows by a suffix or a short name, a file system that ignores case by a character it reads as letters,
+            // and a file system that ignores a format character such as U+200C by the name without it
+            var alike = new[] { "Backups.", "backups::$INDEX_ALLOCATION", "__CACH~1", "backup\u017F", "con\uFB01g", "conf\u0131g", "bac\u212Aups", "ba\u200Dckups", "_\u200C_cacheold", "_\u200C_cachetorestore", "__cache\u200Bold" };
+            var folders = closed.Concat(readOnly).ToArray();
+            var existing = folders.Where(folder => Directory.Exists(Path.Combine(ClientBin, folder))).ToList();
+            try
+            {
+                foreach (var folder in folders.Concat(alike))
+                    foreach (var name in new[] { $"{folder}/cdetest.txt", $"cdetest/../{folder}/cdetest.txt" })
+                        Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "pushed"), new[] { "", name }, null), Is.Null, name);
+
+                foreach (var folder in folders)
+                {
+                    Assert.That(File.Exists(Path.Combine(ClientBin, folder, "cdetest.txt")), Is.False, folder);
+                    Directory.CreateDirectory(Path.Combine(ClientBin, folder));
+                    File.WriteAllText(Path.Combine(ClientBin, folder, "cdetest.txt"), "kept");
+                }
+                foreach (var folder in folders.Concat(alike))
+                    foreach (var name in new[] { $"{folder}/cdetest.txt", $"cdetest/../{folder}/cdetest.txt" })
+                        if (!readOnly.Contains(folder))
+                        {
+                            Assert.That(TheCDEngines.MyContentEngine.GetBlob(name, null, false)?.BlobData, Is.Null, name);
+                            Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Null, name);
+                        }
+                        else
+                            Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Not.Null, name);
+            }
+            finally
+            {
+                foreach (var folder in folders.Where(folder => Directory.Exists(Path.Combine(ClientBin, folder))))
+                {
+                    if (existing.Contains(folder))
+                        File.Delete(Path.Combine(ClientBin, folder, "cdetest.txt"));
+                    else
+                        Directory.Delete(Path.Combine(ClientBin, folder), true);
+                }
+            }
+        }
+
+        [Test]
+        public void AShortName_NeverReachesTheFoldersOfTheEngine()
+        {
+            if (!OperatingSystem.IsWindows())
+                Assert.Ignore("Only Windows opens a folder by its short name");
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var root = hostInfo.ClientBinRootDirectory;
+            // The folder of the test host may be on a volume without short names, the temp folder mostly is not
+            var tempRoot = Path.Combine(Path.GetTempPath(), "cdeshortnames" + Guid.NewGuid().ToString("N").Substring(0, 8)) + Path.DirectorySeparatorChar;
+            var clientBin = Path.Combine(tempRoot, "ClientBin");
+            try
+            {
+                // Four entries take the short names __CACH~1 to __CACH~4, so Windows gives __cacheold a short name made from a hash
+                foreach (var i in Enumerable.Range(1, 4))
+                    Directory.CreateDirectory(Path.Combine(clientBin, $"__cachefill{i}"));
+                foreach (var folder in new[] { "__cacheold", "cdelongfoldername" })
+                {
+                    Directory.CreateDirectory(Path.Combine(clientBin, folder));
+                    File.WriteAllText(Path.Combine(clientBin, folder, "cdetest.txt"), "kept");
+                }
+                var oldCache = ShortName(Path.Combine(clientBin, "__cacheold"));
+                Assume.That(oldCache, Is.Not.EqualTo("__cacheold"), "The volume of the temp folder has no short names");
+                Assume.That(oldCache, Does.Not.StartWith("__CACH"));
+
+                hostInfo.ClientBinRootDirectory = tempRoot;
+                var name = $"{oldCache}/cdetest.txt";
+                Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Null, name);
+                Assert.That(TheCDEngines.MyContentEngine.GetBlob(name, null, false)?.BlobData, Is.Null, name);
+                Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "pushed"), new[] { "", name }, null), Is.Null, name);
+                Assert.That(File.ReadAllText(Path.Combine(clientBin, "__cacheold", "cdetest.txt")), Is.EqualTo("kept"));
+                // The control: Path.GetFullPath replaces a short name with the long name, so the short name of another folder is read
+                var longFolder = $"{ShortName(Path.Combine(clientBin, "cdelongfoldername"))}/cdetest.txt";
+                Assert.That(TheCommonUtils.GetSystemResource(null, longFolder), Is.Not.Null, longFolder);
+            }
+            finally
+            {
+                hostInfo.ClientBinRootDirectory = root;
+                Directory.Delete(tempRoot, true);
+            }
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern uint GetShortPathName(string lpszLongPath, StringBuilder lpszShortPath, uint cchBuffer);
+
+        private static string ShortName(string path)
+        {
+            var buffer = new StringBuilder(1024);
+            return Path.GetFileName(GetShortPathName(path, buffer, (uint)buffer.Capacity) == 0 ? path : buffer.ToString());
+        }
+
+        [Test]
+        public void AFolderNameOutsideOfAscii_IsNoFolderOfTheEngine()
+        {
+            // A file system reads these names as their own letters only
+            var folders = new[] { "Документы", "图片", "Übersicht" };
+            try
+            {
+                foreach (var folder in folders)
+                {
+                    var name = $"{folder}/cdetest.txt";
+                    Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "pushed"), new[] { "", name }, null), Is.Not.Null, name);
+                    Assert.That(File.ReadAllText(Path.Combine(ClientBin, folder, "cdetest.txt")), Is.EqualTo("pushed"), name);
+                    Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Not.Null, name);
+                }
+            }
+            finally
+            {
+                foreach (var folder in folders.Select(folder => Path.Combine(ClientBin, folder)).Where(Directory.Exists))
+                    Directory.Delete(folder, true);
+            }
+        }
+
+        [Test]
+        public void OpenFile_ChangesNeitherScriptsNorUpdates()
+        {
+            var folders = new[] { "scripts", "updates" };
+            var existing = folders.Where(folder => Directory.Exists(Path.Combine(ClientBin, folder))).ToList();
+            try
+            {
+                foreach (var folder in folders)
+                {
+                    Directory.CreateDirectory(Path.Combine(ClientBin, folder));
+                    File.WriteAllText(Path.Combine(ClientBin, folder, "cdetest.txt"), "kept");
+                    foreach (var name in new[] { $"{folder}/cdetest.txt", $"cdetest/../{folder}/cdetest.txt" })
+                    {
+                        foreach (var (mode, access) in new[] { (FileMode.Truncate, FileAccess.Write), (FileMode.Open, FileAccess.ReadWrite), (FileMode.Append, FileAccess.Write), (FileMode.Create, FileAccess.Write), (FileMode.OpenOrCreate, FileAccess.Write) })
+                            using (var stream = TheCommonUtils.cdeOpenFile(name, mode, access))
+                                Assert.That(stream, Is.Null, $"{name} {mode} {access}");
+                        // The control: reading is allowed
+                        using (var stream = TheCommonUtils.cdeOpenFile(name, FileMode.Open, FileAccess.Read))
+                            Assert.That(stream, Is.Not.Null, name);
+                    }
+                    Assert.That(File.ReadAllText(Path.Combine(ClientBin, folder, "cdetest.txt")), Is.EqualTo("kept"), folder);
+                }
+            }
+            finally
+            {
+                foreach (var folder in folders.Where(folder => Directory.Exists(Path.Combine(ClientBin, folder))))
+                {
+                    if (existing.Contains(folder))
+                        File.Delete(Path.Combine(ClientBin, folder, "cdetest.txt"));
+                    else
+                        Directory.Delete(Path.Combine(ClientBin, folder), true);
+                }
+            }
+        }
+
+        [Test]
+        public void APluginSave_NeverWritesUpdates()
+        {
+            var updates = Path.Combine(ClientBin, "updates");
+            var hadUpdates = Directory.Exists(updates);
+            try
+            {
+                // The content engine saves to ClientBin, the NMI engine to a folder of its own in ClientBin
+                var names = new Dictionary<IBaseEngine, string[]>
+                {
+                    [TheCDEngines.MyContentEngine.GetBaseEngine()] = new[] { "updates/cdetest.txt", "cdetest/../updates/cdetest.txt" },
+                    [TheCDEngines.MyNMIService.GetBaseEngine()] = new[] { "../updates/cdetest.txt", "../cdetest/../updates/cdetest.txt" },
+                };
+                foreach (var (engine, engineNames) in names)
+                    foreach (var name in engineNames)
+                        Assert.That(TheCommonUtils.SaveBlobToDisk(engine, new TSM(eEngineName.ContentService, "", "pushed"), new[] { "", name }), Is.Null, $"{engine.GetEngineName()} {name}");
+                Assert.That(Directory.Exists(updates) ? Directory.GetFiles(updates, "cdetest*") : Array.Empty<string>(), Is.Empty);
+            }
+            finally
+            {
+                if (Directory.Exists(updates))
+                {
+                    if (hadUpdates)
+                        foreach (var file in Directory.GetFiles(updates, "cdetest*"))
+                            File.Delete(file);
+                    else
+                        Directory.Delete(updates, true);
+                }
+            }
+        }
+
+        [Test]
+        public void ARefusedFilePush_FiresNoFileReceived()
+        {
+            var engine = TheCDEngines.MyContentEngine.GetBaseEngine();
+            var received = new ConcurrentQueue<string>();
+            Action<ICDEThing, object> onFileReceived = (sender, message) => received.Enqueue((message as TheProcessMessage)?.Message?.TXT ?? "(null)");
+            var pushed = Path.Combine(ClientBin, "cdereceived.txt");
+            engine.RegisterEvent(eEngineEvents.FileReceived, onFileReceived);
+            try
+            {
+                TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration = true;
+                engine.ProcessMessage(new TSM(eEngineName.ContentService, "CDE_FILEPUSH:config/cdereceived.txt", "pushed"));
+                // The control: the push that was taken after the one that was refused. The event is fired on the thread pool,
+                // which takes seconds on a build agent with few cores
+                engine.ProcessMessage(new TSM(eEngineName.ContentService, "CDE_FILEPUSH:cdereceived.txt", "pushed"));
+                Assert.That(() => received.Contains("cdereceived.txt"), Is.True.After(30000, 50));
+                TheCommonUtils.SleepOneEye(500, 100);
+                Assert.That(received, Is.EqualTo(new[] { "cdereceived.txt" }));
+                Assert.That(File.Exists(Path.Combine(ClientBin, "config", "cdereceived.txt")), Is.False);
+            }
+            finally
+            {
+                engine.UnregisterEvent(eEngineEvents.FileReceived, onFileReceived);
+                TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration = false;
+                File.Delete(pushed);
+            }
         }
 
         [Test]

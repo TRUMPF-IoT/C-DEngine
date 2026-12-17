@@ -1384,7 +1384,7 @@ namespace nsCDEngine.ISM
                             var tToSend = new TSM(eEngineName.ContentService, $"CDE_BACKUPFILE:{TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID}:{pTitle}.CDEB");
                             var tNow = DateTimeOffset.Now;
                             tToSend.PLS = TheCommonUtils.GetDateTimeString(tNow, -1);
-                            var imgStream = TheCommonUtils.cdeOpenFile(FileToReturn1, FileMode.Open, FileAccess.Read);
+                            var imgStream = File.Exists(FileToReturn1) ? new FileStream(FileToReturn1, FileMode.Open, FileAccess.Read) : null;
                             if (imgStream != null)
                             {
                                 using (MemoryStream ms = new ())
@@ -1392,6 +1392,7 @@ namespace nsCDEngine.ISM
                                     imgStream.CopyTo(ms);
                                     tToSend.PLB = ms.ToArray();
                                 }
+                                imgStream.Dispose();
                                 SendToProvisioningService(tToSend);
                                 TheBackupDefinition tBackup = new () { BackupSize = tToSend.PLB.Length, BackupTime = tNow, FileName = FileToReturn1, Title = pTitle };
                                 TheCDEngines.MyContentEngine?.FireEvent("BackupCreated", TheCDEngines.MyContentEngine, tBackup, true);

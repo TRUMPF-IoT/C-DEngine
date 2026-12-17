@@ -1367,7 +1367,8 @@ namespace nsCDEngine.BaseClasses
         {
             try
             {
-                string fileToReturn = cdeFixupFileNameInClientBin(pFileName);
+                //Anything but opening a file for reading may change it
+                string fileToReturn = cdeFixupFileNameInClientBin(pFileName, pMode != FileMode.Open || pAccess != FileAccess.Read);
                 TheBaseAssets.MySYSLOG.WriteToLog(5014, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CommonUtils", string.Format("opening File :{0}", fileToReturn), eMsgLevel.l6_Debug), true);
                 return File.Exists(fileToReturn) ? new FileStream(fileToReturn, pMode, pAccess) : null;
             }
@@ -1451,19 +1452,32 @@ namespace nsCDEngine.BaseClasses
         }
 
         /// <summary>
+        /// Saves a message to disk in a directory for a given plugin.
+        /// It neither writes outside of ClientBin nor into the folders the engine keeps for itself, such as the update packages in ClientBin/updates.
+        /// </summary>
+        /// <param name="pBase">Plugin owning the list</param>
+        /// <param name="pMessage">Message containing the data to be stored</param>
+        /// <param name="command">Extra commands to be executed during the storing</param>
+        /// <returns>The name of the file, or null if the name was refused or the message had no content</returns>
+        public static string SaveBlobToDisk(IBaseEngine pBase, TSM pMessage, string[] command)
+        {
+            return SaveBlobToDisk(pBase, pMessage, command, false);
+        }
+
+        /// <summary>
         /// Saves a message to disk in a directory for a given plugin
         /// </summary>
         /// <param name="pBase">Plugin owning the list</param>
         /// <param name="pMessage">Message containing the data to be stored</param>
         /// <param name="command">Extra commands to be executed during the storing</param>
-        /// <returns></returns>
-        public static string SaveBlobToDisk(IBaseEngine pBase, TSM pMessage, string[] command)
+        /// <param name="pMayWriteUpdates">True only for CDE_FILEPUSH and CDE_UPDPUSH, which may add to the update packages of the node</param>
+        internal static string SaveBlobToDisk(IBaseEngine pBase, TSM pMessage, string[] command, bool pMayWriteUpdates)
         {
             if (pBase == null) return null;
             string pA = null;
             if (pBase.GetEngineID() != TheCDEngines.MyContentEngine.GetBaseEngine().GetEngineID())
                 pA = pBase.GetEngineID().ToString();
-            return SaveBlobToDisk(pMessage, command, pA);
+            return SaveBlobToDisk(pMessage, command, pA, pMayWriteUpdates);
         }
         #endregion
 
