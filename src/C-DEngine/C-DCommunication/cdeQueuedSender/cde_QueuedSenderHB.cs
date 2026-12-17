@@ -114,14 +114,27 @@ namespace nsCDEngine.Communication
             InitHeartbeatTimer();
             if (MyTargetNodeChannel == null || MyTargetNodeChannel.SenderType == cdeSenderType.CDE_LOCALHOST || pSession == null) return;
             TheBaseAssets.MySession.WriteSession(pSession);
-            if (string.IsNullOrEmpty(MyTargetNodeChannel.RealScopeID) && !string.IsNullOrEmpty(pSession.SScopeID) && MyISBlock == null) //RScope-OK: This should be super rare that a channel has no RScope but the SessionState has a Scope
-                UpdateSubscriptionScope(TheBaseAssets.MyScopeManager.GetRealScopeID(pSession.SScopeID));       //GRSI: rare
+            // A heartbeat proves nothing about the scope of its session: the QSender gets a scope only from
+            // TakeScopeOfValidatedSession
             if (IsChangeRequest)
                 TheBaseAssets.MySYSLOG.WriteToLog(247, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", $"{TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false)} received Heartbeat Change Request for {MyTargetNodeChannel.ToMLString()}", eMsgLevel.l6_Debug), true);
             else
             {
                 TheBaseAssets.MySYSLOG.WriteToLog(247, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", $"{TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false)} received and reset Heartbeat for {MyTargetNodeChannel.ToMLString()}", eMsgLevel.l6_Debug), true);
             }
+        }
+
+        /// <summary>
+        /// Gives a QSender without scope the scope of its session. Call this only once a login or an ISB connect decided
+        /// that scope: anybody can get a scope into an anonymous session.
+        /// </summary>
+        /// <param name="pSession">The session whose scope a login or connect validated</param>
+        internal void TakeScopeOfValidatedSession(TheSessionState pSession)
+        {
+            if (MyTargetNodeChannel == null || MyTargetNodeChannel.SenderType == cdeSenderType.CDE_LOCALHOST || pSession == null || MyISBlock != null)
+                return;
+            if (string.IsNullOrEmpty(MyTargetNodeChannel.RealScopeID) && !string.IsNullOrEmpty(pSession.SScopeID)) //RScope-OK: Browsers and apps get the scope of their login
+                UpdateSubscriptionScope(TheBaseAssets.MyScopeManager.GetRealScopeID(pSession.SScopeID));       //GRSI: rare
         }
 
         internal bool SetLastHeartbeat(TheSessionState pState)

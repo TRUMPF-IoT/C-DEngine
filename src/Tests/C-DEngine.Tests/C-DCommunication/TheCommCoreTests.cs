@@ -441,6 +441,196 @@ namespace CDEngine.Communication.Net45.Tests
             Assert.That(connect.ErrorDescription, Does.StartWith("1717:"));
         }
 
+        private const string StatusToken = "TESTSTATUSTOKEN";
+
+        private static readonly string[] PagesThatLoadFromOtherNodes = { "/CDEDIAG.ASPX", "/CDEHSI.ASPX", "/CDEKPIS.ASPX", "/CDESTATUS.JSON", "/CDESTATUS.ASPX" };
+
+        // These pages used to write a scope to the session of whoever asked for another node, before they looked at the
+        // StatusToken. The next heartbeat of a browser with that session then gave its QSender the scope.
+        [Test]
+        public void APageForAnotherNodeWithoutTheStatusToken_GivesTheBrowserNoScope([ValueSource(nameof(PagesThatLoadFromOtherNodes))] string page, [Values] bool onCloudService, [Values] bool withScopeInQuery)
+        {
+            RunAsCloudService(onCloudService);
+            SetStatusToken(StatusToken);
+            UseShortStreamFileTimeouts();
+            var browser = ConnectBrowser();
+
+            var request = RequestPage($"{page}?NID={Guid.NewGuid()}{(withScopeInQuery ? "&SID=" + nodeScope : "")}", browser);
+            BrowserHeartbeat(browser);
+
+            Assert.That(ResponseText(request), Is.EqualTo("Access denied"));
+            Assert.That(browser.Session.SScopeID, Is.Null.Or.Empty);
+            Assert.That(browser.Sender.MyTargetNodeChannel.RealScopeID, Is.Null.Or.Empty);
+        }
+
+        [Test]
+        public void APageForAnotherNodeWithTheStatusToken_IsNotForwardedByACloudNode([ValueSource(nameof(PagesThatLoadFromOtherNodes))] string page)
+        {
+            RunAsCloudService(true);
+            SetStatusToken(StatusToken);
+            UseShortStreamFileTimeouts();
+            var browser = ConnectBrowser();
+
+            var request = RequestPage($"{page}?{StatusToken}&NID={Guid.NewGuid()}", browser);
+            BrowserHeartbeat(browser);
+
+            Assert.That(ResponseText(request), Is.EqualTo("Access denied"));
+            Assert.That(browser.Session.SScopeID, Is.Null.Or.Empty);
+            Assert.That(browser.Sender.MyTargetNodeChannel.RealScopeID, Is.Null.Or.Empty);
+        }
+
+        [Test]
+        public void APageForAnotherNodeWithTheStatusToken_KeepsTheScopeOutOfTheSession([ValueSource(nameof(PagesThatLoadFromOtherNodes))] string page, [Values] bool withScopeInQuery)
+        {
+            SetStatusToken(StatusToken);
+            UseShortStreamFileTimeouts();
+            var browser = ConnectBrowser();
+
+            var request = RequestPage($"{page}?{StatusToken}&NID={Guid.NewGuid()}{(withScopeInQuery ? "&SID=" + nodeScope : "")}", browser);
+            BrowserHeartbeat(browser);
+
+            Assert.That(ResponseText(request), Is.EqualTo("Node did not respond"));
+            Assert.That(browser.Session.SScopeID, Is.Null.Or.Empty);
+            Assert.That(browser.Sender.MyTargetNodeChannel.RealScopeID, Is.Null.Or.Empty);
+        }
+
+        // Only a login or a connect gives a QSender its scope, never a heartbeat with whatever its session carries
+        [Test]
+        public void AHeartbeat_GivesTheBrowserNotTheScopeOfItsSession([Values] bool onCloudService)
+        {
+            RunAsCloudService(onCloudService);
+            var browser = ConnectBrowser();
+            browser.Session.SScopeID = TheBaseAssets.MyScopeManager.GetScrambledScopeID();
+
+            BrowserHeartbeat(browser);
+
+            Assert.That(browser.Sender.MyTargetNodeChannel.RealScopeID, Is.Null.Or.Empty);
+        }
+
+        [Test]
+        public void ALoginWithTheScope_GivesTheBrowserTheScope([Values] bool onCloudService)
+        {
+            RunAsCloudService(onCloudService);
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.DisableRSAToBrowser, v => host.DisableRSAToBrowser = v, true);
+            Change(() => host.IsUsingUserMapper, v => host.IsUsingUserMapper = v, false);
+            var browser = ConnectBrowser();
+
+            var login = PostToBrowserIsb(browser, $"[{{\"TOP\":\"CDE_SETESID{nodeScope}\"}}]");
+
+            Assert.That(ResponseText(login), Does.Contain("LOGIN_SUCCESS"));
+            Assert.That(browser.Sender.MyTargetNodeChannel.HasRScope(TheBaseAssets.MyScopeManager.ScopeID), Is.True);
+        }
+
+        [Test]
+        public void ALoginWithAWrongScope_GivesTheBrowserNoScope()
+        {
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.DisableRSAToBrowser, v => host.DisableRSAToBrowser = v, true);
+            Change(() => host.IsUsingUserMapper, v => host.IsUsingUserMapper = v, false);
+            var browser = ConnectBrowser();
+
+            var login = PostToBrowserIsb(browser, $"[{{\"TOP\":\"CDE_SETESID{TheScopeManager.GenerateNewScopeID()}\"}}]");
+
+            Assert.That(ResponseText(login), Does.Not.Contain("LOGIN_SUCCESS"));
+            // A failed login ends the session, and with it the QSender of the browser
+            Assert.That(browser.Sender.MyTargetNodeChannel?.RealScopeID, Is.Null.Or.Empty);
+        }
+
+        // A cloud node without a scope of its own, like the Cloudgate, gives the browser the scope of the user
+        [Test]
+        public void ALoginOfAUserOnAnUnscopedCloudNode_GivesTheBrowserTheScopeOfTheUser()
+        {
+            RunAsCloudService(true);
+            var scopeManager = (TheDefaultScopeManager)TheBaseAssets.MyScopeManager;
+            Change(() => scopeManager.ScopeID, v => scopeManager.ScopeID = v, "");
+            Change(() => scopeManager.IsScopingEnabled, v => scopeManager.IsScopingEnabled = v, false);
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.DisableRSAToBrowser, v => host.DisableRSAToBrowser = v, true);
+            var userScope = TheScopeManager.GenerateNewScopeID();
+            var email = $"{Guid.NewGuid():N}@test.local";
+            var user = new TheUserDetails
+            {
+                EMail = email,
+                Name = "Test User",
+                Password = TheBaseAssets.MySecrets.CreatePasswordHash("Secret-PW-1"),
+                NodeScope = "ALL",
+                AssignedEasyScope = scopeManager.GetScrambledScopeIDFromEasyID(userScope),
+                AccessMask = 255,
+            };
+            TheUserManager.AddNewUser(user);
+            undo.Add(() => TheUserManager.RemoveUser(user));
+            var browser = ConnectBrowser();
+
+            var login = PostToBrowserIsb(browser, $"[{{\"TOP\":\"CDE_LOGIN{email}:;:Secret-PW-1\"}}]");
+
+            Assert.That(ResponseText(login), Does.Contain("LOGIN_SUCCESS"));
+            Assert.That(browser.Sender.MyTargetNodeChannel.HasRScope(scopeManager.GetRealScopeIDFromEasyID(userScope)), Is.True);
+        }
+
+        private sealed record TheBrowser(TheRequestData IsbConnect, TheQueuedSender Sender, string Npa)
+        {
+            public TheSessionState Session => IsbConnect.SessionState;
+        }
+
+        private static TheBrowser ConnectBrowser()
+        {
+            var isbConnect = CreateRequest("/MYISBCONNECT", Guid.Empty);
+            TheCommCore.MyHttpService.cdeProcessPost(isbConnect);
+            var npa = TheCommonUtils.DeserializeJSONStringToObject<TheISBConnect>(ResponseText(isbConnect)).NPA;
+            var sender = TheQueuedSenderRegistry.GetSenderByGuid(isbConnect.SessionState.MyDevice);
+            Assert.That(sender?.MyTargetNodeChannel?.SenderType, Is.EqualTo(cdeSenderType.CDE_JAVAJASON));
+            Assert.That(sender.MyTargetNodeChannel.RealScopeID, Is.Null.Or.Empty);
+            return new TheBrowser(isbConnect, sender, npa);
+        }
+
+        private static TheRequestData PostToBrowserIsb(TheBrowser browser, string body)
+        {
+            var request = CreateRequest(browser.Npa, Guid.Empty);
+            SetBody(request, body);
+            TheCommCore.MyHttpService.cdeProcessPost(request);
+            Assert.That(request.ErrorDescription, Is.Null);
+            Assert.That(request.SessionState, Is.SameAs(browser.Session));
+            return request;
+        }
+
+        private static void BrowserHeartbeat(TheBrowser browser)
+        {
+            PostToBrowserIsb(browser, "[{\"TOP\":\"CDE_PICKUP\"}]");
+        }
+
+        // A page outside the ISB with the cookie of the browser, as the browser itself would ask for it
+        private static TheRequestData RequestPage(string pathAndQuery, TheBrowser browser)
+        {
+            var request = CreateRequest(pathAndQuery, Guid.Empty);
+            request.HttpMethod = "GET";
+            request.Header["Cookie"] = SessionCookieOf(browser.IsbConnect);
+            TheCommCore.MyHttpService.cdeProcessPost(request);
+            Assert.That(request.SessionState, Is.SameAs(browser.Session));
+            return request;
+        }
+
+        private void SetStatusToken(string token)
+        {
+            var args = TheBaseAssets.MyCmdArgs;
+            var hadToken = args.TryGetValue("StatusToken", out var previous);
+            undo.Add(() =>
+            {
+                if (hadToken)
+                    args["StatusToken"] = previous;
+                else
+                    args.Remove("StatusToken");
+            });
+            args["StatusToken"] = token;
+        }
+
+        // A page forwarded to a node that does not exist waits for it as long as these allow
+        private void UseShortStreamFileTimeouts()
+        {
+            var timeouts = TheBaseAssets.MyServiceHostInfo.TO;
+            Change(() => (WaitTime: timeouts.SFWaitTime, FailCount: timeouts.SFFailCount, RetryMod: timeouts.SFRetryMod), v => timeouts.SetSyncFileTO(v.WaitTime, v.FailCount, v.RetryMod), (WaitTime: 500u, FailCount: 1, RetryMod: 1));
+        }
+
         private static X509Certificate2 ClientCertificateFor(string easyScope)
         {
             using var key = RSA.Create(2048);
