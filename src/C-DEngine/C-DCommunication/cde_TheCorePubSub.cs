@@ -525,6 +525,10 @@ namespace nsCDEngine.Communication
 #endif
                 if (pMessage?.TXT?.Equals("CDE_DELETEORPHAN")==true)
                 {
+                    // The request names any node and drops the messages of that node from all queues. A cloud node serves different customers:
+                    // it ignores the request of another node and does not pass it on. The heartbeat still drops its own orphans.
+                    if (TheBaseAssets.MyServiceHostInfo.IsCloudService)
+                        return true;
                     TheQueuedSenderRegistry.RemoveOrphan(TheCommonUtils.CGuid(pMessage.PLS));
                     return false;
                 }

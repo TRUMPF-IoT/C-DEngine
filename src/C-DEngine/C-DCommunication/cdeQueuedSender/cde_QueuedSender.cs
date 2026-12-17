@@ -440,7 +440,7 @@ namespace nsCDEngine.Communication
             ret.Append($"<td class=\"cdeLogEntry\" style=\"text-align:center;\">{IsInPost}</td>");
             ret.Append($"<td class=\"cdeLogEntry\" style=\"text-align:center;\">{IsInWSPost}</td>");
             ret.Append($"<td class=\"cdeLogEntry\" style=\"text-align:center;\">{IsSenderThreadRunning}</td>");
-            ret.Append($"<td class=\"cdeLogEntry\" style=\"text-align:left;\">{(MyTargetNodeChannel.MySessionState == null ? "not set" : MyTargetNodeChannel.MySessionState.cdeMID.ToString())}</td>");
+            ret.Append($"<td class=\"cdeLogEntry\" style=\"text-align:left;\">{(MyTargetNodeChannel.MySessionState == null ? "not set" : MyTargetNodeChannel.MySessionState.cdeMID.ToString().Substring(0, 8))}</td>");    //The full ID is the key to the session
             ret.Append($"<td class=\"cdeLogEntry\" style=\"text-align:center;\">{MyNodeInfo?.MyServiceInfo?.CurrentVersion}</td></tr>");
             if (ShowQueue)
             {

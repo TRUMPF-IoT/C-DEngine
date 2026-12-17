@@ -445,7 +445,7 @@ namespace nsCDEngine.Communication
                 else
                     tFont = "";
                 retString.Append($"<tr {tFont}>");
-                retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{tSession.cdeMID}</td>");
+                retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{tSession.cdeMID.ToString().Substring(0, 8)}</td>");    //The full ID is the key to the session
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:left;\">{TheCommonUtils.GetDeviceIDML(tSession.MyDevice)}</td>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:center;\">{TheCommonUtils.GetDateTimeString(tSession.LastAccess, -1)}</td>");
                 retString.Append($"<td class=\"cdeClip cdeLogEntry\" style=\"text-align:center;\">{TheCommonUtils.GetDateTimeString(tSession.EndTime, -1)}</td>");
