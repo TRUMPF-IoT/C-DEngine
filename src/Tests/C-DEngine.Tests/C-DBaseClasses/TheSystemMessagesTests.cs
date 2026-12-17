@@ -151,6 +151,49 @@ namespace CDEngine.BaseClasses.Net45.Tests
         }
 
         [Test]
+        public void AFileName_NeverReachesTheFoldersOfTheEngine()
+        {
+            var closed = new[] { "cache", "__cachetorestore", "__cacheold", "backups", "config" };
+            var readOnly = new[] { "scripts", "updates" };
+            // Other names a file system opens the same folders for: Windows by a suffix or a short name, a file system that ignores case by a character it reads as letters
+            var alike = new[] { "Backups.", "backups::$INDEX_ALLOCATION", "__CACH~1", "backup\u017F", "con\uFB01g" };
+            var folders = closed.Concat(readOnly).ToArray();
+            var existing = folders.Where(folder => Directory.Exists(Path.Combine(ClientBin, folder))).ToList();
+            try
+            {
+                foreach (var folder in folders.Concat(alike))
+                    foreach (var name in new[] { $"{folder}/cdetest.txt", $"cdetest/../{folder}/cdetest.txt" })
+                        Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "pushed"), new[] { "", name }, null), Is.Null, name);
+
+                foreach (var folder in folders)
+                {
+                    Assert.That(File.Exists(Path.Combine(ClientBin, folder, "cdetest.txt")), Is.False, folder);
+                    Directory.CreateDirectory(Path.Combine(ClientBin, folder));
+                    File.WriteAllText(Path.Combine(ClientBin, folder, "cdetest.txt"), "kept");
+                }
+                foreach (var folder in folders.Concat(alike))
+                    foreach (var name in new[] { $"{folder}/cdetest.txt", $"cdetest/../{folder}/cdetest.txt" })
+                        if (!readOnly.Contains(folder))
+                        {
+                            Assert.That(TheCDEngines.MyContentEngine.GetBlob(name, null, false)?.BlobData, Is.Null, name);
+                            Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Null, name);
+                        }
+                        else
+                            Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Not.Null, name);
+            }
+            finally
+            {
+                foreach (var folder in folders.Where(folder => Directory.Exists(Path.Combine(ClientBin, folder))))
+                {
+                    if (existing.Contains(folder))
+                        File.Delete(Path.Combine(ClientBin, folder, "cdetest.txt"));
+                    else
+                        Directory.Delete(Path.Combine(ClientBin, folder), true);
+                }
+            }
+        }
+
+        [Test]
         public void AScopeViolation_IsLoggedWithoutTheScope()
         {
             var foreignScope = TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(TheScopeManager.GenerateNewScopeID());

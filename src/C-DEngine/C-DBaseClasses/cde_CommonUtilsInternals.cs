@@ -13,6 +13,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Versioning;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -1085,7 +1086,14 @@ namespace nsCDEngine.BaseClasses
         #endregion
 
         #region internal File Helpers
-        internal static string SaveBlobToDisk(TSM pMessage, string[] command, string PathAdd)
+        /// <summary>
+        /// Saves the content of a message to a file in ClientBin and returns the name of the file, or null if the name was refused.
+        /// </summary>
+        /// <param name="pMessage">Message with the content</param>
+        /// <param name="command">Command and file name</param>
+        /// <param name="PathAdd">Folder in ClientBin to save to</param>
+        /// <param name="pMayWriteUpdates">True for a file push, which may add to the update packages of the node</param>
+        internal static string SaveBlobToDisk(TSM pMessage, string[] command, string PathAdd, bool pMayWriteUpdates = false)
         {
             byte[] fileBytes = null;
             bool IsImage = false;   
@@ -1161,8 +1169,8 @@ namespace nsCDEngine.BaseClasses
                         FinalFileName = tTargetFileName.Substring(0, tTargetFileName.IndexOf("?"));
                     if (!string.IsNullOrEmpty(PathAdd))
                         FinalFileName = Path.Combine(PathAdd.ToLower(), FinalFileName);
-                    FileToReturn = cdeFixupFileNameInClientBin(FinalFileName);
-                    if (FileToReturn == null)
+                    FileToReturn = cdeFixupFileNameInClientBin(FinalFileName, true, pMayWriteUpdates);
+                    if (string.IsNullOrEmpty(FileToReturn))
                         return null;
                     CreateDirectories(FileToReturn);
 
@@ -1314,7 +1322,7 @@ namespace nsCDEngine.BaseClasses
                 finalFileName = tTargetFileName.Substring(0, tTargetFileName.IndexOf("?"));
             if (!string.IsNullOrEmpty(pathAdd))
                 finalFileName = pathAdd.ToLower() + "\\" + finalFileName;
-            string fileToReturn = cdeFixupFileNameInClientBin(finalFileName);
+            string fileToReturn = cdeFixupFileNameInClientBin(finalFileName, true);
             if (!cdeFileExists(fileToReturn)) return false;
             try
             {
@@ -1378,9 +1386,12 @@ namespace nsCDEngine.BaseClasses
 
         /// <summary>
         /// Fixes up a file name that was sent by another node or a client and returns its full path.
-        /// Returns null if the name points to a location outside of the ClientBin folder, and an empty string if cdeFixupFileName has no path for it.
+        /// Returns null if the name points to a location outside of the ClientBin folder or into a folder the engine keeps for itself, and an empty string if cdeFixupFileName has no path for it.
         /// </summary>
-        internal static string cdeFixupFileNameInClientBin(string pFilePath)
+        /// <param name="pFilePath">File name as it was sent</param>
+        /// <param name="pForWrite">True if the file is going to be written or deleted</param>
+        /// <param name="pMayWriteUpdates">True if the file may be written to the update packages of the node</param>
+        internal static string cdeFixupFileNameInClientBin(string pFilePath, bool pForWrite = false, bool pMayWriteUpdates = false)
         {
             string tFile = cdeFixupFileName(pFilePath, false);
             if (string.IsNullOrEmpty(tFile))
@@ -1391,14 +1402,45 @@ namespace nsCDEngine.BaseClasses
                 string tFullPath = Path.GetFullPath(tFile);
                 var tComparison = cdeIsFileSystemCaseSensitive() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
                 if (tFullPath.Equals(tClientBin, tComparison) || tFullPath.StartsWith(tClientBin + Path.DirectorySeparatorChar, tComparison))
-                    return tFullPath;
+                {
+                    string tFolder = cdeGetClientBinFolder(tFullPath.Substring(tClientBin.Length));
+                    bool tIsClosed = tFolder == "cache" || tFolder == "backups" || tFolder == "config";
+                    bool tIsReadOnly = tFolder == "scripts" || (tFolder == "updates" && !pMayWriteUpdates);
+                    if (!tIsClosed && !(pForWrite && tIsReadOnly))
+                        return tFullPath;
+                }
             }
             catch (Exception)
             {
                 //a name that cannot be resolved is refused
             }
-            TheBaseAssets.MySYSLOG?.WriteToLog(5017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file outside of ClientBin was denied", eMsgLevel.l1_Error));
+            TheBaseAssets.MySYSLOG?.WriteToLog(5017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file outside of ClientBin or in a folder of the engine was denied", eMsgLevel.l1_Error));
             return null;
+        }
+
+        /// <summary>
+        /// Folders in ClientBin the engine keeps for itself. A name from another node or a client reaches neither cache, with the copies backup and restore make of it,
+        /// nor backups and config. It can read scripts and updates, but not write them; only a file push writes updates.
+        /// </summary>
+        private static readonly string[] MyEngineFolders = { "cache", "backups", "config", "scripts", "updates" };
+
+        /// <summary>
+        /// Returns the folder a path below ClientBin leads into, in lower case. It is the name of an engine folder if the file system may open that folder for the path.
+        /// </summary>
+        private static string cdeGetClientBinFolder(string pPathInClientBin)
+        {
+            string[] tParts = pPathInClientBin.Split(new[] { Path.DirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries);
+            if (tParts.Length == 0)
+                return "";
+            //Windows also opens a folder with a stream name, dots or spaces behind its name, and __cacheold and __cachetorestore by their short names
+            string tFolder = tParts[0].Split(':')[0].TrimEnd('.', ' ').ToLowerInvariant();
+            if (tFolder.StartsWith("__cach", StringComparison.Ordinal))
+                return "cache";
+            if (tFolder.All(c => c < 128))
+                return tFolder;
+            //A file system that ignores case may read a character outside of ASCII as ASCII letters, or not at all
+            var tLike = new Regex("^" + string.Concat(tFolder.Select(c => c < 128 ? Regex.Escape(c.ToString()) : "[a-z]{0,3}")) + "$");
+            return Array.Find(MyEngineFolders, tLike.IsMatch) ?? tFolder;
         }
 
         static bool? _fileSystemCaseSensitive;
