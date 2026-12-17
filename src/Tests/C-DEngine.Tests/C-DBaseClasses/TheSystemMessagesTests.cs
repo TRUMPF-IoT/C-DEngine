@@ -11,10 +11,12 @@ using nsCDEngine.Security;
 using nsCDEngine.ViewModels;
 using NUnit.Framework;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 
 namespace CDEngine.BaseClasses.Net45.Tests
 {
@@ -163,11 +165,87 @@ namespace CDEngine.BaseClasses.Net45.Tests
             Assert.That(ScopeViolationsInLog(), Has.None.Contain("@"));
         }
 
+        private static readonly string[] NodeStateRequests = { "CDE_GET_NODETOPICS", "CDE_GET_SYSLOG:FORCE", "CDE_GET_SERVICEINFO:FORCE", "CDE_GET_SERVICELOG" };
+        private static readonly string[] NodeStateReplies = { "CDE_NODETOPICS", "CDE_SYSLOG", "CDE_SERVICE_INFO", "CDE_SERVICE_LOG" };
+
+        [Test]
+        public void ACloudNode_AnswersNodeStateRequestsOnlyLocally()
+        {
+            var contentService = TheCDEngines.MyContentEngine.GetBaseEngine();
+            var connToken = TheBaseAssets.MyServiceHostInfo.ConnToken;
+            var replies = new ConcurrentQueue<string>();
+            try
+            {
+                TheBaseAssets.MyServiceHostInfo.IsCloudService = true;
+
+                // A telegram from another node never has a local callback
+                foreach (var request in NodeStateRequests)
+                    contentService.ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, request) });
+                foreach (var request in NodeStateRequests)
+                    Assert.That(() => LogEntriesStartingWith("Request for the node state"), Has.Some.Contain($"({request.Split(':')[0]})").After(5000, 50), request);
+                Assert.That(TheBaseAssets.MyServiceHostInfo.ConnToken, Is.EqualTo(connToken), "CDE_GET_SERVICEINFO was answered");
+
+                // One after the other: CDE_GET_SYSLOG and CDE_GET_SERVICEINFO skip their collection while the other one collects
+                foreach (var (request, reply) in NodeStateRequests.Zip(NodeStateReplies))
+                {
+                    contentService.ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, request), LocalCallback = r => replies.Enqueue(r.TXT) });
+                    Assert.That(() => replies.ToArray(), Does.Contain(reply).After(5000, 50), request);
+                }
+            }
+            finally
+            {
+                TheBaseAssets.MyServiceHostInfo.IsCloudService = false;
+            }
+
+            // Control: other nodes answer their mesh, as a cloud node asks the nodes connected to it for their service info
+            contentService.ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, "CDE_GET_SERVICEINFO") });
+            Assert.That(() => TheBaseAssets.MyServiceHostInfo.ConnToken, Is.Not.EqualTo(connToken).After(5000, 50));
+        }
+
+        [Test]
+        public void AServiceInfo_HoldsNoTokensRoutesOrSessionIDs()
+        {
+            var session = TheBaseAssets.MySession.CreateSession(new TheRequestData { DeviceID = Guid.NewGuid() }, Guid.Empty);
+            TheBaseAssets.MySession.WriteSession(session);
+            Assert.That(() => TheBaseAssets.MySession.GetSessionLog(), Does.Contain(session.cdeMID.ToString().Substring(0, 8)).After(5000, 50));
+            var replies = new ConcurrentQueue<TSM>();
+
+            TheCDEngines.MyContentEngine.GetBaseEngine().ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, "CDE_GET_SERVICEINFO", "HSI;SESLOG"), LocalCallback = replies.Enqueue });
+
+            Assert.That(() => replies.Count, Is.EqualTo(1).After(5000, 50));
+            replies.TryDequeue(out var reply);
+            var hsi = TheBaseAssets.MyServiceHostInfo;
+            using (var json = JsonDocument.Parse(reply.PLS))
+            {
+                var names = json.RootElement.GetProperty("MyServiceInfo").EnumerateObject().Select(p => p.Name).ToList();
+                Assert.That(names, Has.Member(nameof(TheServiceHostInfo.Version)));
+                foreach (var name in new[] { nameof(TheServiceHostInfo.ConnToken), nameof(TheServiceHostInfo.BaseDirectory), nameof(TheServiceHostInfo.MyStationURL) })
+                    Assert.That(names, Has.No.Member(name));
+            }
+            // Neither in MyServiceInfo nor in the HSI table and the session log of LastHTMLLog
+            Assert.That(reply.PLS, Does.Not.Contain(hsi.ConnToken.ToString()).IgnoreCase);
+            Assert.That(reply.PLS, Does.Contain(session.cdeMID.ToString().Substring(0, 8)));
+            Assert.That(reply.PLS, Does.Not.Contain(session.cdeMID.ToString()).IgnoreCase);
+
+            // Receivers read MyServiceInfo as before
+            var info = TheCommonUtils.DeserializeJSONStringToObject<TheNodeInfoClone>(reply.PLS);
+            Assert.That(info.MyNodeID, Is.EqualTo(hsi.MyDeviceInfo.DeviceID));
+            Assert.That(info.MyServiceInfo.Version, Is.EqualTo(hsi.Version));
+            Assert.That(info.MyServiceInfo.cdeNodeType, Is.EqualTo(hsi.cdeNodeType));
+            Assert.That(info.MyServiceInfo.DontVerifyTrust, Is.EqualTo(hsi.DontVerifyTrust));
+            Assert.That(info.MyServiceInfo.CodeSignThumb, Is.EqualTo(hsi.CodeSignThumb));
+        }
+
         private static List<string> ScopeViolationsInLog()
+        {
+            return LogEntriesStartingWith("Scope Violation");
+        }
+
+        private static List<string> LogEntriesStartingWith(string start)
         {
             return TheBaseAssets.MySYSLOG.MyMessageLog.MyMirrorCache.MyRecords.Values
                 .Select(entry => entry.Message?.TXT)
-                .Where(text => text?.StartsWith("Scope Violation") == true)
+                .Where(text => text?.StartsWith(start) == true)
                 .ToList();
         }
 

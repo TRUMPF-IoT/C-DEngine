@@ -982,6 +982,25 @@ namespace nsCDEngine.Engines
         {
             ProcessMessage(new TheProcessMessage() { Topic = TheBaseAssets.MyScopeManager.AddScopeID(pMessage.ENG,ref pMessage.SID, true), Message = pMessage, LocalCallback = pLocalCallback });
         }
+
+        /// <summary>
+        /// Decides whether a request for the state of this node (node topics, system log, service info and service log) is answered.
+        /// The nodes of a cloud node belong to different customers, so a cloud node answers only calls on the node itself and admins (ACL 128) on a first node.
+        /// A call on the node itself has a local callback, which a telegram from another node never has.
+        /// Other nodes answer their mesh as before: a cloud node asks the nodes connected to it for their service info.
+        /// </summary>
+        /// <param name="pMessage">The request</param>
+        /// <returns>True if the request is answered</returns>
+        internal static bool IsNodeStateRequestAllowed(TheProcessMessage pMessage)
+        {
+            if (!TheBaseAssets.MyServiceHostInfo.IsCloudService || pMessage?.LocalCallback != null)
+                return true;
+            if (pMessage?.Message?.IsFirstNode() == true && TheUserManager.HasUserAccess(pMessage.CurrentUserID, 128))
+                return true;
+            TheBaseAssets.MySYSLOG.WriteToLog(4020, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"Request for the node state ({pMessage?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMessage?.Message?.GetOriginator() ?? Guid.Empty)} refused: a cloud node answers only local calls and admins on a first node", eMsgLevel.l2_Warning));
+            return false;
+        }
+
         /// <summary>
         /// Incoming Publish Notification from Service
         /// Handled on the Client
@@ -1025,6 +1044,7 @@ namespace nsCDEngine.Engines
                             TheBaseAssets.MyApplication.ShowMessageToast(new TSM(pMessage.Message.ENG, pMessage.Message.PLS, eMsgLevel.l3_ImportantMessage), null);
                         break;
                     case "CDE_GET_SERVICELOG":
+                        if (!IsNodeStateRequestAllowed(pMessage)) break;
                         try
                         {
                             Guid tOrg = pMessage.Message.GetOriginator();

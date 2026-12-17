@@ -171,6 +171,7 @@ namespace nsCDEngine.Engines.ContentService
                     break;
                 case "CDE_GET_NODETOPICS":
                     {
+                        if (!TheBaseEngine.IsNodeStateRequestAllowed(pMsg)) break;
                         var tL = TheQueuedSenderRegistry.GetNodeTopics(true);
                         var responseMsg = new TSM(eEngineName.ContentService, "CDE_NODETOPICS", TheCommonUtils.SerializeObjectToJSONString(tL));
                         if (pMsg.LocalCallback != null)
@@ -184,6 +185,7 @@ namespace nsCDEngine.Engines.ContentService
                     }
                     break;
                 case "CDE_GET_SYSLOG":
+                    if (!TheBaseEngine.IsNodeStateRequestAllowed(pMsg)) break;
                     TheBaseAssets.MySYSLOG.WriteToLog(4011, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"received Get_Syslog from : {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
                     try
                     {
@@ -225,6 +227,7 @@ namespace nsCDEngine.Engines.ContentService
                     }
                     break;
                 case "CDE_GET_SERVICEINFO":
+                    if (!TheBaseEngine.IsNodeStateRequestAllowed(pMsg)) return;
                     TheBaseAssets.MySYSLOG.WriteToLog(4011, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"received Get_ServiceInfo from : {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
                     try
                     {
@@ -235,10 +238,10 @@ namespace nsCDEngine.Engines.ContentService
                             {
                                 LastServiceInfo = DateTimeOffset.Now;
                                 TheBaseAssets.MyServiceHostInfo.ConnToken = Guid.NewGuid();
-                                TheNodeInfo tState = new ()
+                                TheNodeInfoReply tState = new ()
                                 {
                                     MyNodeHeader = cdeStatus.GetInfoHeaderJSON(),
-                                    MyServiceInfo = TheBaseAssets.MyServiceHostInfo,
+                                    MyServiceInfo = TheServiceHostInfoPublic.From(TheBaseAssets.MyServiceHostInfo),
                                     MyNodeID = TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID,
                                     ActiveLicense = TheBaseAssets.MyActivationManager.GetActivatedLicenses(new Guid("5737240C-AA66-417C-9B66-3919E18F9F4A")).Select(l => l.License.Description).Aggregate("", (s, d) => $"{s} {d}").Trim(' ')
                                 };
