@@ -4,6 +4,7 @@
 
 using NUnit.Framework;
 using nsCDEngine.ISM;
+using System;
 using System.IO;
 
 namespace CDEngine.ISM.Tests
@@ -52,6 +53,23 @@ namespace CDEngine.ISM.Tests
             var directory = TheCDESettings.ResolveClientBinRootDirectory(Path.TrimEndingDirectorySeparator(DataDirectory), null, BaseDirectory);
 
             Assert.That(directory, Is.EqualTo(DataDirectory));
+        }
+
+        [Test]
+        public void ParseNodeIDs_TakesTheNodeIDsAndSkipsTheRest()
+        {
+            var first = Guid.NewGuid();
+            var second = Guid.NewGuid();
+
+            var nodeIDs = TheCDESettings.ParseNodeIDs($"{first}; {{{second}}} ;no node;;{Guid.Empty}");
+
+            Assert.That(nodeIDs, Is.EquivalentTo(new[] { first, second }));
+        }
+
+        [Test]
+        public void ParseNodeIDs_WithoutANodeID_IsEmpty()
+        {
+            Assert.That(TheCDESettings.ParseNodeIDs("no node"), Is.Empty);
         }
     }
 }

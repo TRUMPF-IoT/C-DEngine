@@ -494,17 +494,10 @@ namespace nsCDEngine.Communication
                             {
                                 DoCreateNewSession = true;
                                 TheBaseAssets.MySYSLOG.WriteToLog(5056, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"New Session Request: {pRequestData.cdeRealPage} ID:{tSessionID}", eMsgLevel.l3_ImportantMessage));
-                                if (pRequestData.DeviceID != Guid.Empty)
-                                {
-                                    if (TheBaseAssets.MyServiceHostInfo.NodeBlacklist.Contains(pRequestData.DeviceID))
-                                    {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(2300, new TSM("QueuedSender", $"NodeID {pRequestData.DeviceID} is blacklisted and will be rejected", eMsgLevel.l1_Error));
-                                        TheLoggerFactory.LogEvent(eLoggerCategory.NodeConnect, "NodeID is blacklisted", eMsgLevel.l4_Message, $"{pRequestData.DeviceID}");
-                                        SendError("1701:Node blacklisted", pRequestData, eHttpStatusCode.AccessDenied);
-                                        return IsValidISB;
-                                    }
-                                    // The sessions of the node go once CreateSenderFromISB accepted the connect
-                                }
+                                // Only the cdeDeviceID header names the node here. CreateSenderFromISB checks the node the connect names.
+                                if (pRequestData.DeviceID != Guid.Empty && !MayNodeConnect(pRequestData))
+                                    return IsValidISB;
+                                // The sessions of the node go once CreateSenderFromISB accepted the connect
                                 TheCDEKPIs.IncrementKPI(eKPINames.BruteDelay);
                                 //Security Fix: ID#770 - wait 200 ms before returning anything with error code to limit BruteForce
                                 TheCommonUtils.SleepOneEye(200, 100);
@@ -954,6 +947,8 @@ namespace nsCDEngine.Communication
                 tSend = null;
             if (!MayConnectAs(TheQueuedSenderRegistry.GetSenderByGuid(pRequestData.DeviceID), tConnect, pRequestData))
                 return IsValidISB;
+            if (!MayNodeConnect(pRequestData))
+                return IsValidISB;
             if (tSend?.MyTargetNodeChannel != null)
             {
                 TheBaseAssets.MySYSLOG.WriteToLog(299, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Existing QSender will be used. {tSend.MyTargetNodeChannel} Session:{tSend.MyTargetNodeChannel.MySessionState?.cdeMID} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l3_ImportantMessage));
@@ -975,12 +970,6 @@ namespace nsCDEngine.Communication
                 tSend ??= new TheQueuedSender();
                 if (pRequestData.DeviceID != Guid.Empty)
                 {
-                    if (TheBaseAssets.MyServiceHostInfo.NodeBlacklist.Contains(pRequestData.DeviceID))
-                    {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2300, new TSM("QueuedSender", $"NodeID {pRequestData.DeviceID} is blacklisted and will be rejected", eMsgLevel.l1_Error));
-                        TheLoggerFactory.LogEvent(eLoggerCategory.NodeConnect, "NodeID is blacklisted", eMsgLevel.l4_Message, $"{pRequestData.DeviceID}");
-                        return IsValidISB;
-                    }
                     if (tSenderType == cdeSenderType.NOTSET)
                     {
                         TheBaseAssets.MySYSLOG.WriteToLog(2993, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: SenderType is NOT set - defaulting to BACKCHANNEL", eMsgLevel.l2_Warning));
@@ -1145,6 +1134,27 @@ namespace nsCDEngine.Communication
             TheBaseAssets.MySYSLOG.WriteToLog(2997, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"ProcessISBRequest: {TheCommonUtils.GetDeviceIDML(tChannel.cdeMID)} is connected with another scope - connect denied", eMsgLevel.l2_Warning));
             SendError("1717:Illegal connection - node is connected with another scope", pRequestData, eHttpStatusCode.AccessDenied);
             return false;
+        }
+
+        // NodeBlacklist and NodeWhitelist decide which nodes may connect to this node. Returns false if the node of the request
+        // may not, after answering with the error.
+        private static bool MayNodeConnect(TheRequestData pRequestData)
+        {
+            if (TheBaseAssets.MyServiceHostInfo.NodeBlacklist.Contains(pRequestData.DeviceID))
+            {
+                TheBaseAssets.MySYSLOG.WriteToLog(2300, new TSM("QueuedSender", $"NodeID {pRequestData.DeviceID} is blacklisted and will be rejected", eMsgLevel.l1_Error));
+                TheLoggerFactory.LogEvent(eLoggerCategory.NodeConnect, "NodeID is blacklisted", eMsgLevel.l4_Message, $"{pRequestData.DeviceID}");
+                SendError("1701:Node blacklisted", pRequestData, eHttpStatusCode.AccessDenied);
+                return false;
+            }
+            if (!TheBaseAssets.MyServiceHostInfo.IsNodeWhitelisted(pRequestData.DeviceID))
+            {
+                TheBaseAssets.MySYSLOG.WriteToLog(2300, new TSM("QueuedSender", $"NodeID {pRequestData.DeviceID} is not in the NodeWhitelist and will be rejected", eMsgLevel.l1_Error));
+                TheLoggerFactory.LogEvent(eLoggerCategory.NodeConnect, "NodeID is not whitelisted", eMsgLevel.l4_Message, $"{pRequestData.DeviceID}");
+                SendError("1718:Node not whitelisted", pRequestData, eHttpStatusCode.AccessDenied);
+                return false;
+            }
+            return true;
         }
 
         //ATTENTION: This only works with Primary Scope - not with AltScopes.
