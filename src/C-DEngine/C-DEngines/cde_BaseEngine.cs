@@ -1074,7 +1074,21 @@ namespace nsCDEngine.Engines
                     case "CDE_UPDPUSH":
                     case "CDE_FILEPUSH":
                         if (!EngineState.IsAcceptingFilePush || TheBaseAssets.MyServiceHostInfo.IsCloudService || Command.Length < 2) break;
-                        string tFileName=TheCommonUtils.SaveBlobToDisk(this, pMessage.Message, Command);
+                        //A message cannot prove who sent it: only a node that allows remote administration takes files from one. The NMI shows the error to its user
+                        if (!TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration)
+                        {
+                            TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), $"{Command[0]} from {TheCommonUtils.GetDeviceIDML(pMessage.Message.GetOriginator())} ignored: AllowRemoteAdministration is off", eMsgLevel.l2_Warning));
+                            TheCommCore.PublishToOriginator(pMessage.Message, NMIService.TheNMIEngine.LocNMI(pMessage, new TSM(eEngineName.NMIService, "NMI_ERROR", "###This node does not accept files from other nodes or the NMI###")));
+                            break;
+                        }
+                        //Only a file push may add to the update packages of the node
+                        string tFileName=TheCommonUtils.SaveBlobToDisk(this, pMessage.Message, Command, true);
+                        if (tFileName == null)
+                        {
+                            //No file was written: the name was refused or the message had no content
+                            TheCommCore.PublishToOriginator(pMessage.Message, NMIService.TheNMIEngine.LocNMI(pMessage, new TSM(eEngineName.NMIService, "NMI_ERROR", "###The file was not accepted###")));
+                            break;
+                        }
                         bool IsThing = false;
                         if (Command.Length>2)
                         {
