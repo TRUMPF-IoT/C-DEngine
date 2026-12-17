@@ -8,12 +8,12 @@ using nsCDEngine.Security;
 using nsCDEngine.ViewModels;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Versioning;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -1419,28 +1419,44 @@ namespace nsCDEngine.BaseClasses
         }
 
         /// <summary>
-        /// Folders in ClientBin the engine keeps for itself. A name from another node or a client reaches neither cache, with the copies backup and restore make of it,
-        /// nor backups and config. It can read scripts and updates, but not write them; only a file push writes updates.
+        /// Letters a file system that ignores case may read for a character outside of ASCII, where char.ToUpperInvariant does not give them:
+        /// Windows reads ı and ſ as I and S, a file system that folds case fully reads ß and the ligatures as two or three letters.
         /// </summary>
-        private static readonly string[] MyEngineFolders = { "cache", "backups", "config", "scripts", "updates" };
+        private static readonly Dictionary<char, string> MyAsciiLetters = new()
+        {
+            ['İ'] = "i", ['ı'] = "i", ['ſ'] = "s", ['K'] = "k", ['ß'] = "ss", ['ẞ'] = "ss",
+            ['ﬀ'] = "ff", ['ﬁ'] = "fi", ['ﬂ'] = "fl", ['ﬃ'] = "ffi", ['ﬄ'] = "ffl", ['ﬅ'] = "st", ['ﬆ'] = "st"
+        };
 
         /// <summary>
-        /// Returns the folder a path below ClientBin leads into, in lower case. It is the name of an engine folder if the file system may open that folder for the path.
+        /// Returns the folder a path below ClientBin leads into, in lower case. It is the name of an engine folder (cache, backups, config, scripts or updates) if the file system may open that folder for the path:
+        /// a name from another node or a client reaches neither cache, with the copies __cacheold and __cachetorestore that backup and restore make of it, nor backups and config.
+        /// It can read scripts and updates, but not write them; only a file push writes updates.
         /// </summary>
+        /// <param name="pPathInClientBin">The path below ClientBin as Path.GetFullPath returns it, which has replaced the short name of an existing entry with its long name</param>
         private static string cdeGetClientBinFolder(string pPathInClientBin)
         {
             string[] tParts = pPathInClientBin.Split(new[] { Path.DirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries);
             if (tParts.Length == 0)
                 return "";
-            //Windows also opens a folder with a stream name, dots or spaces behind its name, and __cacheold and __cachetorestore by their short names
-            string tFolder = tParts[0].Split(':')[0].TrimEnd('.', ' ').ToLowerInvariant();
-            if (tFolder.StartsWith("__cach", StringComparison.Ordinal))
+            //Windows also opens a folder with a stream name, dots or spaces behind its name
+            var tFolder = new StringBuilder();
+            foreach (char c in tParts[0].Split(':')[0].ToLowerInvariant())
+            {
+                if (c < 128)
+                    tFolder.Append(c);
+                else if (MyAsciiLetters.TryGetValue(c, out string tLetters))
+                    tFolder.Append(tLetters);
+                else if (char.ToUpperInvariant(c) < 128)
+                    tFolder.Append(char.ToLowerInvariant(char.ToUpperInvariant(c)));
+                else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.Format) //A file system may ignore a format character such as U+200C
+                    tFolder.Append(c);
+            }
+            string tFolderName = tFolder.ToString().TrimEnd('.', ' ');
+            //__cacheold, __cachetorestore and any other name that starts like them
+            if (tFolderName.StartsWith("__cach", StringComparison.Ordinal))
                 return "cache";
-            if (tFolder.All(c => c < 128))
-                return tFolder;
-            //A file system that ignores case may read a character outside of ASCII as ASCII letters, or not at all
-            var tLike = new Regex("^" + string.Concat(tFolder.Select(c => c < 128 ? Regex.Escape(c.ToString()) : "[a-z]{0,3}")) + "$");
-            return Array.Find(MyEngineFolders, tLike.IsMatch) ?? tFolder;
+            return tFolderName;
         }
 
         static bool? _fileSystemCaseSensitive;
