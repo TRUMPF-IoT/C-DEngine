@@ -132,6 +132,7 @@ namespace CDEngine.BaseClasses.Net45.Tests
             {
                 try
                 {
+                    TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration = true;
                     // The second pass is the control: a node that is no cloud node writes the file
                     foreach (var isCloudService in new[] { true, false })
                     {
@@ -147,9 +148,95 @@ namespace CDEngine.BaseClasses.Net45.Tests
                 finally
                 {
                     TheBaseAssets.MyServiceHostInfo.IsCloudService = false;
+                    TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration = false;
                     File.Delete(pushed);
                 }
             });
+        }
+
+        [Test]
+        public void ANode_TakesProvisioningAndFilesOnlyWithRemoteAdministration()
+        {
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var requiresConfiguration = hostInfo.RequiresConfiguration;
+            var engine = TheCDEngines.MyContentEngine.GetBaseEngine();
+            var pushed = new[] { Path.Combine(ClientBin, "cdenodepush.txt"), Path.Combine(ClientBin, "updates", "cdenodeupdate.txt") };
+            var hadUpdates = Directory.Exists(Path.Combine(ClientBin, "updates"));
+            try
+            {
+                // The second pass is the control
+                foreach (var allowed in new[] { false, true })
+                {
+                    hostInfo.AllowRemoteAdministration = allowed;
+                    Provision("node", allowed);
+                    engine.ProcessMessage(new TSM(eEngineName.ContentService, "CDE_FILEPUSH:cdenodepush.txt", "pushed"));
+                    engine.ProcessMessage(new TSM(eEngineName.ContentService, "CDE_UPDPUSH:updates/cdenodeupdate.txt", "pushed"));
+
+                    Assert.That(TheBaseAssets.MySettings.GetSetting("cdeTestProvisionedNode"), allowed ? Is.EqualTo("node") : Is.Null.Or.Empty);
+                    Assert.That(pushed.Select(File.Exists), Is.All.EqualTo(allowed));
+                }
+            }
+            finally
+            {
+                // Provisioning is also the way to take back what it left in the settings of the host
+                hostInfo.AllowRemoteAdministration = true;
+                Provision("", false);
+                hostInfo.AllowRemoteAdministration = false;
+                hostInfo.RequiresConfiguration = requiresConfiguration;
+                foreach (var file in pushed.Where(File.Exists))
+                    File.Delete(file);
+                if (!hadUpdates && Directory.Exists(Path.Combine(ClientBin, "updates")))
+                    Directory.Delete(Path.Combine(ClientBin, "updates"), true);
+            }
+        }
+
+        private static void Provision(string value, bool allowRemoteAdministration)
+        {
+            var settings = new Dictionary<string, string> { ["cdeTestProvisionedNode"] = value, ["AllowRemoteAdministration"] = allowRemoteAdministration.ToString() };
+            TheCDEngines.MyContentEngine.HandleMessage(null, new TheProcessMessage { Message = new TSM(eEngineName.ContentService, "CDE_PROVISION_NODE") { PLB = TheBaseAssets.MyCrypto.EncryptKV(settings) } });
+        }
+
+        [Test]
+        public void AFileName_NeverReachesTheFoldersOfTheEngine()
+        {
+            var closed = new[] { "cache", "__cachetorestore", "__cacheold", "backups", "config" };
+            var readOnly = new[] { "scripts", "updates" };
+            // Other names a file system opens the same folders for: Windows by a suffix or a short name, a file system that ignores case by a character it reads as letters
+            var alike = new[] { "Backups.", "backups::$INDEX_ALLOCATION", "__CACH~1", "backup\u017F", "con\uFB01g" };
+            var folders = closed.Concat(readOnly).ToArray();
+            var existing = folders.Where(folder => Directory.Exists(Path.Combine(ClientBin, folder))).ToList();
+            try
+            {
+                foreach (var folder in folders.Concat(alike))
+                    foreach (var name in new[] { $"{folder}/cdetest.txt", $"cdetest/../{folder}/cdetest.txt" })
+                        Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "pushed"), new[] { "", name }, null), Is.Null, name);
+
+                foreach (var folder in folders)
+                {
+                    Assert.That(File.Exists(Path.Combine(ClientBin, folder, "cdetest.txt")), Is.False, folder);
+                    Directory.CreateDirectory(Path.Combine(ClientBin, folder));
+                    File.WriteAllText(Path.Combine(ClientBin, folder, "cdetest.txt"), "kept");
+                }
+                foreach (var folder in folders.Concat(alike))
+                    foreach (var name in new[] { $"{folder}/cdetest.txt", $"cdetest/../{folder}/cdetest.txt" })
+                        if (!readOnly.Contains(folder))
+                        {
+                            Assert.That(TheCDEngines.MyContentEngine.GetBlob(name, null, false)?.BlobData, Is.Null, name);
+                            Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Null, name);
+                        }
+                        else
+                            Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Not.Null, name);
+            }
+            finally
+            {
+                foreach (var folder in folders.Where(folder => Directory.Exists(Path.Combine(ClientBin, folder))))
+                {
+                    if (existing.Contains(folder))
+                        File.Delete(Path.Combine(ClientBin, folder, "cdetest.txt"));
+                    else
+                        Directory.Delete(Path.Combine(ClientBin, folder), true);
+                }
+            }
         }
 
         [Test]

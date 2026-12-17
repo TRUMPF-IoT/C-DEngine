@@ -1463,7 +1463,7 @@ namespace nsCDEngine.BaseClasses
             string pA = null;
             if (pBase.GetEngineID() != TheCDEngines.MyContentEngine.GetBaseEngine().GetEngineID())
                 pA = pBase.GetEngineID().ToString();
-            return SaveBlobToDisk(pMessage, command, pA);
+            return SaveBlobToDisk(pMessage, command, pA, true);
         }
         #endregion
 

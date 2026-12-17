@@ -664,7 +664,8 @@ namespace nsCDEngine.Engines.ContentService
                     TheBaseAssets.MyApplication?.MyISMRoot?.RestartOrWipe(true, true, pMsg?.Message?.PLB, pMsg?.Message?.PLS);
                     break;
                 case "CDE_PROVISION_NODE":
-                    if (TheBaseAssets.MyServiceHostInfo.IsCloudService) return;
+                    //A message cannot prove who sent it: only a node that allows remote administration takes its settings from one
+                    if (TheBaseAssets.MyServiceHostInfo.IsCloudService || !TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration) return;
                     TheCDESettings.ParseProvisioning(pMsg?.Message?.PLB, false, true);
                     TheQueuedSenderRegistry.ReinitCloudRoutes();
                     break;
