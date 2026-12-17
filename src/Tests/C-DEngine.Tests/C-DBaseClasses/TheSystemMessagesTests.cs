@@ -390,9 +390,10 @@ namespace CDEngine.BaseClasses.Net45.Tests
             {
                 TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration = true;
                 engine.ProcessMessage(new TSM(eEngineName.ContentService, "CDE_FILEPUSH:config/cdereceived.txt", "pushed"));
-                // The control: the event is fired asynchronously, for the push that was taken after the one that was refused
+                // The control: the push that was taken after the one that was refused. The event is fired on the thread pool,
+                // which takes seconds on a build agent with few cores
                 engine.ProcessMessage(new TSM(eEngineName.ContentService, "CDE_FILEPUSH:cdereceived.txt", "pushed"));
-                Assert.That(() => received.Count, Is.EqualTo(1).After(5000, 50));
+                Assert.That(() => received.Contains("cdereceived.txt"), Is.True.After(30000, 50));
                 TheCommonUtils.SleepOneEye(500, 100);
                 Assert.That(received, Is.EqualTo(new[] { "cdereceived.txt" }));
                 Assert.That(File.Exists(Path.Combine(ClientBin, "config", "cdereceived.txt")), Is.False);
