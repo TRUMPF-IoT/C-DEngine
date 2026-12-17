@@ -429,6 +429,23 @@ namespace nsCDEngine.ISM
             return Path.EndsInDirectorySeparator(directory) ? directory : directory + Path.DirectorySeparatorChar;
         }
 
+        /// <summary>
+        /// Returns the NodeIDs of a list separated by semicolons, without the entries that are no NodeID
+        /// </summary>
+        /// <param name="nodeIDs">A setting such as "NodeWhitelist"</param>
+        /// <returns>The NodeIDs</returns>
+        internal static HashSet<Guid> ParseNodeIDs(string nodeIDs)
+        {
+            var result = new HashSet<Guid>();
+            foreach (string t in nodeIDs.Split(';'))
+            {
+                Guid nodeID = CU.CGuid(t);
+                if (nodeID != Guid.Empty)
+                    result.Add(nodeID);
+            }
+            return result;
+        }
+
         /**********************************************
          *
          * Internal and private Only methods
@@ -436,7 +453,7 @@ namespace nsCDEngine.ISM
          **********************************************/
 
         //Settings that are consider security relavant and should not be logged or visible in the NMI
-        private static readonly List<string> HiddenSettings = new () { "PrometheusUrl", "StatusToken", "ProxyUID", "ProxyPWD", "TrustedNodes", "NodeToken", "ProvToken", "EasyScope", "ScrambledScope", "ActivationKeys", "SQLUserName", "SQLPassword", "ProvScope", "ProxyToken", "TrustedNodesToken" };
+        private static readonly List<string> HiddenSettings = new () { "PrometheusUrl", "StatusToken", "ProxyUID", "ProxyPWD", "TrustedNodes", "NodeToken", "ProvToken", "EasyScope", "ScrambledScope", "ActivationKeys", "SQLUserName", "SQLPassword", "ProvScope", "ProxyToken", "TrustedNodesToken", "NodeWhitelist" };
         //Settings that must not be stored and therefore will be removed from cdeTPI and App.Config (if write permission is given to app.config)
         private static readonly List<string> RemovedSettings = new () { "EasyScope", "Coufs", "ProxyUrl", "ProxyPWD", "ProxyUID", "TrustedNodes", "RemoveTrustedNodes" };
 
@@ -1075,6 +1092,16 @@ namespace nsCDEngine.ISM
                         if (tBL != Guid.Empty)
                             TheBaseAssets.MyServiceHostInfo.NodeBlacklist.Add(tBL);
                     }
+                }
+
+                // Replaces the NodeWhitelist as a whole. Without a valid NodeID in it no node can connect.
+                temp = GetArgOrEnv(CmdArgs, "NodeWhitelist");
+                if (!string.IsNullOrEmpty(temp))
+                {
+                    var tWhitelist = ParseNodeIDs(temp);
+                    TheBaseAssets.MyServiceHostInfo.NodeWhitelist = tWhitelist;
+                    if (tWhitelist.Count == 0)
+                        TheBaseAssets.MySYSLOG?.WriteToLog(2300, new TSM("TheCDESettings", "NodeWhitelist holds no valid NodeID - no node can connect", eMsgLevel.l1_Error));
                 }
 
                 temp = GetArgOrEnv(CmdArgs, "MyStationName");

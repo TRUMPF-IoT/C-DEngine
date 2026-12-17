@@ -100,6 +100,21 @@ namespace nsCDEngine.Engines.ContentService
         private int UpdateFrequency = 60;
 
         /// <summary>
+        /// Decides whether a cloud node syncs users with another node: takes over its users (CDE_SYNCUSER) or sends its own users on its request (CDE_INIT_SYNC).
+        /// Nodes send their users to their cloud so they can log in to the NMI of the cloud. A cloud node without NMI has no use for them.
+        /// The nodes of a cloud node belong to different customers, and the scope, password and access mask of a synced user come from a token
+        /// that every node of the application can create: any node could add or overwrite users of the cloud node, admins of any scope included.
+        /// A cloud node without NMI therefore syncs no users with other nodes. A call on the node itself has a local callback.
+        /// </summary>
+        private static bool IsUserSyncAllowed(TheProcessMessage pMsg)
+        {
+            if (!TheBaseAssets.MyServiceHostInfo.IsCloudService || !TheBaseAssets.MyServiceHostInfo.DisableNMI || pMsg?.LocalCallback != null)
+                return true;
+            TheBaseAssets.MySYSLOG.WriteToLog(4021, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"User sync ({pMsg?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMsg?.Message?.GetOriginator() ?? Guid.Empty)} ignored: a cloud node without NMI syncs no users with other nodes", eMsgLevel.l2_Warning));
+            return false;
+        }
+
+        /// <summary>
         /// Called by the Communication framework if a message was received for the ContentService
         /// </summary>
         /// <param name="sender"></param>
@@ -171,6 +186,7 @@ namespace nsCDEngine.Engines.ContentService
                     break;
                 case "CDE_GET_NODETOPICS":
                     {
+                        if (!TheBaseEngine.IsNodeStateRequestAllowed(pMsg)) break;
                         var tL = TheQueuedSenderRegistry.GetNodeTopics(true);
                         var responseMsg = new TSM(eEngineName.ContentService, "CDE_NODETOPICS", TheCommonUtils.SerializeObjectToJSONString(tL));
                         if (pMsg.LocalCallback != null)
@@ -184,6 +200,7 @@ namespace nsCDEngine.Engines.ContentService
                     }
                     break;
                 case "CDE_GET_SYSLOG":
+                    if (!TheBaseEngine.IsNodeStateRequestAllowed(pMsg)) break;
                     TheBaseAssets.MySYSLOG.WriteToLog(4011, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"received Get_Syslog from : {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
                     try
                     {
@@ -225,6 +242,7 @@ namespace nsCDEngine.Engines.ContentService
                     }
                     break;
                 case "CDE_GET_SERVICEINFO":
+                    if (!TheBaseEngine.IsNodeStateRequestAllowed(pMsg)) return;
                     TheBaseAssets.MySYSLOG.WriteToLog(4011, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"received Get_ServiceInfo from : {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
                     try
                     {
@@ -235,10 +253,10 @@ namespace nsCDEngine.Engines.ContentService
                             {
                                 LastServiceInfo = DateTimeOffset.Now;
                                 TheBaseAssets.MyServiceHostInfo.ConnToken = Guid.NewGuid();
-                                TheNodeInfo tState = new ()
+                                TheNodeInfoReply tState = new ()
                                 {
                                     MyNodeHeader = cdeStatus.GetInfoHeaderJSON(),
-                                    MyServiceInfo = TheBaseAssets.MyServiceHostInfo,
+                                    MyServiceInfo = TheServiceHostInfoPublic.From(TheBaseAssets.MyServiceHostInfo),
                                     MyNodeID = TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID,
                                     ActiveLicense = TheBaseAssets.MyActivationManager.GetActivatedLicenses(new Guid("5737240C-AA66-417C-9B66-3919E18F9F4A")).Select(l => l.License.Description).Aggregate("", (s, d) => $"{s} {d}").Trim(' ')
                                 };
@@ -593,9 +611,11 @@ namespace nsCDEngine.Engines.ContentService
 
                     break;
                 case "CDE_INIT_SYNC":
+                    if (!IsUserSyncAllowed(pMsg)) break;
                     TheUserManager.ResetUserScopes(true, true);
                     break;
                 case "CDE_SYNCUSER":
+                    if (!IsUserSyncAllowed(pMsg)) break;
                     TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"CDE_SYNC_USER: Received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())}", eMsgLevel.l3_ImportantMessage)); 
                     List<TheUserDetails> tList = TheCommonUtils.DeserializeJSONStringToObject<List<TheUserDetails>>(pMsg.Message.PLS);
                     TheUserManager.MergeUsers(tList);
@@ -779,8 +799,11 @@ namespace nsCDEngine.Engines.ContentService
             }
 
             TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Process-BlobRequest is looking for Asset:{0}", AssFile), eMsgLevel.l6_Debug), true);
+            // A cloud node answers a request from another node (no local callback) only with a file. The HTTP interceptors and pages would run
+            // for the other node with the request data it sends along, past the web server and with any host, session and query.
+            bool tFilesOnly = IsLocalOnly || (pLocalCallback == null && TheBaseAssets.MyServiceHostInfo.IsCloudService);
             TheRequestData tRequest = null;
-            if (!IsLocalOnly)
+            if (!tFilesOnly)
             {
                 if (!string.IsNullOrEmpty(pMessage.PLS))
                 {
@@ -811,7 +834,7 @@ namespace nsCDEngine.Engines.ContentService
                     };
                 }
             }
-            if (tBlobBuffer == null && !IsLocalOnly)
+            if (tBlobBuffer == null && !tFilesOnly)
             {
                 Communication.HttpService.TheHttpService.GetAnyFile(tRequest, false); 
                 if (tRequest.ResponseBuffer != null)

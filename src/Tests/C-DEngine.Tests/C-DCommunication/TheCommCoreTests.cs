@@ -101,6 +101,44 @@ namespace CDEngine.Communication.Net45.Tests
             Assert.That(PickUp(session), Does.Contain(Secret));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AnOrphanNamedByAnotherNode_IsDroppedFromTheQueuesOnlyOutsideTheCloud(bool onCloudService)
+        {
+            RunAsCloudService(onCloudService);
+            var (sender, session) = ConnectNode(Guid.NewGuid());
+            QueueSecretFor(sender);
+
+            // The queued message comes from this node, and the request of the other node names this node as the orphan
+            var request = new TSM(eEngineName.ContentService, "CDE_DELETEORPHAN", TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID.ToString());
+            var handled = TheCorePubSub.ParseSimplex("CDE_SYSTEMWIDE", request, sender);
+
+            // A cloud node neither drops the messages nor passes the request on
+            Assert.That(handled, Is.EqualTo(onCloudService));
+            Assert.That(PickUp(session), onCloudService ? Does.Contain(Secret) : Does.Not.Contain(Secret));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ACloudNodeWithoutNMI_DoesNotAskItsNodesForTheirUsers(bool disableNMI)
+        {
+            RunAsCloudService(true);
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.IsUsingUserMapper, v => host.IsUsingUserMapper = v, true);
+            Change(() => host.DisableNMI, v => host.DisableNMI = v, disableNMI);
+            var nodeId = Guid.NewGuid();
+            var (_, session) = ConnectNode(nodeId);
+
+            TheQueuedSenderRegistry.UserCheck(0);
+            // A message on the same way to the node marks the end of what the check sent
+            var scrambledScopeId = TheBaseAssets.MyScopeManager.GetScrambledScopeID(TheBaseAssets.MyScopeManager.ScopeID, true);
+            TheCommCore.PublishToNode(nodeId, scrambledScopeId, new TSM(eEngineName.ContentService, "CDE_TEST_MARKER"));
+
+            var pickedUp = new StringBuilder();
+            Assert.That(() => pickedUp.Append(PickUp(session)).ToString(), Does.Contain("CDE_TEST_MARKER").After(5000, 100));
+            Assert.That(pickedUp.ToString(), disableNMI ? Does.Not.Contain("CDE_INIT_SYNC") : Does.Contain("CDE_INIT_SYNC"));
+        }
+
         [Test]
         public void ARequestWithAnUnknownSession_GetsNeitherTheSessionNorTheMessagesOfTheNodeItNames()
         {
@@ -439,6 +477,112 @@ namespace CDEngine.Communication.Net45.Tests
 
             AssertStillConnected(browserId, browser, isbConnect.SessionState);
             Assert.That(connect.ErrorDescription, Does.StartWith("1717:"));
+        }
+
+        [Test]
+        public void AConnectOfANodeInTheNodeWhitelist_IsAccepted([Values] bool onCloudService, [Values] bool withHeader)
+        {
+            var nodeId = Guid.NewGuid();
+            AllowOnly(Guid.NewGuid(), nodeId);
+            RunAsCloudService(onCloudService);
+
+            var connect = CreateRequest(NewSessionPath(), withHeader ? nodeId : Guid.Empty);
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            Assert.That(connect.ErrorDescription, Is.Null);
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(nodeId)?.MyTargetNodeChannel?.MySessionState, Is.SameAs(connect.SessionState));
+        }
+
+        [Test]
+        public void AConnectOfANodeNotInTheNodeWhitelist_IsRejected([Values] bool onCloudService, [Values] bool withHeader)
+        {
+            AllowOnly(Guid.NewGuid());
+            RunAsCloudService(onCloudService);
+            var nodeId = Guid.NewGuid();
+
+            // Over a WebSocket the node is named only in the telegram, never in a header.
+            var connect = CreateRequest(NewSessionPath(), withHeader ? nodeId : Guid.Empty);
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            Assert.That(connect.ErrorDescription, Does.StartWith("1718:"));
+            Assert.That(connect.StatusCode, Is.EqualTo((int)eHttpStatusCode.AccessDenied));
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(nodeId), Is.Null);
+        }
+
+        [Test]
+        public void AConnectNamingAWhitelistedNodeInItsHeader_IsRejectedForTheNodeOfItsTelegram()
+        {
+            var whitelistedId = Guid.NewGuid();
+            AllowOnly(whitelistedId);
+            var nodeId = Guid.NewGuid();
+
+            var connect = CreateRequest(NewSessionPath(), whitelistedId);
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            Assert.That(connect.ErrorDescription, Does.StartWith("1718:"));
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(nodeId), Is.Null);
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(whitelistedId), Is.Null);
+        }
+
+        [Test]
+        public void AnEmptyNodeWhitelist_LetsNoNodeConnect()
+        {
+            AllowOnly();
+            var nodeId = Guid.NewGuid();
+
+            var connect = CreateRequest(NewSessionPath(), Guid.Empty);
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            Assert.That(connect.ErrorDescription, Does.StartWith("1718:"));
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(nodeId), Is.Null);
+        }
+
+        [Test]
+        public void ABrowser_GetsNoQSenderWithANodeWhitelist()
+        {
+            AllowOnly(Guid.NewGuid());
+
+            var isbConnect = CreateRequest("/MYISBCONNECT", Guid.Empty);
+            TheCommCore.MyHttpService.cdeProcessPost(isbConnect);
+
+            Assert.That(TheCommonUtils.DeserializeJSONStringToObject<TheISBConnect>(ResponseText(isbConnect)).NPA, Is.Null.Or.Empty);
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(isbConnect.SessionState.MyDevice), Is.Null);
+        }
+
+        [Test]
+        public void TheNodeWhitelist_LetsThisNodeConnectToOtherNodes()
+        {
+            AllowOnly(Guid.NewGuid());
+
+            var sender = new TheQueuedSender();
+            var channel = new TheChannelInfo(Guid.NewGuid(), TheBaseAssets.MyScopeManager.ScopeID, cdeSenderType.CDE_BACKCHANNEL, null);
+
+            Assert.That(sender.StartSender(channel, null, false, null), Is.True);
+        }
+
+        [Test]
+        public void AConnectOfABlacklistedNode_IsRejectedAlsoWhenOnlyItsTelegramNamesIt()
+        {
+            var nodeId = Guid.NewGuid();
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.NodeBlacklist, v => host.NodeBlacklist = v, new HashSet<Guid> { nodeId });
+
+            var connect = CreateRequest(NewSessionPath(), Guid.Empty);
+            SetBody(connect, ConnectTelegram(nodeId, TheBaseAssets.MyScopeManager.GetScrambledScopeID()));
+            TheCommCore.MyHttpService.cdeProcessPost(connect);
+
+            Assert.That(connect.ErrorDescription, Does.StartWith("1701:"));
+            Assert.That(TheQueuedSenderRegistry.GetSenderByGuid(nodeId), Is.Null);
+        }
+
+        private void AllowOnly(params Guid[] nodeIds)
+        {
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.NodeWhitelist, v => host.NodeWhitelist = v, new HashSet<Guid>(nodeIds));
         }
 
         private const string StatusToken = "TESTSTATUSTOKEN";

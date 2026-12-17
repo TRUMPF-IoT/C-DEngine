@@ -1106,6 +1106,26 @@ namespace nsCDEngine.ViewModels
             get;
             internal set;
         }
+
+        /// <summary>
+        /// If set, only the nodes in this list may connect to this node, and an empty list lets no node connect. Browsers
+        /// and apps get a new NodeID with each connection, so the list keeps them out as well. Null lets every node connect.
+        /// Internal, so that CDE_SERVICE_INFO and the status page, which show this class, tell nobody the NodeIDs that may connect.
+        /// </summary>
+        internal HashSet<Guid> NodeWhitelist
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// True if no NodeWhitelist is set or the NodeWhitelist holds the node
+        /// </summary>
+        internal bool IsNodeWhitelisted(Guid pNodeID)
+        {
+            var tWhitelist = NodeWhitelist;
+            return tWhitelist == null || tWhitelist.Contains(pNodeID);
+        }
         /// <summary>
         /// If known, this holds the IP of the current instance of the C-DEngine
         /// </summary>
@@ -2470,6 +2490,94 @@ namespace nsCDEngine.ViewModels
         {
             MyServices = new List<TheEngineState>();
         }
+    }
+
+    /// <summary>
+    /// TheNodeInfo as a node sends it in CDE_SERVICE_INFO. Same JSON as TheNodeInfo, but MyServiceInfo holds only what other nodes read.
+    /// </summary>
+    internal class TheNodeInfoReply : TheDataBase
+    {
+        public TheNodeInfoHeader MyNodeHeader { get; set; }
+        public TheServiceHostInfoPublic MyServiceInfo { get; set; }
+        public Guid MyNodeID { get; set; }
+        public List<TheEngineState> MyServices { get; set; } = new();
+        public string LastHTMLLog { get; set; }
+        public Dictionary<string, List<Guid>> ChannelsByTopic { get; set; }
+        public List<TheChannelInfo> Channels { get; set; }
+        public Dictionary<string, object> MyCDEKpis { get; set; }
+        public string ActiveLicense { get; set; }
+    }
+
+    /// <summary>
+    /// The part of TheServiceHostInfo a node tells other nodes in CDE_SERVICE_INFO, under the same names as in TheServiceHostInfo.
+    /// A positive list: none of the routes to other nodes, directories, settings or tokens. Receivers read it as TheServiceHostInfoClone:
+    /// the C-DEngine and the Mesh Manager, Command Center and Performance Tuner plugins.
+    /// </summary>
+    internal class TheServiceHostInfoPublic
+    {
+        public cdeHostType cdeHostingType { get; set; }
+        public cdeNodeType cdeNodeType { get; set; }
+        public cdePlatform cdePlatform { get; set; }
+        /// <summary>
+        /// The Mesh Manager shows cloud nodes differently
+        /// </summary>
+        public bool IsCloudService { get; set; }
+        /// <summary>
+        /// Only the ID and sender type of the device, which the Mesh Manager shows
+        /// </summary>
+        public TheDeviceInfoPublic MyDeviceInfo { get; set; }
+        public string NodeName { get; set; }
+        /// <summary>
+        /// Shown by the receivers if NodeName is empty. Falls back to the URL of the node
+        /// </summary>
+        public string MyStationName { get; set; }
+        /// <summary>
+        /// The URL of the node itself. Command Center and Performance Tuner copy it and fail without it
+        /// </summary>
+        public string MyStationURL { get; set; }
+        public string Version { get; set; }
+        public double CurrentVersion { get; set; }
+        /// <summary>
+        /// The trust level of the node depends on it
+        /// </summary>
+        public bool DontVerifyTrust { get; set; }
+        /// <summary>
+        /// Compared with the CodeSignThumb list of the receiver
+        /// </summary>
+        public string CodeSignThumb { get; set; }
+        /// <summary>
+        /// Only the first four characters, which the status pages show
+        /// </summary>
+        public string ClientCertificateThumb { get; set; }
+
+        internal static TheServiceHostInfoPublic From(TheServiceHostInfo pInfo)
+        {
+            return new TheServiceHostInfoPublic
+            {
+                cdeHostingType = pInfo.cdeHostingType,
+                cdeNodeType = pInfo.cdeNodeType,
+                cdePlatform = pInfo.cdePlatform,
+                IsCloudService = pInfo.IsCloudService,
+                MyDeviceInfo = new TheDeviceInfoPublic { DeviceID = pInfo.MyDeviceInfo?.DeviceID ?? Guid.Empty, SenderType = pInfo.MyDeviceInfo?.SenderType ?? default },
+                NodeName = pInfo.NodeName,
+                MyStationName = pInfo.MyStationName,
+                MyStationURL = pInfo.MyStationURL,
+                Version = pInfo.Version,
+                CurrentVersion = pInfo.CurrentVersion,
+                DontVerifyTrust = pInfo.DontVerifyTrust,
+                CodeSignThumb = pInfo.CodeSignThumb,
+                ClientCertificateThumb = pInfo.ClientCertificateThumb?.Length > 4 ? pInfo.ClientCertificateThumb.Substring(0, 4) : pInfo.ClientCertificateThumb
+            };
+        }
+    }
+
+    /// <summary>
+    /// The part of TheDeviceRegistryData in TheServiceHostInfoPublic, under the same names. Receivers read it as TheDeviceRegistryData.
+    /// </summary>
+    internal class TheDeviceInfoPublic
+    {
+        public Guid DeviceID { get; set; }
+        public cdeSenderType SenderType { get; set; }
     }
 
     /// <summary>
