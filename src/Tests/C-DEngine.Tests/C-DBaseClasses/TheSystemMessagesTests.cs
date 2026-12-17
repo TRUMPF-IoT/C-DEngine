@@ -209,31 +209,53 @@ namespace CDEngine.BaseClasses.Net45.Tests
             TheBaseAssets.MySession.WriteSession(session);
             Assert.That(() => TheBaseAssets.MySession.GetSessionLog(), Does.Contain(session.cdeMID.ToString().Substring(0, 8)).After(5000, 50));
             var replies = new ConcurrentQueue<TSM>();
-
-            TheCDEngines.MyContentEngine.GetBaseEngine().ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, "CDE_GET_SERVICEINFO", "HSI;SESLOG"), LocalCallback = replies.Enqueue });
-
-            Assert.That(() => replies.Count, Is.EqualTo(1).After(5000, 50));
-            replies.TryDequeue(out var reply);
             var hsi = TheBaseAssets.MyServiceHostInfo;
+            TSM reply;
+            try
+            {
+                // On a cloud node, so the receivers get IsCloudService, which they read. FORCE skips the cached reply of a cloud node
+                hsi.IsCloudService = true;
+                TheCDEngines.MyContentEngine.GetBaseEngine().ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, "CDE_GET_SERVICEINFO:FORCE", "HSI;SESLOG"), LocalCallback = replies.Enqueue });
+                Assert.That(() => replies.Count, Is.EqualTo(1).After(5000, 50));
+                replies.TryDequeue(out reply);
+            }
+            finally
+            {
+                hsi.IsCloudService = false;
+            }
+
             using (var json = JsonDocument.Parse(reply.PLS))
             {
-                var names = json.RootElement.GetProperty("MyServiceInfo").EnumerateObject().Select(p => p.Name).ToList();
-                Assert.That(names, Has.Member(nameof(TheServiceHostInfo.Version)));
-                foreach (var name in new[] { nameof(TheServiceHostInfo.ConnToken), nameof(TheServiceHostInfo.BaseDirectory), nameof(TheServiceHostInfo.MyStationURL) })
-                    Assert.That(names, Has.No.Member(name));
+                var serviceInfo = json.RootElement.GetProperty("MyServiceInfo");
+                var names = serviceInfo.EnumerateObject().Select(p => p.Name).ToList();
+                Assert.That(names, Has.Member(nameof(TheServiceHostInfo.Version)).And.Member(nameof(TheServiceHostInfo.MyDeviceInfo)));
+                Assert.That(names, Is.SubsetOf(new[]
+                {
+                    nameof(TheServiceHostInfo.cdeHostingType), nameof(TheServiceHostInfo.cdeNodeType), nameof(TheServiceHostInfo.cdePlatform), nameof(TheServiceHostInfo.IsCloudService),
+                    nameof(TheServiceHostInfo.MyDeviceInfo), nameof(TheServiceHostInfo.NodeName), nameof(TheServiceHostInfo.MyStationName), nameof(TheServiceHostInfo.MyStationURL),
+                    nameof(TheServiceHostInfo.Version), nameof(TheServiceHostInfo.CurrentVersion), nameof(TheServiceHostInfo.DontVerifyTrust), nameof(TheServiceHostInfo.CodeSignThumb),
+                    nameof(TheServiceHostInfo.ClientCertificateThumb),
+                }));
+                var deviceNames = serviceInfo.GetProperty(nameof(TheServiceHostInfo.MyDeviceInfo)).EnumerateObject().Select(p => p.Name);
+                Assert.That(deviceNames, Is.SubsetOf(new[] { nameof(TheDeviceRegistryData.DeviceID), nameof(TheDeviceRegistryData.SenderType) }));
             }
             // Neither in MyServiceInfo nor in the HSI table and the session log of LastHTMLLog
             Assert.That(reply.PLS, Does.Not.Contain(hsi.ConnToken.ToString()).IgnoreCase);
             Assert.That(reply.PLS, Does.Contain(session.cdeMID.ToString().Substring(0, 8)));
             Assert.That(reply.PLS, Does.Not.Contain(session.cdeMID.ToString()).IgnoreCase);
 
-            // Receivers read MyServiceInfo as before
+            // Receivers read MyServiceInfo as before: the C-DEngine and the Mesh Manager, Command Center and Performance Tuner plugins
             var info = TheCommonUtils.DeserializeJSONStringToObject<TheNodeInfoClone>(reply.PLS);
             Assert.That(info.MyNodeID, Is.EqualTo(hsi.MyDeviceInfo.DeviceID));
             Assert.That(info.MyServiceInfo.Version, Is.EqualTo(hsi.Version));
             Assert.That(info.MyServiceInfo.cdeNodeType, Is.EqualTo(hsi.cdeNodeType));
             Assert.That(info.MyServiceInfo.DontVerifyTrust, Is.EqualTo(hsi.DontVerifyTrust));
             Assert.That(info.MyServiceInfo.CodeSignThumb, Is.EqualTo(hsi.CodeSignThumb));
+            Assert.That(info.MyServiceInfo.IsCloudService, Is.True);
+            Assert.That(info.MyServiceInfo.MyDeviceInfo?.DeviceID, Is.EqualTo(hsi.MyDeviceInfo.DeviceID));
+            Assert.That(info.MyServiceInfo.MyDeviceInfo.SenderType, Is.EqualTo(hsi.MyDeviceInfo.SenderType));
+            Assert.That(info.MyServiceInfo.MyStationURL, Is.EqualTo(hsi.MyStationURL).And.Not.Null);
+            Assert.That(info.MyServiceInfo.ConnToken, Is.EqualTo(Guid.Empty));
         }
 
         [Test]

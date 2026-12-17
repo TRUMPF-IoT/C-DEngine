@@ -2490,18 +2490,31 @@ namespace nsCDEngine.ViewModels
 
     /// <summary>
     /// The part of TheServiceHostInfo a node tells other nodes in CDE_SERVICE_INFO, under the same names as in TheServiceHostInfo.
-    /// A positive list: none of the routes, directories, settings or tokens. Receivers read it as TheServiceHostInfoClone.
+    /// A positive list: none of the routes to other nodes, directories, settings or tokens. Receivers read it as TheServiceHostInfoClone:
+    /// the C-DEngine and the Mesh Manager, Command Center and Performance Tuner plugins.
     /// </summary>
     internal class TheServiceHostInfoPublic
     {
         public cdeHostType cdeHostingType { get; set; }
         public cdeNodeType cdeNodeType { get; set; }
         public cdePlatform cdePlatform { get; set; }
+        /// <summary>
+        /// The Mesh Manager shows cloud nodes differently
+        /// </summary>
+        public bool IsCloudService { get; set; }
+        /// <summary>
+        /// Only the ID and sender type of the device, which the Mesh Manager shows
+        /// </summary>
+        public TheDeviceInfoPublic MyDeviceInfo { get; set; }
         public string NodeName { get; set; }
         /// <summary>
         /// Shown by the receivers if NodeName is empty. Falls back to the URL of the node
         /// </summary>
         public string MyStationName { get; set; }
+        /// <summary>
+        /// The URL of the node itself. Command Center and Performance Tuner copy it and fail without it
+        /// </summary>
+        public string MyStationURL { get; set; }
         public string Version { get; set; }
         public double CurrentVersion { get; set; }
         /// <summary>
@@ -2524,8 +2537,11 @@ namespace nsCDEngine.ViewModels
                 cdeHostingType = pInfo.cdeHostingType,
                 cdeNodeType = pInfo.cdeNodeType,
                 cdePlatform = pInfo.cdePlatform,
+                IsCloudService = pInfo.IsCloudService,
+                MyDeviceInfo = new TheDeviceInfoPublic { DeviceID = pInfo.MyDeviceInfo?.DeviceID ?? Guid.Empty, SenderType = pInfo.MyDeviceInfo?.SenderType ?? default },
                 NodeName = pInfo.NodeName,
                 MyStationName = pInfo.MyStationName,
+                MyStationURL = pInfo.MyStationURL,
                 Version = pInfo.Version,
                 CurrentVersion = pInfo.CurrentVersion,
                 DontVerifyTrust = pInfo.DontVerifyTrust,
@@ -2533,6 +2549,15 @@ namespace nsCDEngine.ViewModels
                 ClientCertificateThumb = pInfo.ClientCertificateThumb?.Length > 4 ? pInfo.ClientCertificateThumb.Substring(0, 4) : pInfo.ClientCertificateThumb
             };
         }
+    }
+
+    /// <summary>
+    /// The part of TheDeviceRegistryData in TheServiceHostInfoPublic, under the same names. Receivers read it as TheDeviceRegistryData.
+    /// </summary>
+    internal class TheDeviceInfoPublic
+    {
+        public Guid DeviceID { get; set; }
+        public cdeSenderType SenderType { get; set; }
     }
 
     /// <summary>
