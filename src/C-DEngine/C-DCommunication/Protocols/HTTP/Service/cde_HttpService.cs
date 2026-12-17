@@ -796,7 +796,8 @@ namespace nsCDEngine.Communication.HttpService
             string tSScopeID = tQ.TryGetValue("SID", out string tEasyScope)
                 ? TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(tEasyScope)
                 : TheBaseAssets.MyScopeManager.GetScrambledScopeID();     //GRSI: rare
-            cdeStreamFile(pRequestData, true, 10, TheCommonUtils.CGuid(tNodeID), true, tSScopeID);
+            // Without the request data: the other node takes none, and its query holds the StatusToken of this node
+            cdeStreamFile(pRequestData, true, 10, TheCommonUtils.CGuid(tNodeID), false, tSScopeID);
             pRequestData.ResponseBuffer ??= TheCommonUtils.CUTF8String2Array("Node did not respond");
             return true;
         }

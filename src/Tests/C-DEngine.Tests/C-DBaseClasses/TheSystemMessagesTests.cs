@@ -545,16 +545,64 @@ namespace CDEngine.BaseClasses.Net45.Tests
                 TheBaseAssets.MyServiceHostInfo.IsCloudService = false;
             }
 
-            // Control: other nodes serve the nodes of their mesh as before
+            // Control: other nodes run their interceptors for the nodes of their mesh, for the name
             try
             {
-                RequestBlob("cdenotthere-mesh.txt", "{\"cdeRealPage\":\"/cdetestblob-mesh\"}");
-                Assert.That(intercepted, Has.Member("/cdetestblob-mesh"));
+                RequestBlob("cdetestblob-mesh.txt");
+                Assert.That(intercepted, Has.Member("/cdetestblob-mesh.txt"));
             }
             finally
             {
                 TheCommCore.MyHttpService.UnregisterHttpInterceptorB4("/cdetestblob");
             }
+        }
+
+        // The host localhost and a session, as /MYISBCONNECT wants them, and a query with a StatusToken
+        private static string ForgedRequestData(string page) =>
+            $"{{\"cdeRealPage\":\"{page}\",\"RequestUriString\":\"http://localhost{page}?TESTSTATUSTOKEN\",\"SessionState\":{{}}}}";
+
+        private static void RequestBlobAsAnotherNode(string name, string requestData, Action<TSM> localCallback = null) =>
+            TheCDEngines.MyContentEngine.HandleMessage(null, new TheProcessMessage { Message = new TSM(eEngineName.ContentService, $"CDE_GETBLOB:{name}", requestData), LocalCallback = localCallback });
+
+        [Test]
+        public void ABlobRequestOfAnotherNode_RunsWithoutTheRequestDataItSendsAlong()
+        {
+            var seen = new ConcurrentQueue<TheRequestData>();
+            TheCommCore.MyHttpService.RegisterHttpInterceptorB4("/cdetestdata", request =>
+            {
+                seen.Enqueue(request);
+                request.ResponseBuffer = Encoding.UTF8.GetBytes("intercepted");
+                request.StatusCode = 200;
+            });
+            try
+            {
+                RequestBlobAsAnotherNode("cdetestdata-other.txt", ForgedRequestData("/cdetestdata-forged"));
+
+                var request = seen.Single();
+                Assert.That(request.cdeRealPage, Is.EqualTo("/cdetestdata-other.txt"));
+                Assert.That(request.RequestUri, Is.Null);
+                Assert.That(request.SessionState, Is.Null);
+
+                // Control: a call on the node itself keeps its request data
+                RequestBlobAsAnotherNode("cdenotthere-local-data.txt", ForgedRequestData("/cdetestdata-local"), _ => { });
+                Assert.That(seen.Last().cdeRealPage, Is.EqualTo("/cdetestdata-local"));
+                Assert.That(seen.Last().RequestUri?.Host, Is.EqualTo("localhost"));
+            }
+            finally
+            {
+                TheCommCore.MyHttpService.UnregisterHttpInterceptorB4("/cdetestdata");
+            }
+        }
+
+        [Test]
+        public void AnIsbConnectAskedForByAnotherNode_ConnectsNoBrowser()
+        {
+            int Browsers() => TheQueuedSenderRegistry.GetSendersBySenderType(cdeSenderType.CDE_JAVAJASON).Count;
+            var before = Browsers();
+
+            RequestBlobAsAnotherNode("MYISBCONNECT", ForgedRequestData("/MYISBCONNECT"));
+
+            Assert.That(Browsers(), Is.EqualTo(before));
         }
 
         [Test]
