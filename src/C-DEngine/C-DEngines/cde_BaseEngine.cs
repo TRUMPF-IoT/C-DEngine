@@ -1037,10 +1037,15 @@ namespace nsCDEngine.Engines
                 switch (Command[0])
                 {
                     case "CDE_SYSTEMMSG":
-                        EngineState.LastMessage = pMessage.Message.PLS;
-                        TheBaseAssets.MySYSLOG.WriteToLog(302, new TSM(pMessage.Message.ENG, pMessage.Message.PLS, eMsgLevel.l3_ImportantMessage) { ORG = pMessage.Message.ORG, TIM = pMessage.Message.TIM });//ORG-OK
-                        if (TheBaseAssets.MyApplication != null)
-                            TheBaseAssets.MyApplication.ShowMessageToast(new TSM(pMessage.Message.ENG, pMessage.Message.PLS, eMsgLevel.l3_ImportantMessage), null);
+                        {
+                            // Text from another node: the system log and the status pages show engine and message as HTML
+                            string tEngine = TheCommonUtils.cdeESCXML(TheCommonUtils.CStr(pMessage.Message.ENG));
+                            string tSystemMessage = TheCommonUtils.cdeESCXML(TheCommonUtils.CStr(pMessage.Message.PLS));
+                            EngineState.LastMessage = tSystemMessage;
+                            TheBaseAssets.MySYSLOG.WriteToLog(302, new TSM(tEngine, tSystemMessage, eMsgLevel.l3_ImportantMessage) { ORG = pMessage.Message.ORG, TIM = pMessage.Message.TIM });//ORG-OK
+                            if (TheBaseAssets.MyApplication != null)
+                                TheBaseAssets.MyApplication.ShowMessageToast(new TSM(tEngine, tSystemMessage, eMsgLevel.l3_ImportantMessage), null);
+                        }
                         break;
                     case "CDE_GET_SERVICELOG":
                         if (!IsNodeStateRequestAllowed(pMessage)) break;

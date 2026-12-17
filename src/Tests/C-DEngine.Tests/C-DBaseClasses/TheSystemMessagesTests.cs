@@ -236,6 +236,65 @@ namespace CDEngine.BaseClasses.Net45.Tests
             Assert.That(info.MyServiceInfo.CodeSignThumb, Is.EqualTo(hsi.CodeSignThumb));
         }
 
+        [Test]
+        public void ACloudNode_AnswersBlobRequestsOfOtherNodesOnlyWithFiles()
+        {
+            var contentService = TheCDEngines.MyContentEngine;
+            var intercepted = new ConcurrentQueue<string>();
+            TheCommCore.MyHttpService.RegisterHttpInterceptorB4("/cdetestblob", request =>
+            {
+                intercepted.Enqueue(request.cdeRealPage);
+                request.ResponseBuffer = Encoding.UTF8.GetBytes("intercepted");
+                request.StatusCode = 200;
+            });
+            // Each request asks for another name: a name that was not found is not looked for again for a while
+            void RequestBlob(string name, string requestData = null, Action<TSM> localCallback = null) =>
+                contentService.HandleMessage(null, new TheProcessMessage { Message = new TSM(eEngineName.ContentService, $"CDE_GETBLOB:{name}", requestData), LocalCallback = localCallback });
+            try
+            {
+                TheBaseAssets.MyServiceHostInfo.IsCloudService = true;
+
+                // Another node gets neither an interceptor for the name nor one for the request data it sends along
+                RequestBlob("cdetestblob-cloud.txt");
+                RequestBlob("cdenotthere-cloud.txt", "{\"cdeRealPage\":\"/cdetestblob-data\"}");
+                Assert.That(intercepted, Is.Empty);
+
+                // A call on the node itself
+                RequestBlob("cdetestblob-local.txt", localCallback: _ => { });
+                Assert.That(intercepted, Has.Member("/cdetestblob-local.txt"));
+            }
+            finally
+            {
+                TheBaseAssets.MyServiceHostInfo.IsCloudService = false;
+            }
+
+            // Control: other nodes serve the nodes of their mesh as before
+            try
+            {
+                RequestBlob("cdenotthere-mesh.txt", "{\"cdeRealPage\":\"/cdetestblob-mesh\"}");
+                Assert.That(intercepted, Has.Member("/cdetestblob-mesh"));
+            }
+            finally
+            {
+                TheCommCore.MyHttpService.UnregisterHttpInterceptorB4("/cdetestblob");
+            }
+        }
+
+        [Test]
+        public void ASystemMessageFromAnotherNode_IsShownAsText()
+        {
+            const string markup = "<img src=x onerror=alert(1)>";
+            const string text = "&lt;img src=x onerror=alert(1)&gt;";
+            var contentService = TheCDEngines.MyContentEngine.GetBaseEngine();
+
+            contentService.ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, "CDE_SYSTEMMSG", markup) });
+
+            // The status pages show the last message of an engine, the log pages the system log
+            Assert.That(contentService.GetEngineState().LastMessage, Is.EqualTo(text));
+            Assert.That(() => LogEntriesStartingWith(text), Is.Not.Empty.After(5000, 50));
+            Assert.That(TheBaseAssets.MySYSLOG.GetNodeLog(null, "", false), Does.Not.Contain(markup));
+        }
+
         private static List<string> ScopeViolationsInLog()
         {
             return LogEntriesStartingWith("Scope Violation");

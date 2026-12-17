@@ -101,6 +101,23 @@ namespace CDEngine.Communication.Net45.Tests
             Assert.That(PickUp(session), Does.Contain(Secret));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AnOrphanNamedByAnotherNode_IsDroppedFromTheQueuesOnlyOutsideTheCloud(bool onCloudService)
+        {
+            RunAsCloudService(onCloudService);
+            var (sender, session) = ConnectNode(Guid.NewGuid());
+            QueueSecretFor(sender);
+
+            // The queued message comes from this node, and the request of the other node names this node as the orphan
+            var request = new TSM(eEngineName.ContentService, "CDE_DELETEORPHAN", TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID.ToString());
+            var handled = TheCorePubSub.ParseSimplex("CDE_SYSTEMWIDE", request, sender);
+
+            // A cloud node neither drops the messages nor passes the request on
+            Assert.That(handled, Is.EqualTo(onCloudService));
+            Assert.That(PickUp(session), onCloudService ? Does.Contain(Secret) : Does.Not.Contain(Secret));
+        }
+
         [Test]
         public void ARequestWithAnUnknownSession_GetsNeitherTheSessionNorTheMessagesOfTheNodeItNames()
         {

@@ -781,8 +781,11 @@ namespace nsCDEngine.Engines.ContentService
             }
 
             TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Process-BlobRequest is looking for Asset:{0}", AssFile), eMsgLevel.l6_Debug), true);
+            // A cloud node answers a request from another node (no local callback) only with a file. The HTTP interceptors and pages would run
+            // for the other node with the request data it sends along, past the web server and with any host, session and query.
+            bool tFilesOnly = IsLocalOnly || (pLocalCallback == null && TheBaseAssets.MyServiceHostInfo.IsCloudService);
             TheRequestData tRequest = null;
-            if (!IsLocalOnly)
+            if (!tFilesOnly)
             {
                 if (!string.IsNullOrEmpty(pMessage.PLS))
                 {
@@ -813,7 +816,7 @@ namespace nsCDEngine.Engines.ContentService
                     };
                 }
             }
-            if (tBlobBuffer == null && !IsLocalOnly)
+            if (tBlobBuffer == null && !tFilesOnly)
             {
                 Communication.HttpService.TheHttpService.GetAnyFile(tRequest, false); 
                 if (tRequest.ResponseBuffer != null)
