@@ -100,6 +100,21 @@ namespace nsCDEngine.Engines.ContentService
         private int UpdateFrequency = 60;
 
         /// <summary>
+        /// Decides whether a cloud node syncs users with another node: takes over its users (CDE_SYNCUSER) or sends its own users on its request (CDE_INIT_SYNC).
+        /// Nodes send their users to their cloud so they can log in to the NMI of the cloud. A cloud node without NMI has no use for them.
+        /// The nodes of a cloud node belong to different customers, and the scope, password and access mask of a synced user come from a token
+        /// that every node of the application can create: any node could add or overwrite users of the cloud node, admins of any scope included.
+        /// A cloud node without NMI therefore syncs no users with other nodes. A call on the node itself has a local callback.
+        /// </summary>
+        private static bool IsUserSyncAllowed(TheProcessMessage pMsg)
+        {
+            if (!TheBaseAssets.MyServiceHostInfo.IsCloudService || !TheBaseAssets.MyServiceHostInfo.DisableNMI || pMsg?.LocalCallback != null)
+                return true;
+            TheBaseAssets.MySYSLOG.WriteToLog(4021, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"User sync ({pMsg?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMsg?.Message?.GetOriginator() ?? Guid.Empty)} ignored: a cloud node without NMI syncs no users with other nodes", eMsgLevel.l2_Warning));
+            return false;
+        }
+
+        /// <summary>
         /// Called by the Communication framework if a message was received for the ContentService
         /// </summary>
         /// <param name="sender"></param>
@@ -596,9 +611,11 @@ namespace nsCDEngine.Engines.ContentService
 
                     break;
                 case "CDE_INIT_SYNC":
+                    if (!IsUserSyncAllowed(pMsg)) break;
                     TheUserManager.ResetUserScopes(true, true);
                     break;
                 case "CDE_SYNCUSER":
+                    if (!IsUserSyncAllowed(pMsg)) break;
                     TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"CDE_SYNC_USER: Received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())}", eMsgLevel.l3_ImportantMessage)); 
                     List<TheUserDetails> tList = TheCommonUtils.DeserializeJSONStringToObject<List<TheUserDetails>>(pMsg.Message.PLS);
                     TheUserManager.MergeUsers(tList);

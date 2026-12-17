@@ -295,6 +295,52 @@ namespace CDEngine.BaseClasses.Net45.Tests
             Assert.That(TheBaseAssets.MySYSLOG.GetNodeLog(null, "", false), Does.Not.Contain(markup));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ACloudNodeWithoutNMI_SyncsNoUsersWithOtherNodes(bool disableNMI)
+        {
+            Assert.That(TheUserManager.IsInitialized, Is.True.After(5000, 50));
+            var hsi = TheBaseAssets.MyServiceHostInfo;
+            var contentService = TheCDEngines.MyContentEngine.GetBaseEngine();
+            // What a node sends to its cloud, with a token any node of the application can create: an admin for all scopes
+            var user = new TheUserDetails
+            {
+                cdeMID = Guid.NewGuid(),
+                Name = "cdesyncedadmin",
+                EMail = "cdesyncedadmin@example.com",
+                SecToken = TheCommonUtils.cdeEncrypt(TheBaseAssets.MySecrets.CreatePasswordHash("Synced-Password-1") + ";:;*;:;128", TheBaseAssets.MySecrets.GetAI()),
+            };
+            var users = TheCommonUtils.SerializeObjectToJSONString(new List<TheUserDetails> { user });
+            var disableNMIBefore = hsi.DisableNMI;
+            try
+            {
+                hsi.IsCloudService = true;
+                hsi.DisableNMI = disableNMI;
+                contentService.ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, "CDE_SYNCUSER", users) });
+
+                if (disableNMI)
+                {
+                    contentService.ProcessMessage(new TheProcessMessage { Topic = eEngineName.ContentService, Message = new TSM(eEngineName.ContentService, "CDE_INIT_SYNC") });
+                    foreach (var request in new[] { "CDE_SYNCUSER", "CDE_INIT_SYNC" })
+                        Assert.That(() => LogEntriesStartingWith($"User sync ({request})"), Is.Not.Empty.After(5000, 50), request);
+                    Assert.That(TheUserManager.GetUserByID(user.cdeMID), Is.Null);
+                }
+                else
+                {
+                    // Control: a cloud node with NMI takes the user with the rights from the token
+                    Assert.That(() => TheUserManager.GetUserByID(user.cdeMID)?.AccessMask, Is.EqualTo(128).After(5000, 50));
+                }
+            }
+            finally
+            {
+                hsi.IsCloudService = false;
+                hsi.DisableNMI = disableNMIBefore;
+                var synced = TheUserManager.GetUserByID(user.cdeMID);
+                if (synced != null)
+                    TheUserManager.RemoveUser(synced);
+            }
+        }
+
         private static List<string> ScopeViolationsInLog()
         {
             return LogEntriesStartingWith("Scope Violation");

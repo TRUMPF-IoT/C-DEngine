@@ -118,6 +118,27 @@ namespace CDEngine.Communication.Net45.Tests
             Assert.That(PickUp(session), onCloudService ? Does.Contain(Secret) : Does.Not.Contain(Secret));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ACloudNodeWithoutNMI_DoesNotAskItsNodesForTheirUsers(bool disableNMI)
+        {
+            RunAsCloudService(true);
+            var host = TheBaseAssets.MyServiceHostInfo;
+            Change(() => host.IsUsingUserMapper, v => host.IsUsingUserMapper = v, true);
+            Change(() => host.DisableNMI, v => host.DisableNMI = v, disableNMI);
+            var nodeId = Guid.NewGuid();
+            var (_, session) = ConnectNode(nodeId);
+
+            TheQueuedSenderRegistry.UserCheck(0);
+            // A message on the same way to the node marks the end of what the check sent
+            var scrambledScopeId = TheBaseAssets.MyScopeManager.GetScrambledScopeID(TheBaseAssets.MyScopeManager.ScopeID, true);
+            TheCommCore.PublishToNode(nodeId, scrambledScopeId, new TSM(eEngineName.ContentService, "CDE_TEST_MARKER"));
+
+            var pickedUp = new StringBuilder();
+            Assert.That(() => pickedUp.Append(PickUp(session)).ToString(), Does.Contain("CDE_TEST_MARKER").After(5000, 100));
+            Assert.That(pickedUp.ToString(), disableNMI ? Does.Not.Contain("CDE_INIT_SYNC") : Does.Contain("CDE_INIT_SYNC"));
+        }
+
         [Test]
         public void ARequestWithAnUnknownSession_GetsNeitherTheSessionNorTheMessagesOfTheNodeItNames()
         {
