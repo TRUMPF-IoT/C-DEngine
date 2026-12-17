@@ -203,9 +203,13 @@ namespace nsCDEngine.Communication
         }
 
         private static readonly object lockUserCheck = new ();
-        private static void UserCheck(long NOTUSED)
+        /// <summary>
+        /// Asks the nodes connected to a cloud node for their users (CDE_INIT_SYNC), so they can log in to the NMI of the cloud node.
+        /// A cloud node without NMI takes no users from other nodes (CDE_SYNCUSER) and does not ask for them either.
+        /// </summary>
+        internal static void UserCheck(long NOTUSED)
         {
-            if (TheCDEngines.MyContentEngine != null && TheBaseAssets.MyServiceHostInfo.IsCloudService && TheBaseAssets.MyServiceHostInfo.IsUsingUserMapper && !TheCommonUtils.cdeIsLocked(lockUserCheck))
+            if (TheCDEngines.MyContentEngine != null && TheBaseAssets.MyServiceHostInfo.IsCloudService && TheBaseAssets.MyServiceHostInfo.IsUsingUserMapper && !TheBaseAssets.MyServiceHostInfo.DisableNMI && !TheCommonUtils.cdeIsLocked(lockUserCheck))
             {
                 lock (lockUserCheck)
                 {
