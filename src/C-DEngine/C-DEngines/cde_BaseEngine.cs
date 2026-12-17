@@ -1049,7 +1049,8 @@ namespace nsCDEngine.Engines
                         break;
                     case "CDE_UPDPUSH":
                     case "CDE_FILEPUSH":
-                        if (!EngineState.IsAcceptingFilePush || TheBaseAssets.MyServiceHostInfo.IsCloudService || Command.Length < 2) break;
+                        //A message cannot prove who sent it: only a node that allows remote administration takes files from one
+                        if (!EngineState.IsAcceptingFilePush || TheBaseAssets.MyServiceHostInfo.IsCloudService || !TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration || Command.Length < 2) break;
                         string tFileName=TheCommonUtils.SaveBlobToDisk(this, pMessage.Message, Command);
                         bool IsThing = false;
                         if (Command.Length>2)
