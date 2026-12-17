@@ -50,6 +50,13 @@ namespace nsCDEngine.Communication
                 TheLoggerFactory.LogEvent(eLoggerCategory.NodeConnect, "QSender not started; DeviceID is blacklisted", eMsgLevel.l4_Message, $"{MyTargetNodeChannel} ({MyTargetNodeChannel?.RealScopeID?.Substring(0, 4).ToUpper()})");
                 return false;
             }
+            // The NodeWhitelist names the nodes that may connect to this node, not those this node connects to
+            if (isIncoming && !TheBaseAssets.MyServiceHostInfo.IsNodeWhitelisted(pChannelInfo.cdeMID))
+            {
+                TheBaseAssets.MySYSLOG.WriteToLog(2300, new TSM("QueuedSender", $"Node {pChannelInfo} is not in the NodeWhitelist and will be rejected", eMsgLevel.l1_Error));
+                TheLoggerFactory.LogEvent(eLoggerCategory.NodeConnect, "QSender not started; DeviceID is not whitelisted", eMsgLevel.l4_Message, $"{pChannelInfo}");
+                return false;
+            }
             MyTargetNodeChannel = pChannelInfo;
             var myTargetNodeChannel = MyTargetNodeChannel;
             if (MyTargetNodeChannel.SenderType == cdeSenderType.NOTSET)
