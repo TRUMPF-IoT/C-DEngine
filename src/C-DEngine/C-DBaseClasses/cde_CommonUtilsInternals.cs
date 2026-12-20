@@ -1148,6 +1148,15 @@ namespace nsCDEngine.BaseClasses
             }
             if (fileBytes != null && fileBytes.Length > 0 && command.Length > 1)
             {
+                // Flood / disk-exhaustion guard: refuse an oversized blob before it is written. This is the
+                // untrusted write path (NMI user data, scenes, uploaded images; a file push is already
+                // blocked on a cloud relay), so a hard ceiling bounds how much one message can land on disk.
+                long tMaxWrite = cdeMaxClientBinWriteBytes();
+                if (tMaxWrite > 0 && fileBytes.LongLength > tMaxWrite)
+                {
+                    TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("A ClientBin write of {0} bytes was denied: it exceeds the {1}-byte limit (MaxClientBinWriteBytes)", fileBytes.LongLength, tMaxWrite), eMsgLevel.l1_Error), true);
+                    return null;
+                }
                 TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush requested {0} {1}", command.Length, fileBytes.Length), eMsgLevel.l6_Debug), true);
                 string FileToReturn = "";
                 try
@@ -1179,6 +1188,30 @@ namespace nsCDEngine.BaseClasses
                     FileToReturn = cdeFixupFileNameInClientBin(FinalFileName, true, pMayWriteUpdates);
                     if (string.IsNullOrEmpty(FileToReturn))
                         return null;
+                    // Per-user quota: when this write lands in a user's own folder, refuse it if the folder
+                    // would then hold more than the allowed total. This bounds how much one account can store
+                    // (or how many files it can accumulate) on the cloud drive, flooding the disk over time.
+                    long tPerUserMax = cdeMaxClientBinBytesPerUser();
+                    if (tPerUserMax > 0)
+                    {
+                        string tUserDir = cdeClientBinUserFolder(FileToReturn);
+                        if (tUserDir != null && Directory.Exists(tUserDir))
+                        {
+                            var tComparison = cdeIsFileSystemCaseSensitive() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+                            long tUsed = 0;
+                            foreach (string tExisting in Directory.EnumerateFiles(tUserDir, "*", SearchOption.AllDirectories))
+                            {
+                                if (string.Equals(tExisting, FileToReturn, tComparison))
+                                    continue; // an overwrite replaces the file, so its current copy is not counted
+                                try { tUsed += new FileInfo(tExisting).Length; } catch (Exception) { /* a file removed mid-scan is ignored */ }
+                            }
+                            if (tUsed + fileBytes.LongLength > tPerUserMax)
+                            {
+                                TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("A ClientBin write was denied: the user folder would exceed the {0}-byte per-user quota (MaxClientBinBytesPerUser)", tPerUserMax), eMsgLevel.l1_Error), true);
+                                return null;
+                            }
+                        }
+                    }
                     CreateDirectories(FileToReturn);
 
                     TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush writes to: {0}", FileToReturn), eMsgLevel.l6_Debug), true);
@@ -1410,6 +1443,14 @@ namespace nsCDEngine.BaseClasses
                 TheBaseAssets.MySYSLOG?.WriteToLog(5017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file name with a parent-directory segment ('..') was denied", eMsgLevel.l1_Error));
                 return null;
             }
+            // Optional lock-down: when this node is configured to keep ClientBin read-only, no write is
+            // let through the chokepoint. Reads (pForWrite == false) are unaffected, and both write callers
+            // (SaveBlobToDisk, DeleteFromDisk) already treat a null result as "nothing written".
+            if (pForWrite && cdeIsClientBinWriteBlocked())
+            {
+                TheBaseAssets.MySYSLOG?.WriteToLog(5017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "A write to ClientBin was denied because this node is configured read-only (ClientBinReadOnly)", eMsgLevel.l1_Error));
+                return null;
+            }
             string tFile = cdeFixupFileName(pFilePath, false);
             if (string.IsNullOrEmpty(tFile))
                 return "";
@@ -1492,6 +1533,87 @@ namespace nsCDEngine.BaseClasses
                     return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// The default ceiling, in bytes, for a single untrusted write into ClientBin on a cloud relay
+        /// (NMI user data, scenes, uploaded images). It bounds a flooding / disk-exhaustion attempt without
+        /// affecting a controller or edge node, which stay unlimited unless MaxClientBinWriteBytes is set.
+        /// </summary>
+        private const long cdeDefaultCloudMaxClientBinWriteBytes = 16L * 1024 * 1024;
+
+        /// <summary>
+        /// The largest single write allowed into ClientBin, in bytes, or 0 for no limit.
+        /// An explicit MaxClientBinWriteBytes setting is honoured on every node (0 removes the limit);
+        /// with no setting, a cloud relay falls back to the built-in default and every other node is unlimited.
+        /// </summary>
+        private static long cdeMaxClientBinWriteBytes()
+        {
+            string tSetting = TheBaseAssets.MySettings?.GetSetting("MaxClientBinWriteBytes");
+            if (!string.IsNullOrEmpty(tSetting))
+                return TheCommonUtils.CLng(tSetting);
+            return TheBaseAssets.MyServiceHostInfo != null && TheBaseAssets.MyServiceHostInfo.IsCloudService
+                ? cdeDefaultCloudMaxClientBinWriteBytes : 0;
+        }
+
+        /// <summary>
+        /// The default ceiling, in bytes, for the total a single user's folder may hold under ClientBin on a
+        /// cloud relay. It bounds how much one account can accumulate on the cloud drive. A controller or edge
+        /// node is unlimited unless MaxClientBinBytesPerUser is set explicitly.
+        /// </summary>
+        private const long cdeDefaultCloudMaxClientBinBytesPerUser = 64L * 1024 * 1024;
+
+        /// <summary>
+        /// The largest total size, in bytes, one user's folder under ClientBin may hold, or 0 for no limit.
+        /// An explicit MaxClientBinBytesPerUser setting is honoured on every node (0 removes the limit);
+        /// with no setting, a cloud relay falls back to the built-in default and every other node is unlimited.
+        /// </summary>
+        private static long cdeMaxClientBinBytesPerUser()
+        {
+            string tSetting = TheBaseAssets.MySettings?.GetSetting("MaxClientBinBytesPerUser");
+            if (!string.IsNullOrEmpty(tSetting))
+                return TheCommonUtils.CLng(tSetting);
+            return TheBaseAssets.MyServiceHostInfo != null && TheBaseAssets.MyServiceHostInfo.IsCloudService
+                ? cdeDefaultCloudMaxClientBinBytesPerUser : 0;
+        }
+
+        /// <summary>
+        /// If a resolved ClientBin path sits inside a per-user folder - the first level below ClientBin is a
+        /// GUID, which is how the NMI user-data and scene writers name a user's own folder - returns the full
+        /// path of that folder, otherwise null (a file in the ClientBin root or a shared folder is not capped).
+        /// </summary>
+        private static string cdeClientBinUserFolder(string pFullPath)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(pFullPath))
+                    return null;
+                string tClientBin = Path.GetFullPath(Path.Combine(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory, "ClientBin"));
+                var tComparison = cdeIsFileSystemCaseSensitive() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+                string tPrefix = tClientBin + Path.DirectorySeparatorChar;
+                if (!pFullPath.StartsWith(tPrefix, tComparison))
+                    return null;
+                string tRel = pFullPath.Substring(tPrefix.Length);
+                int tSep = tRel.IndexOf(Path.DirectorySeparatorChar);
+                if (tSep <= 0)
+                    return null; // a file directly in the ClientBin root is not a per-user folder
+                string tFirst = tRel.Substring(0, tSep);
+                return Guid.TryParse(tFirst, out _) ? Path.Combine(tClientBin, tFirst) : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// True when this node is configured to keep ClientBin read-only, so every write through the
+        /// ClientBin chokepoint is refused. The value is read once at startup into a host-info property with
+        /// an internal setter (set ClientBinReadOnly=true in config), so a plugin cannot change it at runtime.
+        /// </summary>
+        private static bool cdeIsClientBinWriteBlocked()
+        {
+            return TheBaseAssets.MyServiceHostInfo != null && TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly;
         }
 
         static bool? _fileSystemCaseSensitive;

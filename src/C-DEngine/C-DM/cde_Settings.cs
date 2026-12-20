@@ -735,6 +735,10 @@ namespace nsCDEngine.ISM
                 temp = GetArgOrEnv(CmdArgs, "DontVerifyTrust");
                 if (!string.IsNullOrEmpty(temp))
                     TheBaseAssets.MyServiceHostInfo.DontVerifyTrust = CU.CBool(temp);
+                //ClientBinReadOnly is a first-boot lock: read it only here, so a plugin cannot change it at runtime
+                temp = GetArgOrEnv(CmdArgs, "ClientBinReadOnly");
+                if (!string.IsNullOrEmpty(temp))
+                    TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly = CU.CBool(temp);
                 //RequireCDEActivation can only be set once to true - then stored in the
                 temp = GetArgOrEnv(CmdArgs, nameof(TheServiceHostInfo.RequireCDEActivation));
                 if (!string.IsNullOrEmpty(temp))

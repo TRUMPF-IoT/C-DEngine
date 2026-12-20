@@ -1481,6 +1481,17 @@ namespace nsCDEngine.ViewModels
         }
 
         /// <summary>
+        /// If true, every write into ClientBin is refused (read-only lock-down). It can only be set at
+        /// startup (ParseSettings, IsCalledAtStartup) and has an internal setter, so a plugin loaded later
+        /// cannot flip the lock at runtime by changing the ClientBinReadOnly setting.
+        /// </summary>
+        public bool ClientBinReadOnly
+        {
+            get;
+            internal set;
+        }
+
+        /// <summary>
         /// if true, the C-DEngine is running in "Unsafe" mode: plug-ins can be tampered with
         /// </summary>
         public bool DontVerifyIntegrity

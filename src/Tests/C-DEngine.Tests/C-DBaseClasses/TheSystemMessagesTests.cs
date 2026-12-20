@@ -154,6 +154,98 @@ namespace CDEngine.BaseClasses.Net45.Tests
             }
         }
 
+        // The ClientBin write chokepoint caps a single write's size (MaxClientBinWriteBytes) so a flood or
+        // disk-exhaustion attempt cannot land an unbounded file; a write within the limit still succeeds.
+        [Test]
+        public void AFilePush_DeniesWritesOverTheConfiguredSizeLimit()
+        {
+            var overFile = Path.Combine(ClientBin, "cdecapover.txt");
+            var okFile = Path.Combine(ClientBin, "cdecapok.txt");
+            // GetSetting reads MyCmdArgs only while AllowEnvironmentVars is on - the same path appsettings.json
+            // values take in production - so set both the way a configured node would have them.
+            var origAllow = TheBaseAssets.MyServiceHostInfo.AllowEnvironmentVars;
+            try
+            {
+                TheBaseAssets.MyServiceHostInfo.AllowEnvironmentVars = true;
+                TheBaseAssets.MyCmdArgs["MaxClientBinWriteBytes"] = "8";
+
+                // 9 bytes over an 8-byte limit -> refused, nothing written
+                Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "123456789"), new[] { "CDE_FILEPUSH", "cdecapover.txt" }, null), Is.Null);
+                Assert.That(File.Exists(overFile), Is.False);
+
+                // 4 bytes within the limit -> written
+                TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "1234"), new[] { "CDE_FILEPUSH", "cdecapok.txt" }, null);
+                Assert.That(File.ReadAllText(okFile), Is.EqualTo("1234"));
+            }
+            finally
+            {
+                TheBaseAssets.MyCmdArgs.Remove("MaxClientBinWriteBytes");
+                TheBaseAssets.MyServiceHostInfo.AllowEnvironmentVars = origAllow;
+                if (File.Exists(overFile)) File.Delete(overFile);
+                if (File.Exists(okFile)) File.Delete(okFile);
+            }
+        }
+
+        // When a node is configured read-only (ClientBinReadOnly), every write through the ClientBin
+        // chokepoint is refused; clearing the switch restores normal writes.
+        [Test]
+        public void AClientBin_ReadOnlyBlocksEveryWrite()
+        {
+            var roFile = Path.Combine(ClientBin, "cdereadonly.txt");
+            // The lock lives in a startup-only host-info property (not a live setting), so set it directly.
+            var origReadOnly = TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly;
+            try
+            {
+                TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly = true;
+                Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "blocked"), new[] { "CDE_FILEPUSH", "cdereadonly.txt" }, null), Is.Null);
+                Assert.That(File.Exists(roFile), Is.False);
+
+                // Clearing the lock lets a normal write through again
+                TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly = false;
+                TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "allowed"), new[] { "CDE_FILEPUSH", "cdereadonly.txt" }, null);
+                Assert.That(File.ReadAllText(roFile), Is.EqualTo("allowed"));
+            }
+            finally
+            {
+                TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly = origReadOnly;
+                if (File.Exists(roFile)) File.Delete(roFile);
+            }
+        }
+
+        // A per-user quota (MaxClientBinBytesPerUser) bounds the total one account can accumulate in its own
+        // ClientBin folder: a write that would push the folder over the limit is refused; an overwrite does not
+        // double-count the copy it replaces.
+        [Test]
+        public void AFilePush_EnforcesThePerUserQuota()
+        {
+            var userId = Guid.NewGuid().ToString();
+            var userDir = Path.Combine(ClientBin, userId);
+            var origAllow = TheBaseAssets.MyServiceHostInfo.AllowEnvironmentVars;
+            try
+            {
+                TheBaseAssets.MyServiceHostInfo.AllowEnvironmentVars = true;
+                TheBaseAssets.MyCmdArgs["MaxClientBinBytesPerUser"] = "10";
+
+                // First 6 bytes fit under the 10-byte quota
+                TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "123456"), new[] { "CDE_FILEPUSH", userId + "/q1.txt" }, null);
+                Assert.That(File.ReadAllText(Path.Combine(userDir, "q1.txt")), Is.EqualTo("123456"));
+
+                // A second 6-byte write would make 12 > 10 -> refused, nothing written
+                Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "789012"), new[] { "CDE_FILEPUSH", userId + "/q2.txt" }, null), Is.Null);
+                Assert.That(File.Exists(Path.Combine(userDir, "q2.txt")), Is.False);
+
+                // Overwriting q1 (its old 6 bytes do not count) with 8 bytes stays within quota
+                TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "12345678"), new[] { "CDE_FILEPUSH", userId + "/q1.txt" }, null);
+                Assert.That(File.ReadAllText(Path.Combine(userDir, "q1.txt")), Is.EqualTo("12345678"));
+            }
+            finally
+            {
+                TheBaseAssets.MyCmdArgs.Remove("MaxClientBinBytesPerUser");
+                TheBaseAssets.MyServiceHostInfo.AllowEnvironmentVars = origAllow;
+                if (Directory.Exists(userDir)) Directory.Delete(userDir, true);
+            }
+        }
+
         [Test]
         public void ACloudNode_IgnoresFilePushAndProvisioning()
         {
