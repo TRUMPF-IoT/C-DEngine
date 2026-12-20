@@ -123,6 +123,37 @@ namespace CDEngine.BaseClasses.Net45.Tests
             }
         }
 
+        // A file push must stay inside the sub-folder it was given and keep the extension the caller enforced,
+        // even when the resolved path would still be inside ClientBin. A ".." segment must not reach the
+        // ClientBin root, and a '?' must not truncate the name (which used to drop a forced extension such as
+        // ".cdeb"/".cdeUserData", so "x?.cdeb" was written as "x").
+        [Test]
+        public void AFilePush_StaysInsideDesignatedSubfolderAndKeepsExtension()
+        {
+            var escapedInRoot = Path.Combine(ClientBin, "cdeescaped.js");
+            var subFile = Path.Combine(ClientBin, "cdesub", "cdegood.txt");
+            var subDir = Path.Combine(ClientBin, "cdesub");
+            try
+            {
+                // "..": stays within ClientBin but leaves the given sub-folder for the root -> refused, nothing written
+                Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "escaped"), new[] { "CDE_FILEPUSH", "cdesub/../cdeescaped.js" }, null), Is.Null);
+                Assert.That(File.Exists(escapedInRoot), Is.False);
+
+                // '?': must not truncate the name and drop the enforced ".cdeb" extension -> refused, no "cdeescaped.js" written
+                Assert.That(TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "dropped"), new[] { "CDE_FILEPUSH", "cdeescaped.js?.cdeb" }, null), Is.Null);
+                Assert.That(File.Exists(escapedInRoot), Is.False);
+
+                // A legitimate write into a sub-folder still works
+                TheCommonUtils.SaveBlobToDisk(new TSM(eEngineName.ContentService, "", "good"), new[] { "CDE_FILEPUSH", "cdesub/cdegood.txt" }, null);
+                Assert.That(File.ReadAllText(subFile), Is.EqualTo("good"));
+            }
+            finally
+            {
+                if (File.Exists(escapedInRoot)) File.Delete(escapedInRoot);
+                if (Directory.Exists(subDir)) Directory.Delete(subDir, true);
+            }
+        }
+
         [Test]
         public void ACloudNode_IgnoresFilePushAndProvisioning()
         {

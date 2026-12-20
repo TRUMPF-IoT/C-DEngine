@@ -1165,8 +1165,15 @@ namespace nsCDEngine.BaseClasses
                         tTargetFileName = Path.Combine("Scenes", tTargetFileName);
                     }
                     FinalFileName = tTargetFileName;
-                    if (tTargetFileName.Contains("?"))
-                        FinalFileName = tTargetFileName.Substring(0, tTargetFileName.IndexOf("?"));
+                    // A write target must not carry a query string. Truncating at '?' here used to drop
+                    // whatever followed it, so a name such as "x?.cdeUserData" was written as "x" - losing
+                    // the extension the caller enforced. A '?' is not a valid file name character anyway,
+                    // so a target that contains one is refused rather than rewritten.
+                    if (tTargetFileName.IndexOf('?') >= 0)
+                    {
+                        TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush with a '?' in its name was denied: {0}", tTargetFileName), eMsgLevel.l1_Error), true);
+                        return null;
+                    }
                     if (!string.IsNullOrEmpty(PathAdd))
                         FinalFileName = Path.Combine(PathAdd.ToLower(), FinalFileName);
                     FileToReturn = cdeFixupFileNameInClientBin(FinalFileName, true, pMayWriteUpdates);
@@ -1393,6 +1400,16 @@ namespace nsCDEngine.BaseClasses
         /// <param name="pMayWriteUpdates">True if the file may be written to the update packages of the node</param>
         internal static string cdeFixupFileNameInClientBin(string pFilePath, bool pForWrite = false, bool pMayWriteUpdates = false)
         {
+            // A name from another node or a client must never traverse directories: a ".." segment
+            // normalizes away inside Path.GetFullPath below, so it has to be rejected on the raw input,
+            // before it is collapsed. Without this a caller could leave its intended sub-folder (for
+            // example a user's own folder) and reach the ClientBin root while still passing the
+            // ClientBin-containment check further down.
+            if (cdePathHasParentSegment(pFilePath))
+            {
+                TheBaseAssets.MySYSLOG?.WriteToLog(5017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file name with a parent-directory segment ('..') was denied", eMsgLevel.l1_Error));
+                return null;
+            }
             string tFile = cdeFixupFileName(pFilePath, false);
             if (string.IsNullOrEmpty(tFile))
                 return "";
@@ -1457,6 +1474,24 @@ namespace nsCDEngine.BaseClasses
             if (tFolderName.StartsWith("__cach", StringComparison.Ordinal))
                 return "cache";
             return tFolderName;
+        }
+
+        /// <summary>
+        /// True if any segment of the path is a parent-directory reference ("..").
+        /// The check is on the raw name as it was sent, because Path.GetFullPath later collapses "..",
+        /// which would hide the traversal. A trailing space is trimmed so ".. " is caught the way the
+        /// file system would read it; "." (current directory) is harmless and is not rejected.
+        /// </summary>
+        private static bool cdePathHasParentSegment(string pFilePath)
+        {
+            if (string.IsNullOrEmpty(pFilePath))
+                return false;
+            foreach (string tSeg in pFilePath.Split('/', '\\'))
+            {
+                if (tSeg.TrimEnd(' ') == "..")
+                    return true;
+            }
+            return false;
         }
 
         static bool? _fileSystemCaseSensitive;
