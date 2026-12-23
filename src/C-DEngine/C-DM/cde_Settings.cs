@@ -178,6 +178,20 @@ namespace nsCDEngine.ISM
                 return false;
             }
 
+            // Optional cross-process coordination for the cdeTPI: when another process also read-modify-writes
+            // the same provisioning file, hold an advisory lock file across the whole read-through-write below
+            // so an overlapping RMW cannot lose keys. OFF by default (most hosts run a single process that owns
+            // the cdeTPI exclusively) and only engaged when "UseProvisioningFileLock" is set (appsettings.json /
+            // command line / startup arg). When on it is best-effort: on timeout we proceed unlocked rather
+            // than block the settings write. The cooperating process must run the same lock protocol.
+            string tpiLockPath = null;
+            FileStream tpiLock = null;
+            if (CU.CBool(GetArgOrEnv(TheBaseAssets.MyCmdArgs, "UseProvisioningFileLock")))
+            {
+                tpiLockPath = CU.cdeFixupFileName("cache\\TheProvInfo.cdeTPI", true);
+                tpiLockPath = string.IsNullOrEmpty(tpiLockPath) ? null : tpiLockPath + ".lock";
+                tpiLock = AcquireTPILock(tpiLockPath, 5000);
+            }
             try
             {
                 //step 1: Read from disk previous settings
@@ -327,7 +341,65 @@ namespace nsCDEngine.ISM
             {
                 TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("TheCDESettings", $"Provisioning Info Update failed", eMsgLevel.l1_Error, e.ToString()));
             }
+            finally
+            {
+                ReleaseTPILock(tpiLock, tpiLockPath);
+            }
             return false;
+        }
+
+        /// <summary>
+        /// Acquire the advisory cross-process lock for the shared cdeTPI. Atomic via
+        /// <see cref="FileMode.CreateNew"/> (O_CREAT|O_EXCL on Linux), which holds across processes and across
+        /// containers sharing a bind-mounted cache dir (a named mutex would not). A stale lock from a crashed
+        /// holder (file mtime older than 10s; the RMW window is milliseconds) is stolen. Returns the held
+        /// stream, or null to proceed best-effort unlocked on timeout / unwritable dir.
+        /// </summary>
+        private static FileStream AcquireTPILock(string lockPath, int timeoutMs)
+        {
+            if (string.IsNullOrEmpty(lockPath)) return null;
+            int endTick = Environment.TickCount + timeoutMs;
+            var rnd = new Random();
+            while (true)
+            {
+                try
+                {
+                    var fs = new FileStream(lockPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    try
+                    {
+                        var b = System.Text.Encoding.ASCII.GetBytes(DateTime.UtcNow.ToString("o") + ":" + Guid.NewGuid());
+                        fs.Write(b, 0, b.Length);
+                        fs.Flush();
+                    }
+                    catch { /* content is diagnostic only */ }
+                    return fs;
+                }
+                catch (IOException)
+                {
+                    try
+                    {
+                        var fi = new FileInfo(lockPath);
+                        if (fi.Exists && (DateTime.UtcNow - fi.LastWriteTimeUtc).TotalMilliseconds > 10000)
+                            File.Delete(lockPath);
+                    }
+                    catch { /* lost the steal race - the CreateNew retry is the real arbiter */ }
+                    if (unchecked(Environment.TickCount - endTick) >= 0)
+                        return null; // best-effort: proceed unlocked
+                    System.Threading.Thread.Sleep(rnd.Next(15, 45));
+                }
+                catch
+                {
+                    return null; // directory missing/unwritable: proceed unlocked rather than fail the write
+                }
+            }
+        }
+
+        /// <summary>Release the advisory cdeTPI lock acquired by <see cref="AcquireTPILock"/>.</summary>
+        private static void ReleaseTPILock(FileStream tpiLock, string lockPath)
+        {
+            if (tpiLock == null) return;
+            try { tpiLock.Dispose(); } catch { /* ignore */ }
+            try { if (!string.IsNullOrEmpty(lockPath)) File.Delete(lockPath); } catch { /* ignore */ }
         }
 
         private static void SetPrivateSetting(aCDESetting t, string tObfKey)
