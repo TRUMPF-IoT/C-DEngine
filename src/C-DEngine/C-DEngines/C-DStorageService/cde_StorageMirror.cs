@@ -303,6 +303,62 @@ namespace nsCDEngine.Engines.StorageService
                     TheCDEngines.RegisterMirrorRepository(value, this);
             }
         }
+
+        private static bool IsValidCacheFileName(string name)
+        {
+            return string.IsNullOrEmpty(name) || (name != "." && name != ".." && !name.EndsWith(".", StringComparison.Ordinal) && !name.EndsWith(" ", StringComparison.Ordinal)
+                && name.IndexOfAny(new[] { '/', '\\', ':', '*', '?', '"', '<', '>', '|' }) < 0
+                && !name.Any(char.IsControl) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0);
+        }
+
+        private static bool LogStoreFailure(int id, string message, Exception error = null)
+        {
+            TheBaseAssets.MySYSLOG?.WriteToLog(id, new TSM("StorageMirror", message, eMsgLevel.l1_Error, error?.ToString()));
+            return false;
+        }
+
+        private static bool HasLinkedPath(string root, string relative)
+        {
+            string current = root;
+            if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                return true;
+            foreach (string part in relative.Split(Path.DirectorySeparatorChar))
+            {
+                current = Path.Combine(current, part);
+                if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                    return true;
+            }
+            return false;
+        }
+
+        private bool TryImportCacheFile(string importFile)
+        {
+            try
+            {
+                string clientBin = Path.GetFullPath(Path.Combine(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory, "ClientBin"));
+                string name = importFile.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+                string source = Path.GetFullPath(Path.IsPathRooted(name) ? name : Path.Combine(clientBin, name));
+                string relative = Path.GetRelativePath(clientBin, source);
+                if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || relative == ".")
+                    return LogStoreFailure(4840, "The import file must be inside ClientBin.");
+                if (HasLinkedPath(clientBin, relative))
+                    return LogStoreFailure(4841, "Linked paths cannot be used for cache imports.");
+                string cache = Path.Combine(clientBin, "cache");
+                if (Directory.Exists(cache) && HasLinkedPath(clientBin, "cache"))
+                    return LogStoreFailure(4842, "A linked cache directory cannot be used for imports.");
+                Directory.CreateDirectory(cache);
+                if (HasLinkedPath(clientBin, "cache"))
+                    return LogStoreFailure(4843, "A linked cache directory cannot be used for imports.");
+                string destination = TheCommonUtils.cdeFixupFileName(string.Format("cache\\{0}", MyMirrorCache.MyStoreID.Replace('&', 'n')), true);
+                File.Copy(source, destination, false);
+                return true;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException || e is System.Security.SecurityException)
+            {
+                return LogStoreFailure(4844, $"File import for {importFile} failed.", e);
+            }
+        }
+
         private string m_StoreID = "";
         public string MyStoreID
         {
@@ -512,7 +568,7 @@ namespace nsCDEngine.Engines.StorageService
         /// </summary>
         /// <param name="pCanBeFlushed">Mirror Allows to be flushed</param>
         /// <param name="ResetContent">if true, existing content will be removed</param>
-        /// <param name="ImportFile">If set ot a valid path, the StorageMirror copies this file to the cache folder and tries to load it. If there is an existing mirror with the same name, the ImportFile will be IGNORED</param>
+        /// <param name="ImportFile">Optional path inside ClientBin to copy into a new cache file before loading.</param>
         public void InitializeStore(bool pCanBeFlushed, bool ResetContent, string ImportFile)
         {
             InitializeStore(pCanBeFlushed, ResetContent, false, true, ImportFile);
@@ -524,11 +580,24 @@ namespace nsCDEngine.Engines.StorageService
             InitializeStore(new TheStorageMirrorParameters { CanBeFlushed = pCanBeFlushed, ResetContent = ResetContent, LoadSync = LoadSync, DontRegisterInMirrorRepository = !registerInMirrorRepository, ImportFile = importFile });
         }
 
+        [Obsolete("Use TryInitializeStore(TheStorageMirrorParameters storeParams) instead.")]
         public void InitializeStore(TheStorageMirrorParameters storeParams)
         {
-            if (storeParams == null || IsReady || WasInitCalled) //Dont call again if store is already Ready
-                return;
-            WasInitCalled = true;
+            TryInitializeStore(storeParams);
+        }
+
+        public bool TryInitializeStore(TheStorageMirrorParameters storeParams)
+        {
+            if (storeParams == null)
+                return LogStoreFailure(4845, "Store initialization requires parameters.");
+            if (IsReady || WasInitCalled)
+            {
+                if (!string.IsNullOrEmpty(storeParams.ImportFile))
+                    return LogStoreFailure(4846, "Import requires a new storage mirror.");
+                return true;
+            }
+            if (!IsValidCacheFileName(storeParams.CacheTableName) || (string.IsNullOrEmpty(storeParams.CacheTableName) && !IsValidCacheFileName(CacheTableName)))
+                return LogStoreFailure(4847, "The cache name must be a filename without a path.");
             if (!string.IsNullOrEmpty(storeParams.CacheTableName))
             {
                 CacheTableName = storeParams.CacheTableName;
@@ -631,6 +700,17 @@ namespace nsCDEngine.Engines.StorageService
                 MyMirrorCache.FastSaveLock = storeParams.FastSaveLock.Value;
             }
 
+            if (!string.IsNullOrEmpty(storeParams.ImportFile))
+            {
+                if (MyStoreID.Length != 0 || storeParams.ResetContent || TheBaseAssets.MyServiceHostInfo.UseRandomDeviceID
+                    || TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly
+                    || !(IsCachePersistent || (storeParams.PreferDBCache == true && TheCDEngines.MyICacheStore == null) || (AppendOnly && MyMirrorCache.TracksInsertionOrder))
+                    || (storeParams.PreferDBCache == true && TheCDEngines.MyICacheStore != null))
+                    return LogStoreFailure(4848, "Import requires a new writable persistent file cache without reset or database caching.");
+                if (!TryImportCacheFile(storeParams.ImportFile))
+                    return false;
+            }
+            WasInitCalled = true;
             if (MyStoreID.Length == 0)
             {
                 MyStoreID = TheStorageUtilities.GenerateUniqueIDFromType(typeof(T), CacheTableName);
@@ -665,17 +745,6 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     else
                     {
-                        if (!MyMirrorCache.PreferDBCache && !string.IsNullOrEmpty(storeParams.ImportFile) && !File.Exists(TheCommonUtils.cdeFixupFileName(string.Format("cache\\{0}", MyStoreID.Replace('&', 'n')), true)))
-                        {
-                            try
-                            {
-                                File.Copy(TheCommonUtils.cdeFixupFileName(storeParams.ImportFile), TheCommonUtils.cdeFixupFileName(string.Format("cache\\{0}", MyStoreID.Replace('&', 'n')), true));
-                            }
-                            catch (Exception e)
-                            {
-                                TheBaseAssets.MySYSLOG.WriteToLog(471, new TSM("StorageMirror", $"File Import for {storeParams.ImportFile} failed", eMsgLevel.l1_Error, TSM.L(eDEBUG_LEVELS.VERBOSE) ? "" : e.ToString()));
-                            }
-                        }
                         //if (HasRegisteredEvents(eStoreEvents.StoreReady))
                         MyMirrorCache.eventCachedReady += CreateStoreCallback; //4.1094: Must always fire to set "IsReady"
                         MyMirrorCache.LoadCacheFromDisk(storeParams.LoadSync);
@@ -686,6 +755,7 @@ namespace nsCDEngine.Engines.StorageService
                     FireStoreReady();
                 }
             }
+            return true;
         }
 
         public Task<bool> InitializeStoreAsync(TheStorageMirrorParameters storeParams)
@@ -698,10 +768,24 @@ namespace nsCDEngine.Engines.StorageService
             CreateStore(new TheStorageMirrorParameters { FriendlyName = ShortName, Description = Description, CanBeFlushed = pCanBeFlushed, ResetContent = ResetContent }, pDefaults);
         }
 
+        [Obsolete("Use TryCreateStore(TheStorageMirrorParameters storeParams, T pDefaults) instead.")]
         public void CreateStore(TheStorageMirrorParameters storeParams, T pDefaults)
         {
-            if (storeParams == null || IsReady || WasCreateCalled)
-                return;
+            TryCreateStore(storeParams, pDefaults);
+        }
+
+        public bool TryCreateStore(TheStorageMirrorParameters storeParams, T pDefaults)
+        {
+            if (storeParams == null)
+                return LogStoreFailure(4849, "Store creation requires parameters.");
+            if (IsReady || WasCreateCalled)
+            {
+                if (!string.IsNullOrEmpty(storeParams.ImportFile))
+                    return LogStoreFailure(4850, "Import requires a new storage mirror.");
+                return true;
+            }
+            if (!IsValidCacheFileName(storeParams.CacheTableName) || (string.IsNullOrEmpty(storeParams.CacheTableName) && !IsValidCacheFileName(CacheTableName)))
+                return LogStoreFailure(4851, "The cache name must be a filename without a path.");
             WasCreateCalled = true;
             CanBeFlushed = storeParams.CanBeFlushed ?? false;
             DontRegisterInStorageRegistry = storeParams.DontRegisterInMirrorRepository;
@@ -731,7 +815,18 @@ namespace nsCDEngine.Engines.StorageService
             if (MyStoreID.Length == 0)
             {
                 if ((IsRAMStore || IsCached) && (IsRAMStore || AppendOnly))
-                    InitializeStore(storeParams);
+                {
+                    if (!TryInitializeStore(storeParams))
+                    {
+                        WasCreateCalled = false;
+                        return false;
+                    }
+                }
+                else if (!string.IsNullOrEmpty(storeParams.ImportFile))
+                {
+                    WasCreateCalled = false;
+                    return LogStoreFailure(4852, "Import requires a local file cache.");
+                }
                 if (!IsRAMStore && engineStorageServer != null)
                     engineStorageServer.EdgeDataCreateStore(typeof(T), pDefaults, storeParams.FriendlyName, storeParams.Description, storeParams.ResetContent, CreateStoreCallback, CacheTableName);
                 TheBaseAssets.MyServiceTypes.Add(typeof(T));
@@ -744,16 +839,21 @@ namespace nsCDEngine.Engines.StorageService
                     TheCDEngines.RegisterMirrorRepository(TheStorageUtilities.GenerateUniqueIDFromType(typeof(T), CacheTableName), this);
                 }
             }
+            return true;
         }
 
         public Task<bool> CreateStoreAsync(TheStorageMirrorParameters storeParams, T pDefaults)
         {
             var taskCS = new TaskCompletionSource<bool>();
-            RegisterEvent(eStoreEvents.StoreReady, (pStoreID) => {
-                taskCS.TrySetResult(true);
-            });
-            CreateStore(storeParams, pDefaults);
-            TheCommonUtils.TaskWaitTimeout(taskCS.Task, new TimeSpan(0, 0, 15)).ContinueWith(t => taskCS.TrySetResult(false)); //Make 15Secs configurable??
+            Action<StoreEventArgs> onReady = (pStoreID) => taskCS.TrySetResult(true);
+            RegisterEvent(eStoreEvents.StoreReady, onReady);
+            if (!TryCreateStore(storeParams, pDefaults))
+            {
+                UnregisterEvent(eStoreEvents.StoreReady, onReady);
+                taskCS.TrySetResult(false);
+            }
+            else
+                TheCommonUtils.TaskWaitTimeout(taskCS.Task, new TimeSpan(0, 0, 15)).ContinueWith(t => taskCS.TrySetResult(false)); //Make 15Secs configurable??
             return taskCS.Task;
         }
 
@@ -2997,10 +3097,12 @@ namespace nsCDEngine.Engines.StorageService
     {
         public string FriendlyName;
         public string Description;
+        /// <summary>Optional cache name; must be a filename without a path.</summary>
         public string CacheTableName;
         public bool ResetContent;
         public bool? IsRAMStore;
         public bool? CanBeFlushed;
+        /// <summary>Optional path inside ClientBin to copy into a new cache file before loading.</summary>
         public string ImportFile;
         public bool? AllowFireUpdates;
         public bool? IsUpdateSubscriptionEnabled;
