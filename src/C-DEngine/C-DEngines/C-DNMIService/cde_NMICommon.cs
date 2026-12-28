@@ -287,7 +287,7 @@ namespace nsCDEngine.Engines.NMIService
 
                 if (!string.IsNullOrEmpty(tThing.DeviceType) && tThing.DeviceType == eKnownDeviceTypes.TheNMIScene)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(10004, new TSM(MyBaseEngine.GetEngineName(), "Delete of Scene Intercepted", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(2011, new TSM(MyBaseEngine.GetEngineName(), "Delete of Scene Intercepted", eMsgLevel.l3_ImportantMessage));
                     TheCommonUtils.DeleteFromDisk(string.Format("scenes\\{0}\\{1}.cdescene", tThing.UID, tThing.cdeMID), null);
                     return;
                 }

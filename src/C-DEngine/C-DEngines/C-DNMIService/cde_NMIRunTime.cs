@@ -279,7 +279,7 @@ namespace nsCDEngine.Engines.NMIService
                                                 }
                                                 TheUserManager.RemoveUser(tUpdUser);
                                                 TheCommCore.PublishToOriginator(pMsg.Message, new TSM(eEngineName.NMIService, "NMI_SET_DATA:" + tTableName, TheUserManager.SendUserList(pMsg.CurrentUserID)));  //Sends The user List to only a first node connection browser on premise - NOT via the cloud
-                                                TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.NMIService, cmd[0], eMsgLevel.l6_Debug, pMsg.Message.PLS));
+                                                TheBaseAssets.MySYSLOG.WriteToLog(2014, new TSM(eEngineName.NMIService, cmd[0], eMsgLevel.l6_Debug, pMsg.Message.PLS));
                                             }
                                             else
                                             {
@@ -313,7 +313,7 @@ namespace nsCDEngine.Engines.NMIService
                             {
                                 TSM tTsm = LocNMI(tClientInfo.LCID, new TSM(eEngineName.NMIService, "NMI_ERROR", "###Error during User Update - no update done!###"));
                                 TheCommCore.PublishToOriginator(pMsg.Message, tTsm);
-                                TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.NMIService, "User Manager Update error", eMsgLevel.l1_Error));
+                                TheBaseAssets.MySYSLOG.WriteToLog(2015, new TSM(eEngineName.NMIService, "User Manager Update error", eMsgLevel.l1_Error));
                             }
                             InManUpdate = false;
                             return;
@@ -393,7 +393,7 @@ namespace nsCDEngine.Engines.NMIService
                                 }
                                 catch (Exception e)
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.NMIService, cmd[0] + " error", eMsgLevel.l1_Error, e.ToString()));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(2016, new TSM(eEngineName.NMIService, cmd[0] + " error", eMsgLevel.l1_Error, e.ToString()));
                                 }
                             }
                         }
@@ -428,7 +428,7 @@ namespace nsCDEngine.Engines.NMIService
                             }
                             catch (Exception ee)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.NMIService, "WRA-INS-DATA: TheUserDetails ERROR", eMsgLevel.l1_Error, ee.ToString()));
+                                TheBaseAssets.MySYSLOG.WriteToLog(2017, new TSM(eEngineName.NMIService, "WRA-INS-DATA: TheUserDetails ERROR", eMsgLevel.l1_Error, ee.ToString()));
                                 TSM tTsm = LocNMI(tClientInfo.LCID, new TSM(eEngineName.NMIService, "NMI_ERROR", "###Could not insert error. Check Fields!###"));
                                 TheCommCore.PublishToOriginator(pMsg.Message, tTsm);
                             }
@@ -471,7 +471,7 @@ namespace nsCDEngine.Engines.NMIService
                                 }
                                 catch (Exception e)
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.NMIService, cmd[0] + " error", eMsgLevel.l1_Error, e.ToString()));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(2018, new TSM(eEngineName.NMIService, cmd[0] + " error", eMsgLevel.l1_Error, e.ToString()));
                                 }
                             }
                         }
@@ -711,7 +711,7 @@ namespace nsCDEngine.Engines.NMIService
                                     }
                                     catch (Exception ee)
                                     {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.NMIService, "CertPicker error (certpicker is not supported in user-mode)", eMsgLevel.l1_Error, ee.ToString()));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(2019, new TSM(eEngineName.NMIService, "CertPicker error (certpicker is not supported in user-mode)", eMsgLevel.l1_Error, ee.ToString()));
                                     }
                                     var tList = TheCommonUtils.SerializeObjectToJSONString(tLst);
                                     var tSP = cmd[3].Split(';');
@@ -1205,13 +1205,13 @@ namespace nsCDEngine.Engines.NMIService
                 case "NMI_SYNCBLOCKS":
                     try
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.NMIService, $"NMI_SYNCBLOCKS: Received from {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage)); 
+                        TheBaseAssets.MySYSLOG.WriteToLog(2020, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.NMIService, $"NMI_SYNCBLOCKS: Received from {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
                         List<ThePageBlocks> tList = TheCommonUtils.DeserializeJSONStringToObject<List<ThePageBlocks>>(pMsg.Message.PLS);
                         UpdatePageBlocks(tList);
                     }
                     catch (Exception nsbe)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.NMIService, $"NMI_SYNCBLOCKS: failed to sync", eMsgLevel.l2_Warning, nsbe.ToString())); 
+                        TheBaseAssets.MySYSLOG.WriteToLog(2021, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.NMIService, $"NMI_SYNCBLOCKS: failed to sync", eMsgLevel.l2_Warning, nsbe.ToString()));
                     }
                     break;
                 default:
@@ -1539,7 +1539,7 @@ namespace nsCDEngine.Engines.NMIService
                             {
                                 tTsm.PLS = "Exception: CMyDashboard Data Retrieval Failed. Click Refresh to try again";
                                 tTsm.TXT = "NMI_CUSTOM_HTML:" + pTargetElement;
-                                TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.NMIService, "Dashboard Retreival failed", eMsgLevel.l1_Error, e.ToString()));
+                                TheBaseAssets.MySYSLOG.WriteToLog(2022, new TSM(eEngineName.NMIService, "Dashboard Retreival failed", eMsgLevel.l1_Error, e.ToString()));
                             }
                             break;
                         default:
