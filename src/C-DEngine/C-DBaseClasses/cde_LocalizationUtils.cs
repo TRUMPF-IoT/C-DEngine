@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -292,7 +292,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception ex)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(1, TSM.L(eDEBUG_LEVELS.OFF)
+                TheBaseAssets.MySYSLOG.WriteToLog(163, TSM.L(eDEBUG_LEVELS.OFF)
                     ? null
                     : new TSM(eEngineName.NMIService, "Error creating resource manager", eMsgLevel.l2_Warning, $"cdeStrings, {plugInType.Name}: {ex}"));
             }

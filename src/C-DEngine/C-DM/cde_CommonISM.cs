@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -19,7 +19,7 @@ using System.Reflection;
 using System.Threading;
 #pragma warning disable 1591
 
-//ERROR Range 500-509
+//LOG RANGE: 200-299
 
 namespace nsCDEngine.ISM
 {
@@ -313,7 +313,7 @@ namespace nsCDEngine.ISM
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", "ISM Manager could not be started at " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
+                TheBaseAssets.MySYSLOG.WriteToLog(200, new TSM("ISMManager", "ISM Manager could not be started at " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
             }
         }
 
@@ -403,13 +403,13 @@ namespace nsCDEngine.ISM
             ISMLastFirmwareFileName = "";
             ISMLastFirmwareVersion = "";
             List<string> FilesFound = ScanForUpdateFile(pFallbacktoHD, IncludeOldF);
-            TheBaseAssets.MySYSLOG.WriteToLog(2, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"ISM Scan Found {FilesFound?.Count} Files")); //Log Entry that service has been started
+            TheBaseAssets.MySYSLOG.WriteToLog(201, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"ISM Scan Found {FilesFound?.Count} Files")); //Log Entry that service has been started
 
             if (FilesFound == null) return null;
             bool FoundUpdate = false;
             foreach (string FileFound in FilesFound)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"ISM Found {FileFound}")); //Log Entry that service has been started
+                TheBaseAssets.MySYSLOG.WriteToLog(202, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"ISM Found {FileFound}")); //Log Entry that service has been started
                 try
                 {
                     var ISMFileName = AddPluginPackageForInstall(FileFound, false, ReturnAll);
@@ -425,7 +425,7 @@ namespace nsCDEngine.ISM
                 }
                 catch (Exception eee)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"ISM FileForInternal failed on {FileFound}", eMsgLevel.l1_Error, eee.ToString())); //Log Entry that service has been started
+                    TheBaseAssets.MySYSLOG.WriteToLog(203, new TSM("ISMManager", $"ISM FileForInternal failed on {FileFound}", eMsgLevel.l1_Error, eee.ToString())); //Log Entry that service has been started
                 }
                 // Empty ISMFileName: update had lower version, keep going
             }
@@ -433,7 +433,7 @@ namespace nsCDEngine.ISM
             {
                 if (!IncludeOldF)   //Do not fire event for each Update check run triggered by The ProvServ
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ISMManager", $"ISM FileForInternal Success {ISMLastFirmwareFileName}")); //Log Entry that service has been started
+                    TheBaseAssets.MySYSLOG.WriteToLog(204, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ISMManager", $"ISM FileForInternal Success {ISMLastFirmwareFileName}")); //Log Entry that service has been started
                     eventUpdateFound?.Invoke(ISMLastFirmwareFileName, ISMLastFirmwareVersion);
                     FireEvent("ISMUpdatesFound", new TheProcessMessage { Message = new TSM(eEngineName.ContentService, "ISMUpdates", TheCommonUtils.SerializeObjectToJSONString(FilesFound)) }); //Prep for new NMI notification of all updates
                 }
@@ -520,7 +520,7 @@ namespace nsCDEngine.ISM
                     {
                         if (tVersion <= TheCommonUtils.CDbl(tEng.GetEngineState().Version) || ForceUpdate)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(2, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"no update: New Version {tVersion} and Plugin Version: {tEng.GetEngineState().Version}")); //Log Entry that service has been started
+                            TheBaseAssets.MySYSLOG.WriteToLog(205, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"no update: New Version {tVersion} and Plugin Version: {tEng.GetEngineState().Version}")); //Log Entry that service has been started
                             return "";
                         }
                         tEng.SetNewVersion(tVersion);
@@ -624,7 +624,7 @@ namespace nsCDEngine.ISM
 
             if (TheCommonUtils.IsOnLinux() || !ShutdownRequired)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"Updating files: {pSourceFile} to: {uDir}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(206, new TSM("ISMManager", $"Updating files: {pSourceFile} to: {uDir}"));
 
                 string[] NewFiles = TheCommonUtils.cdeSplit(pSourceFile, ";:;", true, true);
                 List<string> MyNewFiles = new ();
@@ -635,13 +635,13 @@ namespace nsCDEngine.ISM
                 }
                 if (MyNewFiles.Count == 0)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"No Files found to update"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(207, new TSM("ISMManager", $"No Files found to update"));
                     UpdaterStarted = false;
                     return;
                 }
                 foreach (string tFile in MyNewFiles)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"Extracting Zip: {tFile} to: {uDir}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(208, new TSM("ISMManager", $"Extracting Zip: {tFile} to: {uDir}"));
                     try
                     {
                         string tFinalTargetDir = uDir;
@@ -675,7 +675,7 @@ namespace nsCDEngine.ISM
 
                                         if (compressionRatio > THRESHOLD_RATIO)
                                         {
-                                            TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"LaunchUpdater: Ratio ({compressionRatio}) between compressed {totalSizeEntry} and uncompressed data {entry.CompressedLength} is highly suspicious, looks like a Zip Bomb Attack", eMsgLevel.l1_Error));
+                                            TheBaseAssets.MySYSLOG.WriteToLog(209, new TSM("ISMManager", $"LaunchUpdater: Ratio ({compressionRatio}) between compressed {totalSizeEntry} and uncompressed data {entry.CompressedLength} is highly suspicious, looks like a Zip Bomb Attack", eMsgLevel.l1_Error));
                                             ShutdownRequired = false;
                                             IsSuspicious = true;
                                             break;
@@ -686,7 +686,7 @@ namespace nsCDEngine.ISM
 
                                 if (totalSizeArchive > THRESHOLD_SIZE)
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"LaunchUpdater: the uncompressed data size ({totalSizeArchive}) is too much for the application resource capacity. Allowed max: {THRESHOLD_SIZE}", eMsgLevel.l1_Error));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(210, new TSM("ISMManager", $"LaunchUpdater: the uncompressed data size ({totalSizeArchive}) is too much for the application resource capacity. Allowed max: {THRESHOLD_SIZE}", eMsgLevel.l1_Error));
                                     IsSuspicious = true;
                                     ShutdownRequired = false;
                                     break;
@@ -694,7 +694,7 @@ namespace nsCDEngine.ISM
 
                                 if (totalEntryArchive > THRESHOLD_ENTRIES)
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"LaunchUpdater: too much entries ({totalEntryArchive}) in this archive, can lead to inodes exhaustion of the system. Allowed max: {THRESHOLD_ENTRIES}", eMsgLevel.l1_Error));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(211, new TSM("ISMManager", $"LaunchUpdater: too much entries ({totalEntryArchive}) in this archive, can lead to inodes exhaustion of the system. Allowed max: {THRESHOLD_ENTRIES}", eMsgLevel.l1_Error));
                                     ShutdownRequired = false;
                                     IsSuspicious = true;
                                     break;
@@ -708,7 +708,7 @@ namespace nsCDEngine.ISM
                                     var destinationFullPath = Path.GetFullPath(completeFileName);
                                     if (!destinationFullPath.StartsWith(tFinalTargetDir))
                                     {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"Disallowed unzipping of File '{destinationFullPath}' because it would write outside allowed boundary '{tFinalTargetDir}'"));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(212, new TSM("ISMManager", $"Disallowed unzipping of File '{destinationFullPath}' because it would write outside allowed boundary '{tFinalTargetDir}'"));
                                         ShutdownRequired = false;
                                     }
                                     else
@@ -727,7 +727,7 @@ namespace nsCDEngine.ISM
                     }
                     catch (Exception ee)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"File: {tFile} failed to upgrade: {ee}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(213, new TSM("ISMManager", $"File: {tFile} failed to upgrade: {ee}"));
                         ShutdownRequired = false;
                     }
                 }
@@ -758,17 +758,17 @@ namespace nsCDEngine.ISM
                         if (pid > 0) tHost = $"{pid}:{ISMMainExecutable}";
                         mainProcess.StartInfo.Arguments = $"\"{pSourceFile}\" \"{uDir}\" \"{tHost}\" \"{(int)TheBaseAssets.MyServiceHostInfo.cdeHostingType}\"";
                         var tRes = mainProcess.Start();
-                        TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", $"Updater started ({tRes}): ({mainProcess.StartInfo.FileName})  with \"{pSourceFile}\" \"{uDir}\" \"{tHost}\" \"{(int)TheBaseAssets.MyServiceHostInfo.cdeHostingType}\"")); //Log Entry that service has been started
+                        TheBaseAssets.MySYSLOG.WriteToLog(214, new TSM("ISMManager", $"Updater started ({tRes}): ({mainProcess.StartInfo.FileName})  with \"{pSourceFile}\" \"{uDir}\" \"{tHost}\" \"{(int)TheBaseAssets.MyServiceHostInfo.cdeHostingType}\"")); //Log Entry that service has been started
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", "Start of updater failed " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
+                        TheBaseAssets.MySYSLOG.WriteToLog(215, new TSM("ISMManager", "Start of updater failed " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
                     }
                     if (eventInternalShutdown != null && ShutdownRequired && (TheBaseAssets.MyServiceHostInfo.cdeHostingType == cdeHostType.Application || TheBaseAssets.MyServiceHostInfo.cdeHostingType == cdeHostType.Device))
                         eventInternalShutdown("Extractor requests Shutdown", false);
                 }
                 else
-                    TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", "Extraction of updater failed " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(216, new TSM("ISMManager", "Extraction of updater failed " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error));
             }
         }
 
@@ -804,16 +804,16 @@ namespace nsCDEngine.ISM
             {
                 if (!TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration) //Wipe is only allowed with enabled RemoteAdmin
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", "!!! Remote Wipe not permitted !!!", eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(217, new TSM("ISMManager", "!!! Remote Wipe not permitted !!!", eMsgLevel.l2_Warning));
                     return;
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", "!!! Remote Wipe Requested !!!", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(218, new TSM("ISMManager", "!!! Remote Wipe Requested !!!", eMsgLevel.l2_Warning));
                 if (!VerifyProSeToken(pToken, pVer))
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", "!!! Remote Wipe NOT AUTHORIZED - Token invalid !!!", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(219, new TSM("ISMManager", "!!! Remote Wipe NOT AUTHORIZED - Token invalid !!!", eMsgLevel.l1_Error));
                     return;
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", "!!! Remote Wipe IS AUTHORIZED - Token Valid---wiping starting... !!!", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(220, new TSM("ISMManager", "!!! Remote Wipe IS AUTHORIZED - Token Valid---wiping starting... !!!", eMsgLevel.l3_ImportantMessage));
             }
             if (eventInternalShutdown != null)
             {
@@ -851,7 +851,7 @@ namespace nsCDEngine.ISM
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", " Start if updater failed " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
+                        TheBaseAssets.MySYSLOG.WriteToLog(221, new TSM("ISMManager", " Start if updater failed " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
 
                     }
                 }
@@ -875,7 +875,7 @@ namespace nsCDEngine.ISM
             {
                 // Received updates are stored with cdeFixupFileName, which places them under the ClientBinRootDirectory
                 string FileToReturn1 = Path.Combine(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory, "ClientBin", "updates");
-                TheBaseAssets.MySYSLOG.WriteToLog(2, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"No files in MyDoc found Now scanning {FileToReturn1}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(222, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"No files in MyDoc found Now scanning {FileToReturn1}"));
                 di = new DirectoryInfo(FileToReturn1);
                 ProcessDirectory(di, ref tList, "", GetISMExtension(), false, true);
                 ProcessDirectory(di, ref tList, "", ".CDEF", false, true);
@@ -1103,7 +1103,7 @@ namespace nsCDEngine.ISM
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM("ISMManager", " ISOlator failed " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
+                TheBaseAssets.MySYSLOG.WriteToLog(223, new TSM("ISMManager", " ISOlator failed " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
 
             }
             return null;
@@ -1177,7 +1177,7 @@ namespace nsCDEngine.ISM
                     var tP = mList.Find(s => CompareServiceNames(s.ServiceName, tF.ServiceName));
                     if (tP != null)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4010, new TSM(eEngineName.ContentService, $"Found updated plugin {tF.ServiceName} with Version {tF.CurrentVersion} higher then installed {tP.CurrentVersion}", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(224, new TSM(eEngineName.ContentService, $"Found updated plugin {tF.ServiceName} with Version {tF.CurrentVersion} higher then installed {tP.CurrentVersion}", eMsgLevel.l3_ImportantMessage));
                         mList.Remove(tP);
                     }
                     mList.Add(tF);
@@ -1223,7 +1223,7 @@ namespace nsCDEngine.ISM
             MyRoute.RegisterEvent2("Connected", sinkConnected);
             MyRoute.RegisterEvent2("Disconnected", sinkDisconnected);
             var ret=MyRoute.Connect(TheBaseAssets.MyServiceHostInfo.ProvisioningService, TheBaseAssets.MyServiceHostInfo.ProvisioningScope, true);
-            TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ISMManager", $"Connection to Provision Service {(string.IsNullOrEmpty(ret)? "created" : $"failed: {ret}")}.", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(225, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ISMManager", $"Connection to Provision Service {(string.IsNullOrEmpty(ret)? "created" : $"failed: {ret}")}.", eMsgLevel.l3_ImportantMessage));
             return true;
         }
 
@@ -1285,7 +1285,7 @@ namespace nsCDEngine.ISM
 
         private void sinkTSMReceived(TheProcessMessage pMsg, object sender)
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"Provisioning Message Received ENG={pMsg?.Message?.ENG} TXT={pMsg?.Message?.TXT}", eMsgLevel.l5_HostMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(226, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("ISMManager", $"Provisioning Message Received ENG={pMsg?.Message?.ENG} TXT={pMsg?.Message?.TXT}", eMsgLevel.l5_HostMessage));
             if (pMsg?.Message?.ENG == eEngineName.ContentService)
             {
                 var tCmd = pMsg?.Message?.TXT?.Split(':');
@@ -1295,7 +1295,7 @@ namespace nsCDEngine.ISM
                     {
                         default:
                             if (TheCDEngines.MyContentEngine == null)
-                                TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("ISMManager", $"ContentService Not ready! This should not happen!", eMsgLevel.l2_Warning));
+                                TheBaseAssets.MySYSLOG.WriteToLog(227, new TSM("ISMManager", $"ContentService Not ready! This should not happen!", eMsgLevel.l2_Warning));
                             else
                                 TheCDEngines.MyContentEngine?.GetBaseEngine()?.ProcessMessage(pMsg);
                             break;
@@ -1339,7 +1339,7 @@ namespace nsCDEngine.ISM
                 if (startFromNow.TotalMinutes < 0)
                     startFromNow = new TimeSpan();
                 _ = new Timer(timerAutoBackup, null, startFromNow, period);
-                TheBaseAssets.MySYSLOG.WriteToLog(466, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ISMManager", $"Auto Backup Started every {period.TotalMinutes} minutes", eMsgLevel.l4_Message));
+                TheBaseAssets.MySYSLOG.WriteToLog(228, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ISMManager", $"Auto Backup Started every {period.TotalMinutes} minutes", eMsgLevel.l4_Message));
             }
         }
 
@@ -1396,7 +1396,7 @@ namespace nsCDEngine.ISM
                                 SendToProvisioningService(tToSend);
                                 TheBackupDefinition tBackup = new () { BackupSize = tToSend.PLB.Length, BackupTime = tNow, FileName = FileToReturn1, Title = pTitle };
                                 TheCDEngines.MyContentEngine?.FireEvent("BackupCreated", TheCDEngines.MyContentEngine, tBackup, true);
-                                TheBaseAssets.MySYSLOG.WriteToLog(466, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ISMManager", $"Backup {pTitle} created", eMsgLevel.l4_Message));
+                                TheBaseAssets.MySYSLOG.WriteToLog(229, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ISMManager", $"Backup {pTitle} created", eMsgLevel.l4_Message));
                             }
                         }
                         int Keepers = TheCommonUtils.CInt(TheBaseAssets.MySettings.GetSetting("BackupKeepLast"));
@@ -1419,14 +1419,14 @@ namespace nsCDEngine.ISM
                     }
                     catch (Exception eee)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(466, new TSM("ISMManager", $"Backup Creation for {pTitle} delayed due to open files - trying again in 3 seconds", eMsgLevel.l2_Warning, eee.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(230, new TSM("ISMManager", $"Backup Creation for {pTitle} delayed due to open files - trying again in 3 seconds", eMsgLevel.l2_Warning, eee.ToString()));
                         TheCommonUtils.SleepOneEye(3000, 100);
                         tries--;
                     }
                 }
                 if (tries < 1)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(466, new TSM("ISMManager", $"Repeated Backup Creation for {pTitle} failed - giving up now, trying again at next interval", eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(231, new TSM("ISMManager", $"Repeated Backup Creation for {pTitle} failed - giving up now, trying again at next interval", eMsgLevel.l2_Warning));
                 }
                 return FileToReturn1;
             }
@@ -1434,7 +1434,7 @@ namespace nsCDEngine.ISM
             {
                 if (!string.IsNullOrEmpty(FileToReturn1) && File.Exists(FileToReturn1))
                     File.Delete(FileToReturn1);
-                TheBaseAssets.MySYSLOG.WriteToLog(466, new TSM("ISMManager", $"Backup Creation for {pTitle} failed", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(232, new TSM("ISMManager", $"Backup Creation for {pTitle} failed", eMsgLevel.l1_Error, e.ToString()));
             }
             return null;
         }

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -132,7 +132,7 @@ namespace nsCDEngine.BaseClasses
                 {
                     if (MyStoreRequests.ContainsKey(tReq.MagicID.ToString()))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(472, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheTimedCallbacks", "Timed-Request Timed Out", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(164, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheTimedCallbacks", "Timed-Request Timed Out", eMsgLevel.l2_Warning));
                         MyStoreRequests.RemoveNoCare(tReq.MagicID.ToString());
                         tReq.MyRequest("Timed-Request Timed Out", (T)tReq.Cookie);
                     }

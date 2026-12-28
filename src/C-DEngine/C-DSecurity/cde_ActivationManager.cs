@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2017-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -153,7 +153,7 @@ namespace nsCDEngine.Activation
         {
             if (deviceId == Guid.Empty)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Unable to generate activation key: device id not configured.", eMsgLevel.l2_Warning, ""));
+                TheBaseAssets.MySYSLOG.WriteToLog(300, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Unable to generate activation key: device id not configured.", eMsgLevel.l2_Warning, ""));
                 return null;
             }
             return TheActivationKeyManager.CreateActivationRequestKey(deviceId, SkuId);
@@ -222,7 +222,7 @@ namespace nsCDEngine.Activation
                             var pinnedDeviceId = MySecrets.GetPinnedDeviceId(TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID, nsCDEngine.Discovery.TheNetworkInfo.GetMACAddress(false));
                             if (pinnedDeviceId != TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4158, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error: Activation Key was pinned to a specific machine. Detected machine as different.", eMsgLevel.l1_Error, $"Expected: {pinnedDeviceId}. Current: {TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID}"));
+                                TheBaseAssets.MySYSLOG.WriteToLog(301, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error: Activation Key was pinned to a specific machine. Detected machine as different.", eMsgLevel.l1_Error, $"Expected: {pinnedDeviceId}. Current: {TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID}"));
                                 result = false;
                             }
                         }
@@ -516,7 +516,7 @@ namespace nsCDEngine.Activation
                     }
                     if (deviceStatus.ThingEntitlementsUsed > deviceStatus.ThingEntitlements)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, new TSM(eEngineName.ThingService, "License expired, entitlements exceeded!", eMsgLevel.l1_Error, String.Format("Entitlement for {0}/{1}: used {2}, allowed {3}. Due to expired activation key for License: {4}. Expiration: {5}. Key Hash: {6}",
+                        TheBaseAssets.MySYSLOG.WriteToLog(302, new TSM(eEngineName.ThingService, "License expired, entitlements exceeded!", eMsgLevel.l1_Error, String.Format("Entitlement for {0}/{1}: used {2}, allowed {3}. Due to expired activation key for License: {4}. Expiration: {5}. Key Hash: {6}",
                             pluginLicense.PlugInId, deviceType, deviceStatus.ThingEntitlementsUsed, deviceStatus.ThingEntitlements,
                             license.License.LicenseId, license.ActivationKeyExpiration, license.ActivationKeyHash)));
                     }
@@ -540,7 +540,7 @@ namespace nsCDEngine.Activation
                     }
                     if (!deviceStatus.AllowGlobalThingEntitlements && deviceStatus.GlobalThingEntitlementsUsed > 0)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, new TSM(eEngineName.ThingService, "License expired, entitlements exceeded!", eMsgLevel.l1_Error, String.Format("Entitlement for {0}/{1}: global entitlements used {2}, no longer allowed. Due to expired activation key for License: {3}. Expiration: {4}. Key Hash: {5}",
+                        TheBaseAssets.MySYSLOG.WriteToLog(303, new TSM(eEngineName.ThingService, "License expired, entitlements exceeded!", eMsgLevel.l1_Error, String.Format("Entitlement for {0}/{1}: global entitlements used {2}, no longer allowed. Due to expired activation key for License: {3}. Expiration: {4}. Key Hash: {5}",
                             pluginLicense.PlugInId, deviceType, deviceStatus.GlobalThingEntitlementsUsed,
                             license.License.LicenseId, license.ActivationKeyExpiration, license.ActivationKeyHash)));
                     }
@@ -615,7 +615,7 @@ namespace nsCDEngine.Activation
                                 allLicenses.Remove(previousLicense);
                             }
                             allLicenses.Add(license);
-                            TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ThingService, "Found valid license", eMsgLevel.l4_Message, String.Format("{0}", license.LicenseId)));
+                            TheBaseAssets.MySYSLOG.WriteToLog(304, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ThingService, "Found valid license", eMsgLevel.l4_Message, String.Format("{0}", license.LicenseId)));
 
                             var supercededLicenses = MyActivatedLicenses.MyMirrorCache.GetEntriesByFunc((al) => al.License.LicenseId == license.LicenseId && TheCommonUtils.CDbl(al.License.LicenseVersion) < TheCommonUtils.CDbl(license.LicenseVersion));
                             foreach (var supercededLicense in supercededLicenses)
@@ -634,7 +634,7 @@ namespace nsCDEngine.Activation
 
                                     PluginLicenseStatus.ApplyActivatedLicense(this, supercededLicense);
 
-                                    TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "License activated", eMsgLevel.l4_Message, String.Format("Applied superceded license {0} with previously applied activation key hash {1}", supercededLicense.License.LicenseId, supercededLicense.ActivationKeyHash)));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(305, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "License activated", eMsgLevel.l4_Message, String.Format("Applied superceded license {0} with previously applied activation key hash {1}", supercededLicense.License.LicenseId, supercededLicense.ActivationKeyHash)));
                                 }
                             }
 
@@ -655,13 +655,13 @@ namespace nsCDEngine.Activation
                                 };
                                 MyActivatedLicenses.AddAnItem(activatedLicense);
                                 PluginLicenseStatus.ApplyActivatedLicense(this, activatedLicense);
-                                TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Auto License activated", eMsgLevel.l4_Message, String.Format("Activated license {0} with auto license for {1} days.", activatedLicense.License.LicenseId, TheCommonUtils.CInt(evalPeriod.Value))));
+                                TheBaseAssets.MySYSLOG.WriteToLog(306, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Auto License activated", eMsgLevel.l4_Message, String.Format("Activated license {0} with auto license for {1} days.", activatedLicense.License.LicenseId, TheCommonUtils.CInt(evalPeriod.Value))));
                             }
                             return true;
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Found license with invalid signature", eMsgLevel.l2_Warning, String.Format("{0}", license.LicenseId)));
+                            TheBaseAssets.MySYSLOG.WriteToLog(307, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Found license with invalid signature", eMsgLevel.l2_Warning, String.Format("{0}", license.LicenseId)));
                         }
                     }
                 }
@@ -835,19 +835,19 @@ namespace nsCDEngine.Activation
                         MyActivatedLicenses.AddAnItem(activatedLicense);
                         PluginLicenseStatus.ApplyActivatedLicense(this, activatedLicense);
                         licenseCount++;
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "License activated", eMsgLevel.l4_Message, String.Format("Activated license {0} with activation key {1}", activatedLicense.License.LicenseId, activationKeyString)));
+                        TheBaseAssets.MySYSLOG.WriteToLog(308, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "License activated", eMsgLevel.l4_Message, String.Format("Activated license {0} with activation key {1}", activatedLicense.License.LicenseId, activationKeyString)));
                     }
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Activation key applied", eMsgLevel.l3_ImportantMessage, String.Format("Activated {0} additional licenses with activation key {1}", licenseCount, activationKeyString)));
+                TheBaseAssets.MySYSLOG.WriteToLog(309, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Activation key applied", eMsgLevel.l3_ImportantMessage, String.Format("Activated {0} additional licenses with activation key {1}", licenseCount, activationKeyString)));
                 return true;
             }
             if (errors.Length > 1)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, errors[0], eMsgLevel.l2_Warning, errors[1]));
+                TheBaseAssets.MySYSLOG.WriteToLog(310, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, errors[0], eMsgLevel.l2_Warning, errors[1]));
             }
             else
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error applying activation key", eMsgLevel.l1_Error, "No orincomplete error information"));
+                TheBaseAssets.MySYSLOG.WriteToLog(311, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error applying activation key", eMsgLevel.l1_Error, "No orincomplete error information"));
             }
             return false;
         }
@@ -895,7 +895,7 @@ namespace nsCDEngine.Activation
 
             if (MyLicensesPerPlugin.Count == 0 && MyActivatedLicenses.Count > 0)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(10000, new TSM(eEngineName.ThingService, "Error ", eMsgLevel.l2_Warning, $"Found no license index, but {MyActivatedLicenses.Count} activated licenses. Reapplying activated licenses."));
+                TheBaseAssets.MySYSLOG.WriteToLog(312, new TSM(eEngineName.ThingService, "Error ", eMsgLevel.l2_Warning, $"Found no license index, but {MyActivatedLicenses.Count} activated licenses. Reapplying activated licenses."));
                 foreach (var activatedLicense in MyActivatedLicenses.TheValues)
                 {
                     PluginLicenseStatus.ApplyActivatedLicense(this, activatedLicense);
@@ -922,16 +922,16 @@ namespace nsCDEngine.Activation
                     var activationRequestKey = GetActivationRequestKey((uint)TheCommonUtils.CInt(unactivatedLicense.SkuId));
                     if (activationRequestKey != null)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, new TSM(eEngineName.ThingService, "Found unactivated License", eMsgLevel.l2_Warning, $"Request activation key for this device using Request Key: {activationRequestKey}. [License: {unactivatedLicense.Description} - {unactivatedLicense.LicenseId}]"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(313, new TSM(eEngineName.ThingService, "Found unactivated License", eMsgLevel.l2_Warning, $"Request activation key for this device using Request Key: {activationRequestKey}. [License: {unactivatedLicense.Description} - {unactivatedLicense.LicenseId}]"));
                     }
                     else
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, new TSM(eEngineName.ThingService, "Found unactivated License", eMsgLevel.l1_Error, $"Unable to generate Request Key. License {unactivatedLicense.Description} - {unactivatedLicense.LicenseId}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(314, new TSM(eEngineName.ThingService, "Found unactivated License", eMsgLevel.l1_Error, $"Unable to generate Request Key. License {unactivatedLicense.Description} - {unactivatedLicense.LicenseId}"));
                     }
                 }
                 if (TheBaseAssets.MyServiceHostInfo.ShutdownOnLicenseFailure)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(10000, new TSM(eEngineName.ThingService, "Shutting down as configured, due to unactivated licenses", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(315, new TSM(eEngineName.ThingService, "Shutting down as configured, due to unactivated licenses", eMsgLevel.l1_Error));
                     return false;
                 }
             }
@@ -948,7 +948,7 @@ namespace nsCDEngine.Activation
                 if (activeLicense.ActivationKeyExpiration < DateTimeOffset.Now)
                 {
                     PluginLicenseStatus.RemoveActivatedLicense(this, activeLicense);
-                    TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License expired!", eMsgLevel.l2_Warning, $"Expired activation key for License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}): Expiration: {activeLicense.ActivationKeyExpiration}. Key Hash: {activeLicense.ActivationKeyHash}. [ Request Key: {GetActivationRequestKey(TheCommonUtils.CUInt(activeLicense.License.SkuId))} ]"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(316, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License expired!", eMsgLevel.l2_Warning, $"Expired activation key for License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}): Expiration: {activeLicense.ActivationKeyExpiration}. Key Hash: {activeLicense.ActivationKeyHash}. [ Request Key: {GetActivationRequestKey(TheCommonUtils.CUInt(activeLicense.License.SkuId))} ]"));
                 }
                 else
                 {
@@ -958,31 +958,31 @@ namespace nsCDEngine.Activation
                     if (cdeVer != 0 && (TheBaseAssets.CurrentVersion > cdeVer || (cdeVerMin == 0 && TheBaseAssets.CurrentVersion < cdeVer)))
                     {
                         PluginLicenseStatus.RemoveActivatedLicense(this, activeLicense);
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License not valid for this C-DEngine version", eMsgLevel.l2_Warning, $"License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}) allows maximum C-DEngine version: {cdeVer}. Running version: {TheBaseAssets.CurrentVersion}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(317, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License not valid for this C-DEngine version", eMsgLevel.l2_Warning, $"License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}) allows maximum C-DEngine version: {cdeVer}. Running version: {TheBaseAssets.CurrentVersion}"));
                         continue;
                     }
 
                     if (cdeVerMin != 0 && TheBaseAssets.CurrentVersion < cdeVerMin)
                     {
                         PluginLicenseStatus.RemoveActivatedLicense(this, activeLicense);
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License not valid for this C-DEngine version: C-DEngine too old", eMsgLevel.l2_Warning, $"License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}) requires minimum C-DEngine version: {cdeVerMin}. Running version: {TheBaseAssets.CurrentVersion}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(318, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License not valid for this C-DEngine version: C-DEngine too old", eMsgLevel.l2_Warning, $"License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}) requires minimum C-DEngine version: {cdeVerMin}. Running version: {TheBaseAssets.CurrentVersion}"));
                         continue;
                     }
                     if (activeLicense.ActivationKeyExpiration < DateTimeOffset.Now + ExpirationWarningInterval)
                     {
                         // about to expire
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License will expire soon!", eMsgLevel.l2_Warning, $"Activation key for License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}): Expiration: {activeLicense.ActivationKeyExpiration}. Key Hash: {activeLicense.ActivationKeyHash}. [ Request Key: {GetActivationRequestKey(TheCommonUtils.CUInt(activeLicense.License.SkuId))} ]"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(319, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License will expire soon!", eMsgLevel.l2_Warning, $"Activation key for License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}): Expiration: {activeLicense.ActivationKeyExpiration}. Key Hash: {activeLicense.ActivationKeyHash}. [ Request Key: {GetActivationRequestKey(TheCommonUtils.CUInt(activeLicense.License.SkuId))} ]"));
                     }
 
                     if (activeLicense.IsExpiredAndRemoved)
                     {
                         activeLicense.IsExpiredAndRemoved = false;
                         MyActivatedLicenses.UpdateItem(activeLicense);
-                        TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License reinstantiated!", eMsgLevel.l2_Warning, $"Activation key for License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}): Expiration: {activeLicense.ActivationKeyExpiration}. Key Hash: {activeLicense.ActivationKeyHash} marked as valid."));
+                        TheBaseAssets.MySYSLOG.WriteToLog(320, TSM.L(eDEBUG_LEVELS.ESSENTIALS) || bSupressLog ? null : new TSM(eEngineName.ThingService, "License reinstantiated!", eMsgLevel.l2_Warning, $"Activation key for License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}): Expiration: {activeLicense.ActivationKeyExpiration}. Key Hash: {activeLicense.ActivationKeyHash} marked as valid."));
                         // Was previously found to be expired (likely due to clock erroneously set to the future): reinstantiate
                         PluginLicenseStatus.ApplyActivatedLicense(this, activeLicense);
                     }
-                    TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.OFF) || bSupressLog ? null : new TSM(eEngineName.ThingService, "Activated License found", eMsgLevel.l3_ImportantMessage, $"License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}): Expiration: {activeLicense.ActivationKeyExpiration} {activeLicense.ActivationKeyExpiration.Year}. Key Hash: {activeLicense.ActivationKeyHash}. [ Request Key: {GetActivationRequestKey(TheCommonUtils.CUInt(activeLicense.License.SkuId))} ]"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(321, TSM.L(eDEBUG_LEVELS.OFF) || bSupressLog ? null : new TSM(eEngineName.ThingService, "Activated License found", eMsgLevel.l3_ImportantMessage, $"License '{activeLicense.License.Description}' ({activeLicense.License.LicenseId}): Expiration: {activeLicense.ActivationKeyExpiration} {activeLicense.ActivationKeyExpiration.Year}. Key Hash: {activeLicense.ActivationKeyHash}. [ Request Key: {GetActivationRequestKey(TheCommonUtils.CUInt(activeLicense.License.SkuId))} ]"));
                 }
             }
         }
@@ -993,7 +993,7 @@ namespace nsCDEngine.Activation
             {
                 return false;
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(10000, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, "Created default license", eMsgLevel.l4_Message, String.Format("Plug-in ID {0}", pluginId)));
+            TheBaseAssets.MySYSLOG.WriteToLog(322, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, "Created default license", eMsgLevel.l4_Message, String.Format("Plug-in ID {0}", pluginId)));
             allLicenses?.Add(GetDefaultLicense(pluginId));
             return true;
         }

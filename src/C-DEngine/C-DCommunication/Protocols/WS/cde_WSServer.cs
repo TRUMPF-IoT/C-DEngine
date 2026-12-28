@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -30,7 +30,7 @@ namespace nsCDEngine.Communication
             {
                 mHttpListener.Prefixes.Add(MyHttpUrl);
                 mHttpListener.Start();
-                TheBaseAssets.MySYSLOG.WriteToLog(4370, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheWSServer", "New WebSockets8 HttpListener started ", eMsgLevel.l4_Message, $"Port: {TheBaseAssets.MyServiceHostInfo.MyStationWSPort}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(842, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheWSServer", "New WebSockets8 HttpListener started ", eMsgLevel.l4_Message, $"Port: {TheBaseAssets.MyServiceHostInfo.MyStationWSPort}"));
                 IsActive = true;
                 TheCommonUtils.cdeRunAsync("WebSocketServer - Processing Thread", true, async o =>
                     {
@@ -55,7 +55,7 @@ namespace nsCDEngine.Communication
                                         }
                                         catch (Exception e)
                                         {
-                                            TheBaseAssets.MySYSLOG.WriteToLog(4371, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "Error During WSAccept", eMsgLevel.l1_Error, e.ToString()));
+                                            TheBaseAssets.MySYSLOG.WriteToLog(843, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "Error During WSAccept", eMsgLevel.l1_Error, e.ToString()));
                                             IsActive = false;
                                         }
                                     });
@@ -63,7 +63,7 @@ namespace nsCDEngine.Communication
                             }
                             catch (Exception e)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4372, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "WebSocketServer:Failed - Will Stop!", eMsgLevel.l1_Error, e.ToString()));
+                                TheBaseAssets.MySYSLOG.WriteToLog(844, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "WebSocketServer:Failed - Will Stop!", eMsgLevel.l1_Error, e.ToString()));
                                 IsActive = false;
                             }
                         }
@@ -73,7 +73,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4373, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "Error During Startup", eMsgLevel.l1_Error, $"Port: {TheBaseAssets.MyServiceHostInfo?.MyStationWSPort} {e}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(845, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "Error During Startup", eMsgLevel.l1_Error, $"Port: {TheBaseAssets.MyServiceHostInfo?.MyStationWSPort} {e}"));
                 IsActive = false;
             }
             return IsActive;
@@ -128,7 +128,7 @@ namespace nsCDEngine.Communication
             {
                 try
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4345, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheWSServer", "Stopping Http Listener", eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG.WriteToLog(846, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheWSServer", "Stopping Http Listener", eMsgLevel.l6_Debug));
                     mHttpListener.Stop();
                     mHttpListener.Prefixes.Remove(MyHttpUrl);
                     mHttpListener = null;

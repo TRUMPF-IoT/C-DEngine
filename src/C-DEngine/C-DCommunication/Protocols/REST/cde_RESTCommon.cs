@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -9,7 +9,7 @@ using nsCDEngine.BaseClasses;
 using nsCDEngine.ViewModels;
 using System.IO;
 
-//LOG RANGE: 250 -259
+//LOG RANGE: 500-999
 
 //NETCF Cookies: http://piao8163.blog.163.com/blog/static/969724782011101091723145/
 
@@ -233,7 +233,7 @@ namespace nsCDEngine.Communication
                     catch (Exception e)
                     {
                         if (TheBaseAssets.MySYSLOG != null)
-                            TheBaseAssets.MySYSLOG.WriteToLog(254, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "SetCookies Exception: " + myRequestState.MyRequestData.RequestUri, eMsgLevel.l1_Error, e.Message));
+                            TheBaseAssets.MySYSLOG.WriteToLog(797, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "SetCookies Exception: " + myRequestState.MyRequestData.RequestUri, eMsgLevel.l1_Error, e.Message));
                     }
                 }
             }

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -32,7 +32,7 @@ namespace nsCDEngine.Security
                 {
                     TheBaseAssets.MyServiceHostInfo.ClientCertificateThumb = null;
                     TheBaseAssets.MyServiceHostInfo.ClientCerts = null;
-                    TheBaseAssets.MySYSLOG.WriteToLog(4151, new TSM("TheBaseAssets", $"Client Certificate with Thumbprint {pCertThumb} required but not found! Connection to Cloud not possible", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(323, new TSM("TheBaseAssets", $"Client Certificate with Thumbprint {pCertThumb} required but not found! Connection to Cloud not possible", eMsgLevel.l1_Error));
                 }
                 else
                 {
@@ -40,13 +40,13 @@ namespace nsCDEngine.Security
                     var tScopes = GetScopesFromCertificate(TheBaseAssets.MyServiceHostInfo.ClientCerts[0], ref error);
                     if (tScopes?.Count > 0)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Scope {tScopes[0]} found in Certificate {(ApplyScope ? "and applied" : "")}", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(324, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Scope {tScopes[0]} found in Certificate {(ApplyScope ? "and applied" : "")}", eMsgLevel.l3_ImportantMessage));
                         if (ApplyScope)
                             TheBaseAssets.MyScopeManager.SetScopeIDFromEasyID(tScopes[0]);
                         return tScopes[0];
                     }
                     else
-                        TheBaseAssets.MySYSLOG.WriteToLog(4151, new TSM("TheBaseAssets", $"Client Certificate with Thumbprint {pCertThumb} found and will be applied as soon as cloud is connected"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(325, new TSM("TheBaseAssets", $"Client Certificate with Thumbprint {pCertThumb} found and will be applied as soon as cloud is connected"));
                 }
             }
             return null;
@@ -77,7 +77,7 @@ namespace nsCDEngine.Security
                 }
                 catch (Exception certex)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", "Error setting Client Certificate", eMsgLevel.l1_Error, certex.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(326, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", "Error setting Client Certificate", eMsgLevel.l1_Error, certex.ToString()));
                 }
                 return false; //ClientThumb is set but could not be added to TheRequestData...let caller know
             }
@@ -164,11 +164,11 @@ namespace nsCDEngine.Security
                     store.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
                     certs = store.Certificates.Find(X509FindType.FindByThumbprint, pThumbPrint, false);
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheCommonUtils", $"Found {certs?.Count} certificate with Thumbprint {pThumbPrint} found", eMsgLevel.l4_Message));
+                TheBaseAssets.MySYSLOG.WriteToLog(327, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheCommonUtils", $"Found {certs?.Count} certificate with Thumbprint {pThumbPrint} found", eMsgLevel.l4_Message));
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Error during retreival of Certificate with Thumbprint {pThumbPrint} not found", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(328, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Error during retreival of Certificate with Thumbprint {pThumbPrint} not found", eMsgLevel.l1_Error, e.ToString()));
                 certs = null;
             }
             if (certs != null)
@@ -179,7 +179,7 @@ namespace nsCDEngine.Security
                     {
                         if (!cert.HasPrivateKey)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Certificate with Thumbprint {cert.Thumbprint} has no PrivateKey", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(329, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Certificate with Thumbprint {cert.Thumbprint} has no PrivateKey", eMsgLevel.l1_Error));
                             continue;
                         }
                         using var rsa = cert.GetRSAPrivateKey();
@@ -189,14 +189,14 @@ namespace nsCDEngine.Security
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Certificate with Thumbprint {cert.Thumbprint}: unable to verify if private key is usable", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(330, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Certificate with Thumbprint {cert.Thumbprint}: unable to verify if private key is usable", eMsgLevel.l1_Error));
                             continue;
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", $"Certificate with Thumbprint {cert.Thumbprint} has usable private key: (HasPrivateKey: {cert.HasPrivateKey})", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(331, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", $"Certificate with Thumbprint {cert.Thumbprint} has usable private key: (HasPrivateKey: {cert.HasPrivateKey})", eMsgLevel.l3_ImportantMessage));
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Certificate with Thumbprint {cert.Thumbprint} error using private key (HasPrivateKey: {cert.HasPrivateKey}) ", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(332, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Certificate with Thumbprint {cert.Thumbprint} error using private key (HasPrivateKey: {cert.HasPrivateKey}) ", eMsgLevel.l1_Error, e.ToString()));
                     }
                 }
             }
@@ -256,7 +256,7 @@ namespace nsCDEngine.Security
                     error += e.ToString();
                 }
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(2351, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", $"{DateTimeOffset.Now}: {x509cert?.Subject} ScopeIds: {TheCommonUtils.CListToString(scopeIds, ",")} {error} [ Raw: {extensions} ] [Cert: {Convert.ToBase64String(x509cert.RawData)}]"));
+            TheBaseAssets.MySYSLOG.WriteToLog(333, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", $"{DateTimeOffset.Now}: {x509cert?.Subject} ScopeIds: {TheCommonUtils.CListToString(scopeIds, ",")} {error} [ Raw: {extensions} ] [Cert: {Convert.ToBase64String(x509cert.RawData)}]"));
             return scopeIds;
         }
     }

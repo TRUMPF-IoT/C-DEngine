@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -50,7 +50,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(247, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QueuedSender", $"StartHearbeat failed: {e}", eMsgLevel.l1_Error), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(709, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QueuedSender", $"StartHearbeat failed: {e}", eMsgLevel.l1_Error), true);
                 IsQSenderReadyForHB = false;
             }
         }
@@ -117,10 +117,10 @@ namespace nsCDEngine.Communication
             // A heartbeat proves nothing about the scope of its session: the QSender gets a scope only from
             // TakeScopeOfValidatedSession
             if (IsChangeRequest)
-                TheBaseAssets.MySYSLOG.WriteToLog(247, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", $"{TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false)} received Heartbeat Change Request for {MyTargetNodeChannel.ToMLString()}", eMsgLevel.l6_Debug), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(710, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", $"{TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false)} received Heartbeat Change Request for {MyTargetNodeChannel.ToMLString()}", eMsgLevel.l6_Debug), true);
             else
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(247, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", $"{TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false)} received and reset Heartbeat for {MyTargetNodeChannel.ToMLString()}", eMsgLevel.l6_Debug), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(711, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", $"{TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false)} received and reset Heartbeat for {MyTargetNodeChannel.ToMLString()}", eMsgLevel.l6_Debug), true);
             }
         }
 
@@ -164,12 +164,12 @@ namespace nsCDEngine.Communication
             {
                 TheDiagnostics.SetThreadName("HeartbeatTimer", true);
                 mHeartBeatTicker++;
-                TheBaseAssets.MySYSLOG.WriteToLog(2803, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSender", $"Enter HearbeatTimer for ORG:{MyTargetNodeChannel}", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(712, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSender", $"Enter HearbeatTimer for ORG:{MyTargetNodeChannel}", eMsgLevel.l7_HostDebugMessage));
                 TheTimeouts tTO = TheBaseAssets.MyServiceHostInfo.TO;
 
                 if (!IsHeartBeatAlive(tTO.DeviceCleanSweepTimeout * 2) && TheCommonUtils.IsDeviceSenderType(MyTargetNodeChannel?.SenderType ?? cdeSenderType.NOTSET) && MyTargetNodeChannel?.IsWebSocket == false)  //IDST-OK: Remove dead devices that might have hard disconnected (no correct disconnect) i.e. http browsers were just closed
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2820, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QSender", $"Forced Removal of QSender {MyTargetNodeChannel.ToMLString()} due to DeviceCleanSweep", eMsgLevel.l4_Message));
+                    TheBaseAssets.MySYSLOG.WriteToLog(713, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QSender", $"Forced Removal of QSender {MyTargetNodeChannel.ToMLString()} due to DeviceCleanSweep", eMsgLevel.l4_Message));
                     Guid? tTarget = MyTargetNodeChannel?.cdeMID;
                     DisposeSender(true);
                     if (tTarget.HasValue)
@@ -208,7 +208,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("QSRegistry", $"Fatal Error in HealthTimer for QS:{this.cdeMID} and MTNC:{MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(714, new TSM("QSRegistry", $"Fatal Error in HealthTimer for QS:{this.cdeMID} and MTNC:{MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, e.ToString()));
             }
         }
 
@@ -219,12 +219,12 @@ namespace nsCDEngine.Communication
             if (mInHeartBeatTimer)
             {
                 // This should never happen: we are running this under a lock
-                TheBaseAssets.MySYSLOG.WriteToLog(248, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QueuedSender", $"QSender {MyTargetNodeChannel?.ToMLString()}: Internal error (timer reentered)", eMsgLevel.l2_Warning), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(715, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QueuedSender", $"QSender {MyTargetNodeChannel?.ToMLString()}: Internal error (timer reentered)", eMsgLevel.l2_Warning), true);
                 return;
             }
             if (!TheBaseAssets.MasterSwitch || !IsQSenderReadyForHB || IsInWSPost || IsInPost || MyREST?.IsPosting > 0)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(248, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QueuedSender", $"QSender {MyTargetNodeChannel?.ToMLString()} suspended due to: MS:{TheBaseAssets.MasterSwitch} IA:{IsAlive} ISSRFHB:{IsQSenderReadyForHB} INWSP:{IsInWSPost} INP:{IsInPost} RPCNT:{MyREST?.IsPosting}", eMsgLevel.l6_Debug), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(716, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QueuedSender", $"QSender {MyTargetNodeChannel?.ToMLString()} suspended due to: MS:{TheBaseAssets.MasterSwitch} IA:{IsAlive} ISSRFHB:{IsQSenderReadyForHB} INWSP:{IsInWSPost} INP:{IsInPost} RPCNT:{MyREST?.IsPosting}", eMsgLevel.l6_Debug), true);
                 return; //New in 4.205: HB is not checked if QSender is in post (for example during a large telegram going to a browser)
             }
 
@@ -236,7 +236,7 @@ namespace nsCDEngine.Communication
             {
                 if (!IsConnecting && !IsConnected)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(248, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"QSender {MyTargetNodeChannel?.ToMLString()} in illegal state (not connected AND not connecting) for Heartbeat!", eMsgLevel.l2_Warning), false);
+                    TheBaseAssets.MySYSLOG.WriteToLog(717, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"QSender {MyTargetNodeChannel?.ToMLString()} in illegal state (not connected AND not connecting) for Heartbeat!", eMsgLevel.l2_Warning), false);
                     FireSenderProblem(new TheRequestData() { ErrorDescription = "1304:Heartbeat found !Connected and !IsConnecting" });
                     return;
                 }
@@ -251,7 +251,7 @@ namespace nsCDEngine.Communication
                             tMsg.ORG = MyTargetNodeChannel.cdeMID.ToString();
                         else
                             tMsg.ORG = "No Channel";
-                        TheBaseAssets.MySYSLOG.WriteToLog(248, tMsg, true);
+                        TheBaseAssets.MySYSLOG.WriteToLog(718, tMsg, true);
                         FireSenderProblem(new TheRequestData() { ErrorDescription = $"1305:Connecting failed for {ConnectRetries} retries" });
                         ConnectRetries = 0;
                         IsConnecting = false;
@@ -261,17 +261,17 @@ namespace nsCDEngine.Communication
                 {
                     if (IsConnecting)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(248, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"QSender {MyTargetNodeChannel?.ToMLString()} in illegal state (Connected AND Connecting) for Heartbeat!", eMsgLevel.l2_Warning), false);
+                        TheBaseAssets.MySYSLOG.WriteToLog(719, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"QSender {MyTargetNodeChannel?.ToMLString()} in illegal state (Connected AND Connecting) for Heartbeat!", eMsgLevel.l2_Warning), false);
                         return;
                     }
-                    TheBaseAssets.MySYSLOG.WriteToLog(248, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", "Enter HeartBeatTick for " + MyTargetNodeChannel, eMsgLevel.l6_Debug), true);
+                    TheBaseAssets.MySYSLOG.WriteToLog(720, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", "Enter HeartBeatTick for " + MyTargetNodeChannel, eMsgLevel.l6_Debug), true);
                     int Misses = TheBaseAssets.MyServiceHostInfo.TO.OnAdrenalin ? 2 : 1;
                     if (HeartBeatCnt > TheBaseAssets.MyServiceHostInfo.TO.HeartBeatMissed * Misses)
                     {
                         TSM tMsg = new ("QueuedSender", $"Too Many Heartbeats ({HeartBeatCnt}) missed - {MyTargetNodeChannel?.ToMLString()} might be down!", eMsgLevel.l2_Warning);
                         HeartBeatCnt = 0;
                         tMsg.ORG = MyTargetNodeChannel?.cdeMID.ToString();
-                        TheBaseAssets.MySYSLOG.WriteToLog(248, tMsg, true);
+                        TheBaseAssets.MySYSLOG.WriteToLog(721, tMsg, true);
                         FireSenderProblem(new TheRequestData() { ErrorDescription = "1306:Heartbeat failure!!" });
                     }
                     else
@@ -279,7 +279,7 @@ namespace nsCDEngine.Communication
                         if (HeartBeatCnt > TheBaseAssets.MyServiceHostInfo.TO.HeartBeatWarning)
                         {
                             TSM tMsg = new ("QueuedSender", $"More than {TheBaseAssets.MyServiceHostInfo.TO.HeartBeatWarning} ({HeartBeatCnt}) Heartbeats from {MyTargetNodeChannel?.ToMLString()} missed", eMsgLevel.l2_Warning) {ORG = MyTargetNodeChannel.cdeMID.ToString()};
-                            TheBaseAssets.MySYSLOG.WriteToLog(248, tMsg, true);
+                            TheBaseAssets.MySYSLOG.WriteToLog(722, tMsg, true);
                         }
                         if (MyTargetNodeChannel != null) // && MyTargetNodeChannel.References > 0)  legacy
                             SendPickupMessage();
@@ -289,11 +289,11 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(248, new TSM("QueuedSender", $"Exception in Healthtimer for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, e.ToString()), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(723, new TSM("QueuedSender", $"Exception in Healthtimer for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, e.ToString()), true);
             }
             finally
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(248, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", $"Leave HeartBeatTick for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l6_Debug), false);
+                TheBaseAssets.MySYSLOG.WriteToLog(724, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QueuedSender", $"Leave HeartBeatTick for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l6_Debug), false);
                 mInHeartBeatTimer = false;
             }
         }

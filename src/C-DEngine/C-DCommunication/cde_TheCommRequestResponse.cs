@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -235,17 +235,17 @@ namespace nsCDEngine.Communication
                     var bReceived = tcsResponse.TrySetResult(responseMsg);
                     if (bReceived)
                     {
-                        TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Processed response message for {messageName}", eMsgLevel.l2_Warning, $"{correlationToken}: {responseMsg?.TXT}"), false);
+                        TheSystemMessageLog.WriteLog(598, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Processed response message for {messageName}", eMsgLevel.l2_Warning, $"{correlationToken}: {responseMsg?.TXT}"), false);
                     }
                     else
                     {
-                        TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Failed to process response message for {messageName}: timed out or double response", eMsgLevel.l2_Warning, $"{correlationToken}: {responseMsg?.TXT}"), false);
+                        TheSystemMessageLog.WriteLog(599, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Failed to process response message for {messageName}: timed out or double response", eMsgLevel.l2_Warning, $"{correlationToken}: {responseMsg?.TXT}"), false);
                     }
                 }
                 else
                 {
                     responseMsg = (responseMsgObj as TheProcessMessage)?.Message;
-                    TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Ignoring response message for {messageName}", eMsgLevel.l2_Warning, $"{correlationToken}: {responseMsg?.TXT}"), false);
+                    TheSystemMessageLog.WriteLog(600, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Ignoring response message for {messageName}", eMsgLevel.l2_Warning, $"{correlationToken}: {responseMsg?.TXT}"), false);
                 }
             });
 
@@ -274,7 +274,7 @@ namespace nsCDEngine.Communication
                 var timedOut = tcsResponse.TrySetResult(null); // Will preserve value if actual result has already been set
                 if (timedOut)
                 {
-                    TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Timeout waiting for response message for {messageName}", eMsgLevel.l2_Warning, $"{correlationToken}"), false);
+                    TheSystemMessageLog.WriteLog(601, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Timeout waiting for response message for {messageName}", eMsgLevel.l2_Warning, $"{correlationToken}"), false);
                 }
             });
             return tcsResponse.Task;
@@ -620,7 +620,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(message.ENG, "Exception while parsing JSON Message Request", eMsgLevel.l2_Warning, String.Format("{0}:{1}", nameof(T), e)), false);
+                TheSystemMessageLog.WriteLog(602, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(message.ENG, "Exception while parsing JSON Message Request", eMsgLevel.l2_Warning, String.Format("{0}:{1}", nameof(T), e)), false);
             }
             return default;
         }

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -125,15 +125,15 @@ namespace nsCDEngine.Communication
             {
 #if CDE_MINIHTTP
                 MyWebService = new HttpService.cdeHTTPService();
-                TheBaseAssets.MySYSLOG.WriteToLog(2, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "MiniServer (Sockets-http-Server) starting...",eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(560, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "MiniServer (Sockets-http-Server) starting...",eMsgLevel.l7_HostDebugMessage));
 #else
                 MyWebService = new HttpService.cdeMidiHttpService();
-                TheBaseAssets.MySYSLOG.WriteToLog(2, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "MidiServer (http.sys-Server) starting...", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(561, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "MidiServer (http.sys-Server) starting...", eMsgLevel.l7_HostDebugMessage));
 #endif
 
                 if (!MyWebService.Startup(TheBaseAssets.MyServiceHostInfo.MyStationPort, true))
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(505, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "MyWebService.Startup FAILED", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(562, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "MyWebService.Startup FAILED", eMsgLevel.l1_Error));
                     if (!TheBaseAssets.MyServiceHostInfo.DontFallbackToDevice)
                     {
                         MyWebService = null;
@@ -155,7 +155,7 @@ namespace nsCDEngine.Communication
                     if (MyWebSockets8 != null && MyWebSockets8.IsActive)
                     {
 
-                        TheBaseAssets.MySYSLOG.WriteToLog(5050, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", $"WebSocket8 (Windows 8+) Http-sys-Server started on different port ({TheBaseAssets.MyServiceHostInfo.MyStationWSPort}) as http ({TheBaseAssets.MyServiceHostInfo.MyStationPort})", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(563, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", $"WebSocket8 (Windows 8+) Http-sys-Server started on different port ({TheBaseAssets.MyServiceHostInfo.MyStationWSPort}) as http ({TheBaseAssets.MyServiceHostInfo.MyStationPort})", eMsgLevel.l3_ImportantMessage));
                     }
                     else
                     {
@@ -166,14 +166,14 @@ namespace nsCDEngine.Communication
                             TheBaseAssets.MySettings.UpdateLocalSettings();
                         }
 
-                        TheBaseAssets.MySYSLOG.WriteToLog(5052, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "WebSocketCS Server failed to Start - WebSockets will be disabled and fallback to http is on", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(564, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "WebSocketCS Server failed to Start - WebSockets will be disabled and fallback to http is on", eMsgLevel.l1_Error));
                         TheBaseAssets.MyServiceHostInfo.DisableWebSockets = true;
                     }
                 }
                 else
                 {
                     if (TheBaseAssets.MyServiceHostInfo.MyStationWSPort != TheBaseAssets.MyServiceHostInfo.MyStationPort || (MyWebService?.IsHttpListener != true))
-                        TheBaseAssets.MySYSLOG.WriteToLog(5053, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "WebSockets NOT Started", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(565, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", "WebSockets NOT Started", eMsgLevel.l2_Warning));
                 }
             }
             TheQueuedSenderRegistry.RegisterCloudRoutes(TheBaseAssets.MyServiceHostInfo.ServiceRoute);
@@ -185,7 +185,7 @@ namespace nsCDEngine.Communication
             MyWebService?.ShutDown();
             if (MyWebSockets8 != null && MyWebSockets8.IsActive)
                 MyWebSockets8.ShutDown();
-            TheBaseAssets.MySYSLOG?.WriteToLog(5053, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheCommCore", "Shutting down QueuedSenderRegistry ", eMsgLevel.l6_Debug));
+            TheBaseAssets.MySYSLOG?.WriteToLog(566, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheCommCore", "Shutting down QueuedSenderRegistry ", eMsgLevel.l6_Debug));
             TheQueuedSenderRegistry.Shutdown();
             MyHttpService = null;
         }
@@ -231,7 +231,7 @@ namespace nsCDEngine.Communication
             }
 
             var topicWithScope = TheBaseAssets.MyScopeManager.AddScopeID("CDE_SYSTEMWIDE;" + tOrg, sourceMessage.SID, ref sourceMessage.SID, true, false);
-            TheBaseAssets.MySYSLOG.WriteToLog(5060, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("TheCommCore", $"PublishToOriginator: {topicWithScope} {tOrg} {TargetMessage.SID} {sourceMessage.SID} {IncludeLocalNode}", eMsgLevel.l6_Debug, TSM.L(eDEBUG_LEVELS.VERBOSE) ? TargetMessage.TXT : TargetMessage?.ToString()), false);
+            TheBaseAssets.MySYSLOG.WriteToLog(567, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("TheCommCore", $"PublishToOriginator: {topicWithScope} {tOrg} {TargetMessage.SID} {sourceMessage.SID} {IncludeLocalNode}", eMsgLevel.l6_Debug, TSM.L(eDEBUG_LEVELS.VERBOSE) ? TargetMessage.TXT : TargetMessage?.ToString()), false);
             PublishCentral(topicWithScope, TargetMessage, false, null, IncludeLocalNode);
         }
         /// <summary>
@@ -252,7 +252,7 @@ namespace nsCDEngine.Communication
                 }
                 else
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(5060, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", $"PublishToNode with scope: BaseEngine {TargetMessage.ENG} not found. Not delivering message.", eMsgLevel.l1_Error, TSM.L(eDEBUG_LEVELS.VERBOSE) ? TargetMessage.TXT : TargetMessage?.ToString()), false);
+                    TheBaseAssets.MySYSLOG.WriteToLog(568, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", $"PublishToNode with scope: BaseEngine {TargetMessage.ENG} not found. Not delivering message.", eMsgLevel.l1_Error, TSM.L(eDEBUG_LEVELS.VERBOSE) ? TargetMessage.TXT : TargetMessage?.ToString()), false);
                 }
             }
             else
@@ -273,7 +273,7 @@ namespace nsCDEngine.Communication
             if (TargetMessage == null || pTargetGuid == Guid.Empty) return;
             if (TheBaseAssets.MyScopeManager?.IsScopingEnabled == true && string.IsNullOrEmpty(TargetMessage.SID))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(5060, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommCore", $"PublishToNode: No SID on TargetMessage TXT={TargetMessage.TXT}. PublishToOriginator from another node may not work correctly.", eMsgLevel.l2_Warning, ""), false);
+                TheBaseAssets.MySYSLOG.WriteToLog(569, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommCore", $"PublishToNode: No SID on TargetMessage TXT={TargetMessage.TXT}. PublishToOriginator from another node may not work correctly.", eMsgLevel.l2_Warning, ""), false);
             }
             if (pTargetGuid == TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.DeviceID)
             {
@@ -284,7 +284,7 @@ namespace nsCDEngine.Communication
                 }
                 else
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(5060, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", $"PublishToNode: BaseEngine {TargetMessage.ENG} not found. Not delivering message.", eMsgLevel.l1_Error, TSM.L(eDEBUG_LEVELS.VERBOSE) ? TargetMessage.TXT : TargetMessage?.ToString()), false);
+                    TheBaseAssets.MySYSLOG.WriteToLog(570, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommCore", $"PublishToNode: BaseEngine {TargetMessage.ENG} not found. Not delivering message.", eMsgLevel.l1_Error, TSM.L(eDEBUG_LEVELS.VERBOSE) ? TargetMessage.TXT : TargetMessage?.ToString()), false);
                 }
             }
             else
@@ -415,7 +415,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(5055, new TSM("TheCommCore", "Fatal Error in PublishCentral! Publishing to Topic:" + pTopic, eMsgLevel.l1_Error, e.ToString()), false);
+                TheBaseAssets.MySYSLOG.WriteToLog(571, new TSM("TheCommCore", "Fatal Error in PublishCentral! Publishing to Topic:" + pTopic, eMsgLevel.l1_Error, e.ToString()), false);
             }
 #endif
             if (IncludeLocal)
@@ -440,7 +440,7 @@ namespace nsCDEngine.Communication
                         //New 7.111.3: Security Review by TRUMPF could lead unwanted Node Teardown. Validation still required
                         //var tSend=TheQueuedSenderRegistry.GetSenderByGuid(tDID);
                         //tSend?.DisposeSender(true);
-                        TheBaseAssets.MySYSLOG.WriteToLog(50561, new TSM("TheCommCore", $"Teardown of QSender for NodeID {tDID} after error {errorText}", eMsgLevel.l3_ImportantMessage), false);
+                        TheBaseAssets.MySYSLOG.WriteToLog(572, new TSM("TheCommCore", $"Teardown of QSender for NodeID {tDID} after error {errorText}", eMsgLevel.l3_ImportantMessage), false);
                     }
                 }
             }
@@ -461,7 +461,7 @@ namespace nsCDEngine.Communication
             pRequestData.AllowStatePush = false;
             pRequestData.EndSessionOnResponse = true;
 
-            TheBaseAssets.MySYSLOG.WriteToLog(50562, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"SendError: {errorText} from {TheCommonUtils.GetDeviceIDML(TheCommonUtils.CGuid(tDeviceID))}", eMsgLevel.l1_Error));
+            TheBaseAssets.MySYSLOG.WriteToLog(573, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"SendError: {errorText} from {TheCommonUtils.GetDeviceIDML(TheCommonUtils.CGuid(tDeviceID))}", eMsgLevel.l1_Error));
         }
 
         internal static bool ProcessISBRequest(TheRequestData pRequestData)
@@ -482,7 +482,7 @@ namespace nsCDEngine.Communication
 
                     if ((tSenderType != cdeSenderType.CDE_JAVAJASON || !TheBaseAssets.MyServiceHostInfo.RequiresConfiguration) && !TheBaseAssets.MyServiceHostInfo.IsCloudService && !TheBaseAssets.MyScopeManager.IsScopingEnabled)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", "Incoming ISB Request detected but Scope not set, yet. Will be rejected until scope is set.", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(574, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", "Incoming ISB Request detected but Scope not set, yet. Will be rejected until scope is set.", eMsgLevel.l2_Warning));
                         pRequestData.StatusCode = (int)eHttpStatusCode.NotAcceptable;
                         return IsValidISB;
                     }
@@ -493,7 +493,7 @@ namespace nsCDEngine.Communication
                             if (tSessionID == Guid.Empty)
                             {
                                 DoCreateNewSession = true;
-                                TheBaseAssets.MySYSLOG.WriteToLog(5056, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"New Session Request: {pRequestData.cdeRealPage} ID:{tSessionID}", eMsgLevel.l3_ImportantMessage));
+                                TheBaseAssets.MySYSLOG.WriteToLog(575, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"New Session Request: {pRequestData.cdeRealPage} ID:{tSessionID}", eMsgLevel.l3_ImportantMessage));
                                 // Only the cdeDeviceID header names the node here. CreateSenderFromISB checks the node the connect names.
                                 if (pRequestData.DeviceID != Guid.Empty && !MayNodeConnect(pRequestData))
                                     return IsValidISB;
@@ -581,7 +581,7 @@ namespace nsCDEngine.Communication
                         tSend = ((TheWSProcessorBase)pRequestData.WebSocket).MyQSender;
                         if (tSend == null || tSend.MyTargetNodeChannel == null)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(299, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CoreComm", $"WS: MyTNC not set yet. Sender:{tSend != null} MyTNC:{tSend?.MyTargetNodeChannel != null} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l6_Debug));
+                            TheBaseAssets.MySYSLOG.WriteToLog(576, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CoreComm", $"WS: MyTNC not set yet. Sender:{tSend != null} MyTNC:{tSend?.MyTargetNodeChannel != null} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l6_Debug));
                             tSend = null;
                             ((TheWSProcessorBase)pRequestData.WebSocket).MyQSender = null;
                         }
@@ -604,7 +604,7 @@ namespace nsCDEngine.Communication
                             {
                                 if (tSend != null && tSend.MyTargetNodeChannel != null && tSend.MyTargetNodeChannel.MySessionState != null && pRequestData.SessionState != tSend?.MyTargetNodeChannel?.MySessionState)
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(299, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"WS: Matching existing QSenderSession to Request Session. QSSession:{tSend.MyTargetNodeChannel.MySessionState?.cdeMID} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l3_ImportantMessage));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(577, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"WS: Matching existing QSenderSession to Request Session. QSSession:{tSend.MyTargetNodeChannel.MySessionState?.cdeMID} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l3_ImportantMessage));
                                     TheBaseAssets.MySession.RemoveSession(pRequestData.SessionState);
                                     pRequestData.SessionState = tSend.MyTargetNodeChannel.MySessionState;
                                 }
@@ -627,7 +627,7 @@ namespace nsCDEngine.Communication
                         {
                             if (tSend?.MyTargetNodeChannel != null && tSend?.MyTargetNodeChannel?.MySessionState?.cdeMID != pRequestData?.SessionState?.cdeMID) //CODE-REVIEW: 4.0112 saw crashes here under stress. Does not look right yet
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(5057, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"Session states are Different for {tSend?.MyTargetNodeChannel?.cdeMID}: Req={pRequestData?.SessionState?.cdeMID} != QS={tSend?.MyTargetNodeChannel?.MySessionState?.cdeMID}", eMsgLevel.l2_Warning));
+                                TheBaseAssets.MySYSLOG.WriteToLog(578, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"Session states are Different for {tSend?.MyTargetNodeChannel?.cdeMID}: Req={pRequestData?.SessionState?.cdeMID} != QS={tSend?.MyTargetNodeChannel?.MySessionState?.cdeMID}", eMsgLevel.l2_Warning));
                                 TheBaseAssets.MySession.RemoveSessionsByDeviceID(tSend.MyTargetNodeChannel.cdeMID, tSend.MyTargetNodeChannel.MySessionState.cdeMID);
                                 pRequestData.SessionState = tSend.MyTargetNodeChannel.MySessionState;
                             }
@@ -639,7 +639,7 @@ namespace nsCDEngine.Communication
                     {
                         if (tSend == null || (tSend != null && tSend.HasWebSockets()))
                             return CreateSenderFromISB(pRequestData, IsValidISB, ref tSenderType, ref tSend);
-                        TheBaseAssets.MySYSLOG.WriteToLog(5058, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"ProcessISBRequest Intrusion Detected: {TheCommonUtils.GetDeviceIDML(pRequestData.SessionState.MyDevice)}", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(579, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"ProcessISBRequest Intrusion Detected: {TheCommonUtils.GetDeviceIDML(pRequestData.SessionState.MyDevice)}", eMsgLevel.l1_Error));
                         SendError("1708:Illegal Post - Security Violation: QSender Not found", pRequestData, eHttpStatusCode.AccessDenied);
                         return IsValidISB;
                     }
@@ -678,7 +678,7 @@ namespace nsCDEngine.Communication
                                     }
                                     catch (Exception)
                                     {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(5059, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Intrusion detected - Malformated Telegram Envelope - Communication closed", eMsgLevel.l2_Warning));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(580, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Intrusion detected - Malformated Telegram Envelope - Communication closed", eMsgLevel.l2_Warning));
                                         SendError("1710:Intrusion detected - Malformated Telegram Envelope - Communication closed", pRequestData, eHttpStatusCode.ServerError);
                                         return IsValidISB;
                                     }
@@ -718,7 +718,7 @@ namespace nsCDEngine.Communication
                         }
                         catch (Exception ee)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(5059, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Execute Command Error", ee.ToString()));
+                            TheBaseAssets.MySYSLOG.WriteToLog(581, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Execute Command Error", ee.ToString()));
                             // Only the log gets the exception: its stack trace tells a caller too much about the node
                             SendError("1711:Execute Command Error", pRequestData, eHttpStatusCode.ServerError);
                         }
@@ -730,7 +730,7 @@ namespace nsCDEngine.Communication
                 }
                 else
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(50510, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Illegal ISB attempt - License Key Violation"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(582, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Illegal ISB attempt - License Key Violation"));
                     SendError("1712:Illegal ISB connect attempt", pRequestData, eHttpStatusCode.NotAcceptable);
                 }
             }
@@ -951,10 +951,10 @@ namespace nsCDEngine.Communication
                 return IsValidISB;
             if (tSend?.MyTargetNodeChannel != null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(299, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Existing QSender will be used. {tSend.MyTargetNodeChannel} Session:{tSend.MyTargetNodeChannel.MySessionState?.cdeMID} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(583, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Existing QSender will be used. {tSend.MyTargetNodeChannel} Session:{tSend.MyTargetNodeChannel.MySessionState?.cdeMID} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l3_ImportantMessage));
                 if (pRequestData.SessionState != tSend.MyTargetNodeChannel.MySessionState)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(299, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CoreComm", $"Matching existing QSenderSession to Request Session. QSSession:{tSend.MyTargetNodeChannel.MySessionState?.cdeMID} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(584, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CoreComm", $"Matching existing QSenderSession to Request Session. QSSession:{tSend.MyTargetNodeChannel.MySessionState?.cdeMID} ReqSession:{pRequestData.SessionState?.cdeMID}", eMsgLevel.l3_ImportantMessage));
                     TheBaseAssets.MySession.RemoveSession(tSend.MyTargetNodeChannel.MySessionState);
                     tSend.MyTargetNodeChannel.MySessionState = pRequestData.SessionState;
                 }
@@ -964,7 +964,7 @@ namespace nsCDEngine.Communication
             string tRealScopeID = tConnect?.RealScopeID ?? "";
             if (tSend?.MyTargetNodeChannel == null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2990, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Create from ISB: creating new Sender {tSend} tNC:{tSend?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l4_Message));
+                TheBaseAssets.MySYSLOG.WriteToLog(585, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Create from ISB: creating new Sender {tSend} tNC:{tSend?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l4_Message));
                 string tServices = tConnect?.Services;
                 string isbConnect = tConnect?.ISBConnect;
                 tSend ??= new TheQueuedSender();
@@ -972,14 +972,14 @@ namespace nsCDEngine.Communication
                 {
                     if (tSenderType == cdeSenderType.NOTSET)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2993, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: SenderType is NOT set - defaulting to BACKCHANNEL", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(586, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: SenderType is NOT set - defaulting to BACKCHANNEL", eMsgLevel.l2_Warning));
                         tSenderType = cdeSenderType.CDE_BACKCHANNEL;
                     }
                     tSend.eventErrorDuringUpload -= OnCommError;
                     tSend.eventErrorDuringUpload += OnCommError;
                     tSend.eventConnected -= sinkConnected;
                     tSend.eventConnected += sinkConnected;
-                    TheBaseAssets.MySYSLOG.WriteToLog(2995, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Starting new Sender {tSend}", eMsgLevel.l4_Message));
+                    TheBaseAssets.MySYSLOG.WriteToLog(587, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Starting new Sender {tSend}", eMsgLevel.l4_Message));
                     var TCI = new TheChannelInfo(pRequestData.DeviceID, tRealScopeID,
                         TheCommonUtils.IsDeviceSenderType(tSenderType) ? tSenderType : cdeSenderType.CDE_BACKCHANNEL,  //IDST-OK: This will record incoming device-nodes with their senderType else "assumes" BackChannel
                         (!TheBaseAssets.MyServiceHostInfo.IsCloudService && tSenderType == cdeSenderType.CDE_SERVICE ? pRequestData.SessionState.InitReferer : null));
@@ -1000,7 +1000,7 @@ namespace nsCDEngine.Communication
                             if (pRequestData.SessionState.MyDevice != pRequestData.DeviceID)
                             {
                                 if (pRequestData.SessionState.MyDevice != Guid.Empty)
-                                    TheBaseAssets.MySYSLOG.WriteToLog(5057, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"3-DeviceIDs Different: {pRequestData.SessionState.MyDevice} != {pRequestData.DeviceID}", eMsgLevel.l2_Warning));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(588, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"3-DeviceIDs Different: {pRequestData.SessionState.MyDevice} != {pRequestData.DeviceID}", eMsgLevel.l2_Warning));
                                 pRequestData.SessionState.MyDevice = pRequestData.DeviceID;
                                 TheBaseAssets.MySession.RemoveSessionsByDeviceID(pRequestData.DeviceID, pRequestData.SessionState.cdeMID);
                             }
@@ -1016,7 +1016,7 @@ namespace nsCDEngine.Communication
                             (pRequestData.WebSocket as TheWSProcessorBase).OwnerNodeID = pRequestData.DeviceID;
                         tSend.eventErrorDuringUpload -= OnCommError;
                         tSend.eventConnected -= sinkConnected;
-                        TheBaseAssets.MySYSLOG.WriteToLog(2994, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"ProcessISBRequest: QueuedSender could not be created for DeviceID:{TheCommonUtils.GetDeviceIDML(pRequestData.DeviceID)} ignored", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(589, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"ProcessISBRequest: QueuedSender could not be created for DeviceID:{TheCommonUtils.GetDeviceIDML(pRequestData.DeviceID)} ignored", eMsgLevel.l2_Warning));
                         return IsValidISB;
                     }
                 }
@@ -1077,7 +1077,7 @@ namespace nsCDEngine.Communication
                 {
                     if (!(TheBaseAssets.MyServiceHostInfo.cdeNodeType == cdeNodeType.Relay && TheBaseAssets.MyServiceHostInfo.AllowForeignScopeIDRouting))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2991, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: Access from Node with differnet Scope not allowed", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(590, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: Access from Node with differnet Scope not allowed", eMsgLevel.l2_Warning));
                         SendError("1715:Access from Node with differnet Scope not allowed", pRequestData, eHttpStatusCode.AccessDenied);
                         return false;
                     }
@@ -1085,12 +1085,12 @@ namespace nsCDEngine.Communication
                 if (pRequestData.DeviceID != TheCommonUtils.CGuid(tDev[0].DID))
                 {
                     if (pRequestData.DeviceID != Guid.Empty)
-                        TheBaseAssets.MySYSLOG.WriteToLog(5057, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"2-DeviceIDs Different: {tDev[0].DID} != Re:{pRequestData.DeviceID}", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(591, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"2-DeviceIDs Different: {tDev[0].DID} != Re:{pRequestData.DeviceID}", eMsgLevel.l2_Warning));
                     pRequestData.DeviceID = TheCommonUtils.CGuid(tDev[0].DID);
                 }
                 if (pRequestData.DeviceID == Guid.Empty)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2996, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: No DeviceID Set - access denied", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(592, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", "ProcessISBRequest: No DeviceID Set - access denied", eMsgLevel.l1_Error));
                     SendError("1716:No DeviceID Set - access denied", pRequestData, eHttpStatusCode.AccessDenied);
                     return false;
                 }
@@ -1111,7 +1111,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2992, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", "ProcessISBRequest: Initial Device Message not in proper format - old client? " + pRequestData.ResponseMimeType, eMsgLevel.l1_Error, tPostDataString + " : " + pRequestData.ToString() + ":" + e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(593, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", "ProcessISBRequest: Initial Device Message not in proper format - old client? " + pRequestData.ResponseMimeType, eMsgLevel.l1_Error, tPostDataString + " : " + pRequestData.ToString() + ":" + e.ToString()));
                 return false;
             }
         }
@@ -1131,7 +1131,7 @@ namespace nsCDEngine.Communication
             }
             if (tChannel.HasRScope(pConnect.RealScopeID))
                 return true;
-            TheBaseAssets.MySYSLOG.WriteToLog(2997, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"ProcessISBRequest: {TheCommonUtils.GetDeviceIDML(tChannel.cdeMID)} is connected with another scope - connect denied", eMsgLevel.l2_Warning));
+            TheBaseAssets.MySYSLOG.WriteToLog(594, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", $"ProcessISBRequest: {TheCommonUtils.GetDeviceIDML(tChannel.cdeMID)} is connected with another scope - connect denied", eMsgLevel.l2_Warning));
             SendError("1717:Illegal connection - node is connected with another scope", pRequestData, eHttpStatusCode.AccessDenied);
             return false;
         }
@@ -1142,14 +1142,14 @@ namespace nsCDEngine.Communication
         {
             if (TheBaseAssets.MyServiceHostInfo.NodeBlacklist.Contains(pRequestData.DeviceID))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2300, new TSM("QueuedSender", $"NodeID {pRequestData.DeviceID} is blacklisted and will be rejected", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(595, new TSM("QueuedSender", $"NodeID {pRequestData.DeviceID} is blacklisted and will be rejected", eMsgLevel.l1_Error));
                 TheLoggerFactory.LogEvent(eLoggerCategory.NodeConnect, "NodeID is blacklisted", eMsgLevel.l4_Message, $"{pRequestData.DeviceID}");
                 SendError("1701:Node blacklisted", pRequestData, eHttpStatusCode.AccessDenied);
                 return false;
             }
             if (!TheBaseAssets.MyServiceHostInfo.IsNodeWhitelisted(pRequestData.DeviceID))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2300, new TSM("QueuedSender", $"NodeID {pRequestData.DeviceID} is not in the NodeWhitelist and will be rejected", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(596, new TSM("QueuedSender", $"NodeID {pRequestData.DeviceID} is not in the NodeWhitelist and will be rejected", eMsgLevel.l1_Error));
                 TheLoggerFactory.LogEvent(eLoggerCategory.NodeConnect, "NodeID is not whitelisted", eMsgLevel.l4_Message, $"{pRequestData.DeviceID}");
                 SendError("1718:Node not whitelisted", pRequestData, eHttpStatusCode.AccessDenied);
                 return false;
@@ -1208,7 +1208,7 @@ namespace nsCDEngine.Communication
         {
             if (pSend != null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(50511, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"OnPublishError for {pSend?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l2_Warning, pErrorText));
+                TheBaseAssets.MySYSLOG.WriteToLog(597, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"OnPublishError for {pSend?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l2_Warning, pErrorText));
                 pSend.eventErrorDuringUpload -= OnCommError;
                 pSend.eventConnected -= sinkConnected;
             }

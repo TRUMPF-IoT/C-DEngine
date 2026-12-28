@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2023 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -1370,12 +1370,12 @@ namespace nsCDEngine.BaseClasses
                 //Anything but opening a file for reading may change it
                 bool forWrite = pMode != FileMode.Open || pAccess != FileAccess.Read;
                 string fileToReturn = cdeFixupFileNameInClientBin(pFileName, forWrite, pAllowParentSegmentsForRead: !forWrite);
-                TheBaseAssets.MySYSLOG.WriteToLog(5014, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CommonUtils", string.Format("opening File :{0}", fileToReturn), eMsgLevel.l6_Debug), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(126, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CommonUtils", string.Format("opening File :{0}", fileToReturn), eMsgLevel.l6_Debug), true);
                 return File.Exists(fileToReturn) ? new FileStream(fileToReturn, pMode, pAccess) : null;
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(5015, new TSM("CommonUtils", string.Format("cdeOpenFile opening File :{0} FAILED", pFileName), eMsgLevel.l1_Error, e.ToString()), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(127, new TSM("CommonUtils", string.Format("cdeOpenFile opening File :{0} FAILED", pFileName), eMsgLevel.l1_Error, e.ToString()), true);
                 return null;
             }
         }
@@ -2454,7 +2454,7 @@ namespace nsCDEngine.BaseClasses
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(466, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", "ClonePublic", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(128, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", "ClonePublic", eMsgLevel.l1_Error, e.ToString()));
                 }
             }
             if (ResetBase)

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -49,7 +49,7 @@ namespace nsCDEngine.Communication.HttpService
             }
             #endregion
             if (error.Length > 0)
-                TheBaseAssets.MySYSLOG.WriteToLog(2351, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", $"ERROR during Client Cert Processing. Valid Scopes found :{scopeIds?.Count}", eMsgLevel.l1_Error, error));
+                TheBaseAssets.MySYSLOG.WriteToLog(758, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", $"ERROR during Client Cert Processing. Valid Scopes found :{scopeIds?.Count}", eMsgLevel.l1_Error, error));
             return scopeIds;
         }
 
@@ -130,7 +130,7 @@ namespace nsCDEngine.Communication.HttpService
                                     }
                                 }
                                 error += tMsg;
-                                TheBaseAssets.MySYSLOG.WriteToLog(2351, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpService", "Certificate Chain status", eMsgLevel.l1_Error, tMsg));
+                                TheBaseAssets.MySYSLOG.WriteToLog(759, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpService", "Certificate Chain status", eMsgLevel.l1_Error, tMsg));
                             }
                         }
                         catch
@@ -282,7 +282,7 @@ namespace nsCDEngine.Communication.HttpService
                 if (!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.AccessControlAllowMethods) && TheBaseAssets.MyServiceHostInfo.AccessControlAllowMethods.IndexOf(pRequestData.HttpMethod, StringComparison.InvariantCultureIgnoreCase)<0)
                 {
                     //All other options are not allowed
-                    TheBaseAssets.MySYSLOG.WriteToLog(236, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"Illegal {pRequestData?.HttpMethod} call to CDE - access was refused", eMsgLevel.l5_HostMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(760, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"Illegal {pRequestData?.HttpMethod} call to CDE - access was refused", eMsgLevel.l5_HostMessage));
                     pRequestData.StatusCode = (int)eHttpStatusCode.NotAcceptable;
                     pRequestData.AllowStatePush = false;
                     pRequestData.DontCompress = true;
@@ -427,7 +427,7 @@ namespace nsCDEngine.Communication.HttpService
             }
             catch (Exception ee)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "ERROR", eMsgLevel.l1_Error, ee.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(761, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "ERROR", eMsgLevel.l1_Error, ee.ToString()));
             }
         }
 
@@ -465,7 +465,7 @@ namespace nsCDEngine.Communication.HttpService
                     case "/MYISBCONNECT":
                         if (pRequestData.SessionState == null || pRequestData.RequestUri == null || (pRequestData.RequestUri.Host.ToUpperInvariant() != "LOCALHOST" && !TheCommonUtils.CBool(TheBaseAssets.MySettings.GetSetting("AllowRemoteISBConnect"))))
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"Illegal access to ISB - access was denied - AllowISBConnect:{TheBaseAssets.MySettings.GetSetting("AllowRemoteISBConnect")}", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(762, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"Illegal access to ISB - access was denied - AllowISBConnect:{TheBaseAssets.MySettings.GetSetting("AllowRemoteISBConnect")}", eMsgLevel.l1_Error));
                             pRequestData.ResponseMimeType = "text/json";
                             pRequestData.ResponseBuffer = TheCommonUtils.CUTF8String2Array(TheCommonUtils.SerializeObjectToJSONString<TheISBConnect>(new TheISBConnect() { ERR = "Access Denied" }));
                             pRequestData.AllowStatePush = false;
@@ -475,7 +475,7 @@ namespace nsCDEngine.Communication.HttpService
                         var tRes = TheQueuedSenderRegistry.GetMyISBConnect(pRequestData, tQ,cdeSenderType.CDE_JAVAJASON);
                         if (tRes==null)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(236, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", "Illegal access to ISB - access was denied, GetMyISBConnect denied", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(763, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", "Illegal access to ISB - access was denied, GetMyISBConnect denied", eMsgLevel.l1_Error));
                             pRequestData.ResponseMimeType = "text/json";
                             pRequestData.ResponseBuffer = TheCommonUtils.CUTF8String2Array(TheCommonUtils.SerializeObjectToJSONString<TheISBConnect>(new TheISBConnect() { ERR = "Access Denied" }));
                             pRequestData.AllowStatePush = false;
@@ -898,7 +898,7 @@ namespace nsCDEngine.Communication.HttpService
                 {
                     IsStreaming.RemoveNoCare(htmlFile); //4.209: Should release wait for other requests
                     pRequest.StatusCode = 404;
-                    TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"Requesting Blob for ({htmlFile}) was denied: {xapBlob?.ErrorMsg}", eMsgLevel.l2_Warning), true);
+                    TheBaseAssets.MySYSLOG.WriteToLog(764, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"Requesting Blob for ({htmlFile}) was denied: {xapBlob?.ErrorMsg}", eMsgLevel.l2_Warning), true);
                     return;
                 }
 
@@ -912,7 +912,7 @@ namespace nsCDEngine.Communication.HttpService
                     SyncFailCount++;
                     if (SyncFailCount > TheBaseAssets.MyServiceHostInfo.TO.SFFailCount)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"Requesting Blob for ({htmlFile}) was not found in mesh", eMsgLevel.l2_Warning), true);
+                        TheBaseAssets.MySYSLOG.WriteToLog(765, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", $"Requesting Blob for ({htmlFile}) was not found in mesh", eMsgLevel.l2_Warning), true);
                         break;
                     }
                     TheCommonUtils.SleepOneEye(TheBaseAssets.MyServiceHostInfo.TO.SFWaitTime, 100);
@@ -946,7 +946,7 @@ namespace nsCDEngine.Communication.HttpService
             else
             {
                 if (!MyHttpInterceptorsBefore.TryAdd(pUrl, sinkInterceptHttp))
-                    TheBaseAssets.MySYSLOG.WriteToLog(241, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Error: Adding global script interceptor.", eMsgLevel.l1_Error, pUrl));
+                    TheBaseAssets.MySYSLOG.WriteToLog(766, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Error: Adding global script interceptor.", eMsgLevel.l1_Error, pUrl));
 
                 if (!TheBaseAssets.MyServiceHostInfo.IsIsolated)
                 {
@@ -971,19 +971,19 @@ namespace nsCDEngine.Communication.HttpService
             {
                 if (IsThereAnyOverlapInURLs(pUrl, strKey))
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(239, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", "Warning: Possible conflict in URLs pass to http intercept before.", eMsgLevel.l2_Warning, $"InputUrl:{pUrl} ExistingUrl:{strKey}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(767, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", "Warning: Possible conflict in URLs pass to http intercept before.", eMsgLevel.l2_Warning, $"InputUrl:{pUrl} ExistingUrl:{strKey}"));
                 }
             }
 
             if (MyHttpInterceptorsBefore.ContainsKey(pUrl))
             {
                 MyHttpInterceptorsBefore[pUrl] = sinkInterceptHttp;
-                TheBaseAssets.MySYSLOG.WriteToLog(237, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpService", "Warning: Replaced existing http intercept before.", eMsgLevel.l2_Warning, pUrl));
+                TheBaseAssets.MySYSLOG.WriteToLog(768, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpService", "Warning: Replaced existing http intercept before.", eMsgLevel.l2_Warning, pUrl));
             }
             else
             {
                 if (!MyHttpInterceptorsBefore.TryAdd(pUrl, sinkInterceptHttp))
-                    TheBaseAssets.MySYSLOG.WriteToLog(238, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Error: Adding http intercept before.", eMsgLevel.l1_Error, pUrl));
+                    TheBaseAssets.MySYSLOG.WriteToLog(769, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Error: Adding http intercept before.", eMsgLevel.l1_Error, pUrl));
             }
             if (TheBaseAssets.MyServiceHostInfo.IsIsolated)
                 TheQueuedSenderRegistry.PublishToMasterNode(new TSM(eEngineName.ContentService, "CDE_RHIB4", pUrl));
@@ -1012,19 +1012,19 @@ namespace nsCDEngine.Communication.HttpService
             {
                 if (IsThereAnyOverlapInURLs(pUrl, strKey))
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(242, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", "Warning: Possible conflict in URLs pass to http intercept after.", eMsgLevel.l2_Warning, $"InputUrl:{pUrl} ExistingUrl:{strKey}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(770, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpService", "Warning: Possible conflict in URLs pass to http intercept after.", eMsgLevel.l2_Warning, $"InputUrl:{pUrl} ExistingUrl:{strKey}"));
                 }
             }
 
             if (MyHttpInterceptorsAfter.ContainsKey(pUrl))
             {
                 MyHttpInterceptorsAfter[pUrl] = sinkInterceptHttp;
-                TheBaseAssets.MySYSLOG.WriteToLog(240, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpService", "Warning: Replaced existing http intercept after.", eMsgLevel.l2_Warning, pUrl));
+                TheBaseAssets.MySYSLOG.WriteToLog(771, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpService", "Warning: Replaced existing http intercept after.", eMsgLevel.l2_Warning, pUrl));
             }
             else
             {
                 if (!MyHttpInterceptorsAfter.TryAdd(pUrl, sinkInterceptHttp))
-                    TheBaseAssets.MySYSLOG.WriteToLog(241, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Error: Adding http intercept after.", eMsgLevel.l1_Error, pUrl));
+                    TheBaseAssets.MySYSLOG.WriteToLog(772, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpService", "Error: Adding http intercept after.", eMsgLevel.l1_Error, pUrl));
             }
             if (TheBaseAssets.MyServiceHostInfo.IsIsolated)
                 TheQueuedSenderRegistry.PublishToMasterNode(new TSM(eEngineName.ContentService, "CDE_RHIA", pUrl));

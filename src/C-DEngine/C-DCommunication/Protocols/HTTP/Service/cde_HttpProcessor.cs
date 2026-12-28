@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -58,12 +58,12 @@ namespace nsCDEngine.Communication.HttpService
                     cnt++;
                     if (cnt == 5000)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4350, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", $"streamReadLine waiting for {cnt}ms", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(750, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", $"streamReadLine waiting for {cnt}ms", eMsgLevel.l2_Warning));
                         HadTimeout = true;
                     }
                     if (cnt > TheBaseAssets.MyServiceHostInfo.TO.HeartBeatRate * 10000)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4350, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", $"streamReadLine waiting for {cnt}ms failing", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(751, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", $"streamReadLine waiting for {cnt}ms failing", eMsgLevel.l1_Error));
                         strRet = "";
                         break;
                     }
@@ -74,7 +74,7 @@ namespace nsCDEngine.Communication.HttpService
             }
 
             if (HadTimeout)
-                TheBaseAssets.MySYSLOG.WriteToLog(4350, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", $"streamReadLine had Long Time and was waiting for {cnt}ms", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(752, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", $"streamReadLine had Long Time and was waiting for {cnt}ms", eMsgLevel.l2_Warning));
             return strRet;
         }
 
@@ -124,7 +124,7 @@ namespace nsCDEngine.Communication.HttpService
             catch (Exception e)
             {
                 // Only the log gets the exception: its stack trace tells a caller too much about the node
-                TheBaseAssets.MySYSLOG.WriteToLog(4350, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "ProcessRequest Error:" + firstRequestLine, eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(753, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "ProcessRequest Error:" + firstRequestLine, eMsgLevel.l1_Error, e.ToString()));
                 tRequestData.ResponseBuffer = TheCommonUtils.CUTF8String2Array("ProcessRequest Error");
                 tRequestData.StatusCode = (int)eHttpStatusCode.ServerError;
             }
@@ -248,7 +248,7 @@ namespace nsCDEngine.Communication.HttpService
             }
             catch (Exception ee)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4351, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", "HttpWriteResponse Error", eMsgLevel.l1_Error, ee.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(754, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", "HttpWriteResponse Error", eMsgLevel.l1_Error, ee.ToString()));
             }
         }
 
@@ -275,7 +275,7 @@ namespace nsCDEngine.Communication.HttpService
             catch (Exception e)
             {
                 // Only the log gets the exception: its stack trace tells a caller too much about the node
-                TheBaseAssets.MySYSLOG.WriteToLog(4352, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "ProcessRequest Error:" + firstRequestLine, eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(755, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "ProcessRequest Error:" + firstRequestLine, eMsgLevel.l1_Error, e.ToString()));
                 tRequestData.ResponseBuffer = TheCommonUtils.CUTF8String2Array("ProcessRequest Error");
                 tRequestData.StatusCode = (int)eHttpStatusCode.ServerError;
             }
@@ -311,7 +311,7 @@ namespace nsCDEngine.Communication.HttpService
             }
             catch (Exception ee)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4353, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", "HttpWriteResponse Error", eMsgLevel.l1_Error, ee.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(756, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", "HttpWriteResponse Error", eMsgLevel.l1_Error, ee.ToString()));
             }
         }
 
@@ -384,7 +384,7 @@ namespace nsCDEngine.Communication.HttpService
                 }
             }
             else
-                TheBaseAssets.MySYSLOG.WriteToLog(4354, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpMidiServer", "Post without Content-Length!", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(757, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpMidiServer", "Post without Content-Length!", eMsgLevel.l2_Warning));
             TheCommCore.MyHttpService.cdeProcessPost(pRequest);
         }
     }

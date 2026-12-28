@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -30,7 +30,7 @@ namespace nsCDEngine.Communication
                 {
                     if (allSockets.TryRemove(websocket, out TheWSProcessor8 wsProcessor))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4363, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor8", "Attempt to create second TheWSProcessor8 instance for the same websocket!", eMsgLevel.l2_Warning, wsProcessor.IsActive.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(809, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor8", "Attempt to create second TheWSProcessor8 instance for the same websocket!", eMsgLevel.l2_Warning, wsProcessor.IsActive.ToString()));
                     }
                 }
             }
@@ -40,7 +40,7 @@ namespace nsCDEngine.Communication
         {
             if (!IsClient && websocket!=null && !allSockets.RemoveNoCare(websocket))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4364, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor8", "Disposing TheWSProcessor8 instance twice?", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(810, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor8", "Disposing TheWSProcessor8 instance twice?", eMsgLevel.l2_Warning));
             }
             var myWebSocket = Interlocked.CompareExchange(ref websocket, null, websocket);
             if (myWebSocket != null)
@@ -73,7 +73,7 @@ namespace nsCDEngine.Communication
             Uri TargetUri = TheCommonUtils.CUri(_MyTargetNodeChannel?.TargetUrl, true);
             if (TargetUri == null || _MyTargetNodeChannel==null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", "Invalid Target URL", eMsgLevel.l1_Error, $"{_MyTargetNodeChannel?.ToString()}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(811, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", "Invalid Target URL", eMsgLevel.l1_Error, $"{_MyTargetNodeChannel?.ToString()}"));
                 return false;
             }
             OwnerNodeID = _MyTargetNodeChannel.cdeMID;
@@ -102,12 +102,12 @@ namespace nsCDEngine.Communication
                         if (wsClientSocket.Options != null)
                         {
                             wsClientSocket.Options.Proxy = new System.Net.WebProxy(TheBaseAssets.MyServiceHostInfo.ProxyUrl, true, null, tNet);
-                            TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSProcessor", $"Web Proxy set: {TheBaseAssets.MyServiceHostInfo.ProxyUrl} UID: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyUID)} PWD: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyPWD)}", eMsgLevel.l4_Message));
+                            TheBaseAssets.MySYSLOG.WriteToLog(812, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSProcessor", $"Web Proxy set: {TheBaseAssets.MyServiceHostInfo.ProxyUrl} UID: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyUID)} PWD: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyPWD)}", eMsgLevel.l4_Message));
                         }
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", "Error setting Proxy credentials:", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(813, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", "Error setting Proxy credentials:", eMsgLevel.l1_Error, e.ToString()));
                     }
                 }
                 if (!string.IsNullOrEmpty(_MyTargetNodeChannel?.ClientCertificateThumb))
@@ -117,14 +117,14 @@ namespace nsCDEngine.Communication
                         X509Certificate2Collection cert = TheCertificates.GetClientCertificatesByThumbprint(_MyTargetNodeChannel?.ClientCertificateThumb);
                         if (cert?.Count < 1)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", $"Error setting Client Certificate - Requested Cert with Thumbprint {_MyTargetNodeChannel?.ClientCertificateThumb} not found", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(814, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", $"Error setting Client Certificate - Requested Cert with Thumbprint {_MyTargetNodeChannel?.ClientCertificateThumb} not found", eMsgLevel.l1_Error));
                             return false;
                         }
                         wsClientSocket.Options.ClientCertificates = cert;
                     }
                     catch (Exception certex)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", "Error setting Client Certificate", eMsgLevel.l1_Error, certex.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(815, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", "Error setting Client Certificate", eMsgLevel.l1_Error, certex.ToString()));
                         return false;
                     }
                 }
@@ -138,13 +138,13 @@ namespace nsCDEngine.Communication
                 }
                 else
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4365, new TSM("WSProcessor", $"WSClient Connect Request timed out Task:{myTask.Status}", eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(816, new TSM("WSProcessor", $"WSClient Connect Request timed out Task:{myTask.Status}", eMsgLevel.l2_Warning));
                     connectFailureReason += "Connect Request Timeout";
                 }
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSProcessor", "ClientConnect Request Failed:", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(817, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSProcessor", "ClientConnect Request Failed:", eMsgLevel.l1_Error, e.ToString()));
                 connectFailureReason += TheCommonUtils.GetAggregateExceptionMessage(e, false);
             }
             if (ConnectSuccess) //This prevents double shutdown as the eventconnecte with ConnectSuccess=false will cause a shutdown again
@@ -164,7 +164,7 @@ namespace nsCDEngine.Communication
             TheDiagnostics.SetThreadName("WSProcessWS");
             if (MyQSender == null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4366, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "ProcessWS - no QSender Specified! ", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(818, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "ProcessWS - no QSender Specified! ", eMsgLevel.l1_Error));
                 return;
             }
             int tMaxMsgSize = 0;
@@ -178,11 +178,11 @@ namespace nsCDEngine.Communication
                     tMaxMsgSize = TheCommonUtils.GetMaxMessageSize(TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.SenderType);
                 receiveBuffer = new byte[tMaxMsgSize];
                 buffer = new ArraySegment<byte>(receiveBuffer);
-                TheBaseAssets.MySYSLOG.WriteToLog(4367, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "New ProcessWS thread started ", eMsgLevel.l4_Message));
+                TheBaseAssets.MySYSLOG.WriteToLog(819, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "New ProcessWS thread started ", eMsgLevel.l4_Message));
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4367, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "Failure while starting new ProcessWS thread", eMsgLevel.l4_Message, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(820, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "Failure while starting new ProcessWS thread", eMsgLevel.l4_Message, e.ToString()));
                 return;
             }
 
@@ -246,7 +246,7 @@ namespace nsCDEngine.Communication
                             if (receiveResult.Count == 0)
                             {
                                 if (receiveResult.Count + offset != tMaxMsgSize)
-                                    TheBaseAssets.MySYSLOG.WriteToLog(4369,
+                                    TheBaseAssets.MySYSLOG.WriteToLog(821,
                                         TSM.L(eDEBUG_LEVELS.OFF)
                                             ? null
                                             : new TSM("ProcessWS",
@@ -312,12 +312,12 @@ namespace nsCDEngine.Communication
                 if (TheBaseAssets.MasterSwitch)
                 {
                     if (eee.Source == "System")
-                        TheBaseAssets.MySYSLOG.WriteToLog(4369, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ProcessWS", $"ProcessWS Loop has failed because WebSocket was closed during ReceiveAsync. {MyQSender?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(822, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ProcessWS", $"ProcessWS Loop has failed because WebSocket was closed during ReceiveAsync. {MyQSender?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error));
                     else
-                        TheBaseAssets.MySYSLOG.WriteToLog(4369, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ProcessWS", $"ProcessWS Loop has failed. {MyQSender?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, eee.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(823, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ProcessWS", $"ProcessWS Loop has failed. {MyQSender?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, eee.ToString()));
                 }
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(4369, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ProcessWS", $"ProcessWS Loop for {OwnerNodeID} has ended. Faulted:{hasFaulted} HasWS:{websocket != null}", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(824, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ProcessWS", $"ProcessWS Loop for {OwnerNodeID} has ended. Faulted:{hasFaulted} HasWS:{websocket != null}", eMsgLevel.l3_ImportantMessage));
             ConnectSuccess = false;
             if (hasFaulted || (websocket != null && websocket.State != WebSocketState.Closed))
             {
@@ -371,14 +371,14 @@ namespace nsCDEngine.Communication
             TheDiagnostics.SetThreadName("WSPostToSocket:" + ((MyQSender?.MyTargetNodeChannel!=null) ? MyQSender.MyTargetNodeChannel.ToString():"DEAD"));
             if (MyQSender?.MyTargetNodeChannel==null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4369, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ProcessWS", $"QSender8 not Has not QSender or TargetChannel {MyQSender}", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(825, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ProcessWS", $"QSender8 not Has not QSender or TargetChannel {MyQSender}", eMsgLevel.l1_Error));
                 Shutdown(true, "1608:WS8 has not QSender but is Posting - illegal state");
                 return;
             }
 
             if (MyQSender != null && !MyQSender.IsConnected && !IsInitialConnect)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4369, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ProcessWS", "QSender8 not connected but Posting - illegal state", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(826, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ProcessWS", "QSender8 not connected but Posting - illegal state", eMsgLevel.l1_Error));
                 Shutdown(true, "1609:QSender8 not connected but Posting - illegal state");
                 return;
             }
@@ -422,7 +422,7 @@ namespace nsCDEngine.Communication
                         if (!tTask.IsCompleted)
                         {
                             var timeoutValue = TheBaseAssets.MyServiceHostInfo.TO.WsTimeOut * 10;
-                            TheBaseAssets.MySYSLOG.WriteToLog(43610, new TSM("TheWSProcessor", $"WebSocketServer-PostToSocket error: PostAsync Timeout {tTask.Status} after {timeoutValue} ms for {MyQSender?.MyTargetNodeChannel}", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(827, new TSM("TheWSProcessor", $"WebSocketServer-PostToSocket error: PostAsync Timeout {tTask.Status} after {timeoutValue} ms for {MyQSender?.MyTargetNodeChannel}", eMsgLevel.l1_Error));
                             errorMsg = $"SendAsync timed out after {timeoutValue} ms";
                             HasFaulted = true;
                         }
@@ -430,7 +430,7 @@ namespace nsCDEngine.Communication
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(43610, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "WebSocketServer-PostToSocket Error:", eMsgLevel.l1_Error,((int)TheBaseAssets.MyServiceHostInfo.DebugLevel>1? e.ToString():e.Message)));
+                    TheBaseAssets.MySYSLOG.WriteToLog(828, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "WebSocketServer-PostToSocket Error:", eMsgLevel.l1_Error,((int)TheBaseAssets.MyServiceHostInfo.DebugLevel>1? e.ToString():e.Message)));
                     errorMsg = $"PostToSocket failed: {e.Message}";
                     HasFaulted = true;
                 }
@@ -450,7 +450,7 @@ namespace nsCDEngine.Communication
             base.Shutdown(IsAsync, pReason);
             try
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(43611, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheWSServer", $"WS Server for {OwnerNodeID} CloseFired:{CloseFired} Reason: {pReason}", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(829, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheWSServer", $"WS Server for {OwnerNodeID} CloseFired:{CloseFired} Reason: {pReason}", eMsgLevel.l3_ImportantMessage));
                 try
                 {
                     if (!IsClient && websocket != null) // && IsSocketReady(websocket))
@@ -458,7 +458,7 @@ namespace nsCDEngine.Communication
                         Task tTask = websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
                         tTask.Wait(TheBaseAssets.MyServiceHostInfo.TO.WsTimeOut);
                         if (!tTask.IsCompleted)
-                            TheBaseAssets.MySYSLOG.WriteToLog(43612, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", $"WebSocketServer-Shutdown Warning: CloseAsync did not finish in time {tTask.Status}", eMsgLevel.l2_Warning));
+                            TheBaseAssets.MySYSLOG.WriteToLog(830, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", $"WebSocketServer-Shutdown Warning: CloseAsync did not finish in time {tTask.Status}", eMsgLevel.l2_Warning));
                     }
                 }
                 catch {
@@ -480,7 +480,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(43612, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "WebSocketServer-Shutdown Error", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(831, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "WebSocketServer-Shutdown Error", eMsgLevel.l1_Error, e.ToString()));
             }
         }
     }

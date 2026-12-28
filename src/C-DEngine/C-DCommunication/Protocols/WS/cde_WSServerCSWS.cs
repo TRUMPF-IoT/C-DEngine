@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -33,11 +33,11 @@ namespace nsCDEngine.Communication
                 appServer.Log.Output = sinkLog;
                 appServer.Start();
                 IsActive = true;
-                TheBaseAssets.MySYSLOG.WriteToLog(4378, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheWSServer", "New WebSocket-sharp Server started ", eMsgLevel.l4_Message, $"Port: {appServer.Port}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(847, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheWSServer", "New WebSocket-sharp Server started ", eMsgLevel.l4_Message, $"Port: {appServer.Port}"));
             }
             catch (Exception ee)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4378, new TSM("TheWSServer", "WebSocket-sharp could not start!", eMsgLevel.l1_Error, $"Port: {TheBaseAssets.MyServiceHostInfo.MyStationWSPort} {ee}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(848, new TSM("TheWSServer", "WebSocket-sharp could not start!", eMsgLevel.l1_Error, $"Port: {TheBaseAssets.MyServiceHostInfo.MyStationWSPort} {ee}"));
             }
         }
 
@@ -46,7 +46,7 @@ namespace nsCDEngine.Communication
             IsActive = false;
             if (appServer != null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4378, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheWSServer", "Stopping WebSocket-sharp Server!", eMsgLevel.l6_Debug));
+                TheBaseAssets.MySYSLOG.WriteToLog(849, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheWSServer", "Stopping WebSocket-sharp Server!", eMsgLevel.l6_Debug));
                 appServer.Stop();
                 appServer = null;
             }
@@ -54,7 +54,7 @@ namespace nsCDEngine.Communication
 
         void sinkLog(LogData tData, string pString)
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(4379, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSServer", pString, (eMsgLevel)tData.Level, tData.Message));
+            TheBaseAssets.MySYSLOG.WriteToLog(850, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSServer", pString, (eMsgLevel)tData.Level, tData.Message));
         }
     }
 
@@ -86,7 +86,7 @@ namespace nsCDEngine.Communication
 
         protected override void OnOpen()
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(43710, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCSWSServer", string.Format("New Session: {0} URI:{1}", Context.ServerEndPoint,Context.RequestUri)));
+            TheBaseAssets.MySYSLOG.WriteToLog(851, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCSWSServer", string.Format("New Session: {0} URI:{1}", Context.ServerEndPoint,Context.RequestUri)));
             try
             {
                 mProcessor = new TheWSProcessor(this);
@@ -117,19 +117,19 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(43711, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheSWSServer", "Error during new Session-Connect", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(852, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheSWSServer", "Error during new Session-Connect", eMsgLevel.l1_Error, e.ToString()));
             }
         }
 
         protected override void OnError(ErrorEventArgs e)
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(43712, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheSWSServer", "Session-Closed"));
+            TheBaseAssets.MySYSLOG.WriteToLog(853, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheSWSServer", "Session-Closed"));
             mProcessor?.Shutdown(true,$"1656:CWS Fired an error: {e?.Message}");
         }
 
         protected override void OnClose(CloseEventArgs e)
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(43713, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheSWSServer", string.Format("Session-Closed URI:{0}", Context.RequestUri)));
+            TheBaseAssets.MySYSLOG.WriteToLog(854, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheSWSServer", string.Format("Session-Closed URI:{0}", Context.RequestUri)));
             mProcessor?.Shutdown(true,"1657:CWS were Closed");
         }
     }

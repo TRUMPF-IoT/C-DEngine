@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -156,7 +156,7 @@ namespace nsCDEngine.ISM
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CommonUtils", "Delete AppSetting Failed for: " + pKeyname, eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CommonUtils", "Delete AppSetting Failed for: " + pKeyname, eMsgLevel.l1_Error, e.ToString()));
             }
         }
 
@@ -339,7 +339,7 @@ namespace nsCDEngine.ISM
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("TheCDESettings", $"Provisioning Info Update failed", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(236, new TSM("TheCDESettings", $"Provisioning Info Update failed", eMsgLevel.l1_Error, e.ToString()));
             }
             finally
             {
@@ -731,7 +731,7 @@ namespace nsCDEngine.ISM
                 try
                 {
                     if (!string.IsNullOrEmpty(reasonForCheck))
-                        TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("TheCDESettings", $"Provisioning Info failed to load: {reasonForCheck}. Trying to load from Backup", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(237, new TSM("TheCDESettings", $"Provisioning Info failed to load: {reasonForCheck}. Trying to load from Backup", eMsgLevel.l2_Warning));
                     if (!File.Exists($"{tpiName}.bkp_lastgood"))
                         File.Copy($"{tpiName}.bkp", $"{tpiName}.bkp_lastgood"); //Make sure we have at least one last-good backup
                     File.Delete(tpiName);
@@ -740,16 +740,16 @@ namespace nsCDEngine.ISM
                 }
                 catch (Exception)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("TheCDESettings", $"Reading Provisioning Info from Backup failed. Shutting down", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(238, new TSM("TheCDESettings", $"Reading Provisioning Info from Backup failed. Shutting down", eMsgLevel.l1_Error));
                     return false;
                 }
             }
             else
             {
                 if (string.IsNullOrEmpty(reasonForCheck))
-                    TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDESettings", $"No Provision info found. Relay is booting up for the first time.", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(239, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDESettings", $"No Provision info found. Relay is booting up for the first time.", eMsgLevel.l3_ImportantMessage));
                 else
-                    TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("TheCDESettings", $"Reading Provisioning Info failed - no backup found. Shutting down", eMsgLevel.l1_Error, reasonForCheck));
+                    TheBaseAssets.MySYSLOG.WriteToLog(240, new TSM("TheCDESettings", $"Reading Provisioning Info failed - no backup found. Shutting down", eMsgLevel.l1_Error, reasonForCheck));
                 return false;
             }
         }
@@ -884,7 +884,7 @@ namespace nsCDEngine.ISM
                                         TheBaseAssets.IsInAgentStartup = false;
                                         return true;
                                     case 1:
-                                        TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("TheCDESettings", $"...failed. Trying again in 15sec", eMsgLevel.l2_Warning, error));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(241, new TSM("TheCDESettings", $"...failed. Trying again in 15sec", eMsgLevel.l2_Warning, error));
                                         CU.SleepOneEye(15000, 1000);
                                         if (!TheBaseAssets.MasterSwitch)
                                         {
@@ -893,7 +893,7 @@ namespace nsCDEngine.ISM
                                         }
                                         break;
                                     default:
-                                        TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("TheCDESettings", $"...failed. Shutting down", eMsgLevel.l1_Error, error));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(242, new TSM("TheCDESettings", $"...failed. Shutting down", eMsgLevel.l1_Error, error));
                                         TheBaseAssets.IsInAgentStartup = false;
                                         TheBaseAssets.MyApplication.Shutdown("Provisioning Service could not be reached ...forcing exit", false);
                                         return false;
@@ -1177,7 +1177,7 @@ namespace nsCDEngine.ISM
                     var tWhitelist = ParseNodeIDs(temp);
                     TheBaseAssets.MyServiceHostInfo.NodeWhitelist = tWhitelist;
                     if (tWhitelist.Count == 0)
-                        TheBaseAssets.MySYSLOG?.WriteToLog(2300, new TSM("TheCDESettings", "NodeWhitelist holds no valid NodeID - no node can connect", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG?.WriteToLog(243, new TSM("TheCDESettings", "NodeWhitelist holds no valid NodeID - no node can connect", eMsgLevel.l1_Error));
                 }
 
                 temp = GetArgOrEnv(CmdArgs, "MyStationName");
@@ -1478,7 +1478,7 @@ namespace nsCDEngine.ISM
                     }
                 }
                 tMsg.PLS = CU.SerializeObjectToJSONString(logArgs);
-                TheBaseAssets.MySYSLOG.WriteToLog(1, tMsg, true);
+                TheBaseAssets.MySYSLOG.WriteToLog(244, tMsg, true);
             }
 
             temp = GetArgOrEnv(CmdArgs, "TrustedNodes");
@@ -1527,7 +1527,7 @@ namespace nsCDEngine.ISM
                 ResponseMimeType = "application/json",
                 TimeOut = 15000
             };
-            TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Contacting Provisioning Service ({pProvService})...", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(245, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Contacting Provisioning Service ({pProvService})...", eMsgLevel.l3_ImportantMessage));
             var myRest = new Communication.TheREST();
             var postCS = new TaskCompletionSource<string>();
             myRest?.PostRESTAsync(tRequest, r =>
@@ -1539,7 +1539,7 @@ namespace nsCDEngine.ISM
             });
             if (!string.IsNullOrEmpty(await postCS.Task.ConfigureAwait(false)))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Service ({pProvService}) did not respond", eMsgLevel.l1_Error, postCS.Task.Result));
+                TheBaseAssets.MySYSLOG.WriteToLog(246, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Service ({pProvService}) did not respond", eMsgLevel.l1_Error, postCS.Task.Result));
                 return CU.TaskOrResult(postCS.Task.Result);
             }
             string error = "Internal error";
@@ -1549,7 +1549,7 @@ namespace nsCDEngine.ISM
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Service ({pProvService}) responded but data parsing had an error", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(247, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Service ({pProvService}) responded but data parsing had an error", eMsgLevel.l1_Error, e.ToString()));
                 error = e.Message;
             }
             return CU.TaskOrResult(error);
@@ -1576,12 +1576,12 @@ namespace nsCDEngine.ISM
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Service responded with illegal Settings block: {e.Message}", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(248, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Service responded with illegal Settings block: {e.Message}", eMsgLevel.l1_Error));
                     return $"Provisioning Service responded With illegal Settings block";
                 }
                 if (tSettings == null || tSettings.Count == 0 || (tSettings.ContainsKey("TryLater") && CU.CBool(tSettings["TryLater"])))
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Service responded but had no data", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(249, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Service responded but had no data", eMsgLevel.l1_Error));
                     return "Provisioning Service responded but had no data";
                 }
 
@@ -1666,7 +1666,7 @@ namespace nsCDEngine.ISM
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Parsing failed", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(250, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDESettings", $"Provisioning Parsing failed", eMsgLevel.l1_Error, e.ToString()));
             }
             return null;
         }
@@ -1802,7 +1802,7 @@ namespace nsCDEngine.ISM
                     if (TheBaseAssets.MySecrets.IsInApplicationScope(MyAppParameter.FederationID))
                         TheBaseAssets.MyScopeManager.FederationID = MyAppParameter.FederationID;
                     if (!string.IsNullOrEmpty(CertScope) && !TheBaseAssets.MyScopeManager.IsValidScopeID(MyAppParameter.EasyScope, TheBaseAssets.MyScopeManager.GetScrambledScopeIDFromEasyID(CertScope)))
-                        TheBaseAssets.MySYSLOG.WriteToLog(2829, new TSM("TheCDESettings", $"Scope in 266 ({TheBaseAssets.MyScopeManager.GetScopeHash(MyAppParameter.EasyScope, true)}) and Cert ({TheBaseAssets.MyScopeManager.GetScopeHash(TheScopeManager.GetScrambledScopeIDFromEasyID(CertScope), true)}) do not match! you might not be able to correct to cloud correctly", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(251, new TSM("TheCDESettings", $"Scope in 266 ({TheBaseAssets.MyScopeManager.GetScopeHash(MyAppParameter.EasyScope, true)}) and Cert ({TheBaseAssets.MyScopeManager.GetScopeHash(TheScopeManager.GetScrambledScopeIDFromEasyID(CertScope), true)}) do not match! you might not be able to correct to cloud correctly", eMsgLevel.l2_Warning));
                 }
                 TheBaseAssets.MyServiceHostInfo.IsUsingUserMapper = MyAppParameter.UseUserMapper;
                 TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration = MyAppParameter.AllowRemoteAdministration;
