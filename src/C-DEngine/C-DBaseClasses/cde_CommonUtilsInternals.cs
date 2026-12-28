@@ -1431,14 +1431,12 @@ namespace nsCDEngine.BaseClasses
         /// <param name="pFilePath">File name as it was sent</param>
         /// <param name="pForWrite">True if the file is going to be written or deleted</param>
         /// <param name="pMayWriteUpdates">True if the file may be written to the update packages of the node</param>
-        internal static string cdeFixupFileNameInClientBin(string pFilePath, bool pForWrite = false, bool pMayWriteUpdates = false)
+        /// <param name="pAllowParentSegmentsForRead">Allow parent segments for an unscoped read, subject to ClientBin containment and folder restrictions.</param>
+        internal static string cdeFixupFileNameInClientBin(string pFilePath, bool pForWrite = false, bool pMayWriteUpdates = false, bool pAllowParentSegmentsForRead = false)
         {
-            // A name from another node or a client must never traverse directories: a ".." segment
-            // normalizes away inside Path.GetFullPath below, so it has to be rejected on the raw input,
-            // before it is collapsed. Without this a caller could leave its intended sub-folder (for
-            // example a user's own folder) and reach the ClientBin root while still passing the
-            // ClientBin-containment check further down.
-            if (cdePathHasParentSegment(pFilePath))
+            // Writes and scoped reads must not leave the caller's intended sub-folder, even when the
+            // normalized path remains inside ClientBin. Unscoped reads still undergo the checks below.
+            if ((pForWrite || !pAllowParentSegmentsForRead) && cdePathHasParentSegment(pFilePath))
             {
                 TheBaseAssets.MySYSLOG?.WriteToLog(5017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file name with a parent-directory segment ('..') was denied", eMsgLevel.l1_Error));
                 return null;

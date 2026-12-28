@@ -1368,7 +1368,8 @@ namespace nsCDEngine.BaseClasses
             try
             {
                 //Anything but opening a file for reading may change it
-                string fileToReturn = cdeFixupFileNameInClientBin(pFileName, pMode != FileMode.Open || pAccess != FileAccess.Read);
+                bool forWrite = pMode != FileMode.Open || pAccess != FileAccess.Read;
+                string fileToReturn = cdeFixupFileNameInClientBin(pFileName, forWrite, pAllowParentSegmentsForRead: !forWrite);
                 TheBaseAssets.MySYSLOG.WriteToLog(5014, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CommonUtils", string.Format("opening File :{0}", fileToReturn), eMsgLevel.l6_Debug), true);
                 return File.Exists(fileToReturn) ? new FileStream(fileToReturn, pMode, pAccess) : null;
             }

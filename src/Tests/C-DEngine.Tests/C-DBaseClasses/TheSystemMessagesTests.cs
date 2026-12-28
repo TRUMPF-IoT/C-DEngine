@@ -93,6 +93,7 @@ namespace CDEngine.BaseClasses.Net45.Tests
                     Assert.That(TheCommonUtils.GetSystemResource(null, name), Is.Null, name);
                 }
                 Assert.That(TheCDEngines.MyContentEngine.GetBlob("cdeinside.txt", null, false)?.BlobData, Is.EqualTo(Encoding.UTF8.GetBytes("inside")));
+                Assert.That(TheCommonUtils.GetSystemResource(null, "cdeunused/../cdeinside.txt"), Is.EqualTo(Encoding.UTF8.GetBytes("inside")));
             }
             finally
             {
