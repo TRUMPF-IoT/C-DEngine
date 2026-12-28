@@ -601,6 +601,7 @@ namespace nsCDEngine.BaseClasses
                 TIM = tMsg.TIM,
                 FLG = tMsg.FLG,
                 ORG = tMsg.ORG,//ORG-OK
+                GRO = tMsg.GRO,//7.112.3: CM- Why was this not cloned? It is needed for the routing of messages
                 QDX = tMsg.QDX,
                 LVL = tMsg.LVL,
                 ENG = tMsg.ENG,
