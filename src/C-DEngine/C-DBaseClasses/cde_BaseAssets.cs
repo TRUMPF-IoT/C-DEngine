@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2025 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -132,7 +132,7 @@ namespace nsCDEngine.BaseClasses
                             }
                             catch (Exception e)
                             {
-                                pMySYSLOG?.WriteToLog(0, 1, "LoadCrypto", $"Failed to create implementation of {tInter}. Most likely constructor not implemented correctly (must take ICDESecrets as first parameter): {e}", eMsgLevel.l1_Error);
+                                pMySYSLOG?.WriteToLog(0, 117, "LoadCrypto", $"Failed to create implementation of {tInter}. Most likely constructor not implemented correctly (must take ICDESecrets as first parameter): {e}", eMsgLevel.l1_Error);
                             }
                         }
                     }
@@ -662,7 +662,7 @@ namespace nsCDEngine.BaseClasses
                 uDir += "C-DEngine.dll";
             if (!TheCommonUtils.IsFeather())
                 MyServiceHostInfo.CodeSignThumb = MyCodeSigner.GetAppCert(MyServiceHostInfo.DontVerifyTrust, uDir, MyServiceHostInfo.VerifyTrustPath, MyServiceHostInfo.DontVerifyIntegrity);  //Must be loaded here to set trust level in HSI
-            MySYSLOG.WriteToLog(4153, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheBaseAssets", $"CodeSign ({MyServiceHostInfo.DontVerifyTrust}) Thumb:{MyServiceHostInfo.CodeSignThumb}", eMsgLevel.l4_Message));
+            MySYSLOG.WriteToLog(118, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheBaseAssets", $"CodeSign ({MyServiceHostInfo.DontVerifyTrust}) Thumb:{MyServiceHostInfo.CodeSignThumb}", eMsgLevel.l4_Message));
 
             if (MyLoc is TheDefaultLocalizationUtils)
             {
@@ -672,13 +672,13 @@ namespace nsCDEngine.BaseClasses
             #region step 5: output some system information
             if (MyServiceHostInfo.IsMemoryOptimized)
                 MySYSLOG.SetMaxLogEntries(10);
-            MySYSLOG.WriteToLog(4151, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", osInfoForLog, eMsgLevel.l4_Message));
+            MySYSLOG.WriteToLog(119, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", osInfoForLog, eMsgLevel.l4_Message));
 
             if (!string.IsNullOrEmpty(dotNetInfoForLog))
             {
-                MySYSLOG.WriteToLog(4152, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", dotNetInfoForLog, eMsgLevel.l4_Message));
+                MySYSLOG.WriteToLog(120, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", dotNetInfoForLog, eMsgLevel.l4_Message));
             }
-            MySYSLOG.WriteToLog(4153, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheBaseAssets", $"BaseDir: {MyServiceHostInfo.BaseDirectory} ClientBinRootDirectory: {MyServiceHostInfo.ClientBinRootDirectory}", eMsgLevel.l4_Message));
+            MySYSLOG.WriteToLog(121, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheBaseAssets", $"BaseDir: {MyServiceHostInfo.BaseDirectory} ClientBinRootDirectory: {MyServiceHostInfo.ClientBinRootDirectory}", eMsgLevel.l4_Message));
             #endregion
 
             #region step 6: determine WebSocket8 vs. WebSocketsSharp
@@ -686,7 +686,7 @@ namespace nsCDEngine.BaseClasses
             if (!string.IsNullOrEmpty(ws8FlagTemp))
             {
                 MyServiceHostInfo.IsWebSocket8Active = !TheCommonUtils.CBool(ws8FlagTemp);
-                MySYSLOG.WriteToLog(4154, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", $"Setting IsWebSocket8Active to {MyServiceHostInfo.IsWebSocket8Active} due to config", eMsgLevel.l4_Message));
+                MySYSLOG.WriteToLog(122, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", $"Setting IsWebSocket8Active to {MyServiceHostInfo.IsWebSocket8Active} due to config", eMsgLevel.l4_Message));
             }
             else
             {
@@ -702,7 +702,7 @@ namespace nsCDEngine.BaseClasses
 #else
                 tWSMsg += "Switching to WebSockets-Sharp";
 #endif
-                MySYSLOG.WriteToLog(4155, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", tWSMsg, eMsgLevel.l4_Message));
+                MySYSLOG.WriteToLog(123, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", tWSMsg, eMsgLevel.l4_Message));
             }
             #endregion
 
@@ -730,7 +730,7 @@ namespace nsCDEngine.BaseClasses
             }
             if (!bLocInitialized)
             {
-                MySYSLOG.WriteToLog(4156, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", "3rd Party ILocalization Hooks not found - using built-in", eMsgLevel.l4_Message));
+                MySYSLOG.WriteToLog(124, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", "3rd Party ILocalization Hooks not found - using built-in", eMsgLevel.l4_Message));
             }
             #endregion
 
@@ -769,7 +769,7 @@ namespace nsCDEngine.BaseClasses
             LocalHostQSender.StartSender(new TheChannelInfo(MyServiceHostInfo.MyDeviceInfo.DeviceID, MyScopeManager.ScopeID, MyServiceHostInfo.MyDeviceInfo.SenderType, MyServiceHostInfo.GetPrimaryStationURL(false)), null, false, null); //NEW:2.06 Setting Realscope here ///null correct - no subs on LocalhostQS in beginning //RScope-OK
             if ((MyServiceHostInfo.DisableWebSockets || MyServiceHostInfo.MyStationWSPort == 0) && !TheCommonUtils.IsHostADevice())
             {
-                MySYSLOG.WriteToLog(4157, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", $"WebSockets Disabled - no WSPort specified {MyServiceHostInfo.MyStationWSPort} or DisableWebSocket={MyServiceHostInfo.DisableWebSockets}", eMsgLevel.l4_Message));
+                MySYSLOG.WriteToLog(125, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseAssets", $"WebSockets Disabled - no WSPort specified {MyServiceHostInfo.MyStationWSPort} or DisableWebSocket={MyServiceHostInfo.DisableWebSockets}", eMsgLevel.l4_Message));
             }
             #endregion
 

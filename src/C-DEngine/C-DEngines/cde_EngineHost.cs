@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 
 #pragma warning disable CS1591    //TODO: Remove and document public methods
 
-//ERROR Range: 410 - 419
+//LOG RANGE: 0-99
 
 namespace nsCDEngine.Engines
 {
@@ -62,7 +62,7 @@ namespace nsCDEngine.Engines
                 bool Succes = _MyIStorageService.InitEdgeStore();
                 if (!Succes)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4138, new TSM("TheCDEngines", "Distributed StorageService could not be started. Node falls back to local storage only", eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(18, new TSM("TheCDEngines", "Distributed StorageService could not be started. Node falls back to local storage only", eMsgLevel.l2_Warning));
                     _MyIStorageService = null;
                 }
                 return Succes;
@@ -284,7 +284,7 @@ namespace nsCDEngine.Engines
                 _MyICacheStore = tStorageEngine?.AssociatedPlugin as ICacheStore;
             }
             TheBaseAssets.MyApplication?.MyUserManager?.Init(!TheBaseAssets.MyServiceHostInfo.IsUserManagerInStorage || MyIStorageService == null, false);
-            TheBaseAssets.MySYSLOG.WriteToLog(4143, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "UserManager Started", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(19, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "UserManager Started", eMsgLevel.l3_ImportantMessage));
 
             TheBaseEngine tBase = new ();
             ICDEPlugin tIBase = new TheThingEngine();
@@ -358,14 +358,14 @@ namespace nsCDEngine.Engines
 
             if (TheBaseAssets.MyServiceHostInfo.IsIsolated && TheBaseAssets.MyCDEPlugins.Count == 0)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4138, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Isolated Plugin Could not be found- ISOLater will exit", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(20, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Isolated Plugin Could not be found- ISOLater will exit", eMsgLevel.l1_Error));
                 TheBaseAssets.MyApplication.Shutdown("Isolated Plugin not found", true);
                 return;
             }
 
             if (!TheCommonUtils.IsFeather())
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4172, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(21, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files", eMsgLevel.l7_HostDebugMessage));
                 TheThing.ApplyConfigurationFilesAsync().ContinueWith(t =>
                 {
                     if (t.IsCompleted)
@@ -373,27 +373,27 @@ namespace nsCDEngine.Engines
                         var result = t.Result;
                         if (result.Success)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4173, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files - Done", eMsgLevel.l3_ImportantMessage, $"Files: {result.NumberOfFiles} Failed: {result.NumberOfFailedFiles}"));
+                            TheBaseAssets.MySYSLOG.WriteToLog(22, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files - Done", eMsgLevel.l3_ImportantMessage, $"Files: {result.NumberOfFiles} Failed: {result.NumberOfFailedFiles}"));
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4174, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files: One or more errors occurred. See previous log entries for additional details.", eMsgLevel.l1_Error, $"Files: {result.NumberOfFiles} Failed: {result.NumberOfFailedFiles}. {TheCommonUtils.GetAggregateExceptionMessage(t.Exception, !TSM.L(eDEBUG_LEVELS.ESSENTIALS))}"));
+                            TheBaseAssets.MySYSLOG.WriteToLog(23, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files: One or more errors occurred. See previous log entries for additional details.", eMsgLevel.l1_Error, $"Files: {result.NumberOfFiles} Failed: {result.NumberOfFailedFiles}. {TheCommonUtils.GetAggregateExceptionMessage(t.Exception, !TSM.L(eDEBUG_LEVELS.ESSENTIALS))}"));
                         }
                     }
                     else
                     {
                         if (t.Exception != null)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4174, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files: One or more errors occurred. See previous log entries for additional details.", eMsgLevel.l1_Error, TheCommonUtils.GetAggregateExceptionMessage(t.Exception, !TSM.L(eDEBUG_LEVELS.ESSENTIALS))));
+                            TheBaseAssets.MySYSLOG.WriteToLog(24, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files: One or more errors occurred. See previous log entries for additional details.", eMsgLevel.l1_Error, TheCommonUtils.GetAggregateExceptionMessage(t.Exception, !TSM.L(eDEBUG_LEVELS.ESSENTIALS))));
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4174, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files: One or more errors occurred. See previous log entries for details.", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(25, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Applying .cdeconfig files: One or more errors occurred. See previous log entries for details.", eMsgLevel.l1_Error));
                         }
                     }
                 });
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(4138, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Starting Engines", eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(26, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Starting Engines", eMsgLevel.l7_HostDebugMessage));
 
             IsHostReady = TheThingRegistry.RegisterHost();
 
@@ -416,7 +416,7 @@ namespace nsCDEngine.Engines
                 StartPluginService(tIBase.GetBaseEngine(), false, false);
             }
 
-            TheBaseAssets.MySYSLOG.WriteToLog(4137, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Initializing Plugins (Create instance and call InitEngineAssets)", eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(27, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Initializing Plugins (Create instance and call InitEngineAssets)", eMsgLevel.l7_HostDebugMessage));
             List<IBaseEngine> tStartList = new ();
             foreach (string tTargetStation in TheBaseAssets.MyCDEPlugins.Keys.ToList()) //KEY
             {
@@ -427,7 +427,7 @@ namespace nsCDEngine.Engines
             }
             //Ensures that internal plugins are loaded first and then NMI enhancements before all others
             var tSortedList = tStartList.OrderBy(s => s.GetBaseEngine().GetLowestCapability());
-            TheBaseAssets.MySYSLOG.WriteToLog(4137, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", $"Starting Plugins (RegisterEngine/Init/CreateUX) {(TheBaseAssets.MyServiceHostInfo.AsyncEngineStartup ? "async" : "sync")}", eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(28, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", $"Starting Plugins (RegisterEngine/Init/CreateUX) {(TheBaseAssets.MyServiceHostInfo.AsyncEngineStartup ? "async" : "sync")}", eMsgLevel.l7_HostDebugMessage));
             foreach (IBaseEngine tBase2 in tSortedList)
             {
                 if (tBase2 != null)
@@ -450,7 +450,7 @@ namespace nsCDEngine.Engines
                                     }
                                     catch (Exception ee)
                                     {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(4137, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", $"Plugin failed to start {tBase2?.GetEngineName()}", eMsgLevel.l1_Error, ee.ToString()));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(29, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", $"Plugin failed to start {tBase2?.GetEngineName()}", eMsgLevel.l1_Error, ee.ToString()));
                                     }
                                     StartedEngines++;
                                     if (StartedEngines == tStartList.Count)
@@ -469,7 +469,7 @@ namespace nsCDEngine.Engines
                     StartedEngines++;
             }
 
-            TheBaseAssets.MySYSLOG.WriteToLog(4137, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Starting Mini-Relay-Engines", eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(30, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Starting Mini-Relay-Engines", eMsgLevel.l7_HostDebugMessage));
             foreach (string tEngine in TheBaseAssets.MyServiceHostInfo.RelayEngines)
             {
                 if (string.IsNullOrEmpty(tEngine) || TheThingRegistry.IsEngineStarted(tEngine, false)) continue;
@@ -493,18 +493,18 @@ namespace nsCDEngine.Engines
         {
             TheBaseAssets.RecordServices();
 
-            TheBaseAssets.MySYSLOG.WriteToLog(4130, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Starting Communication", eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(31, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Starting Communication", eMsgLevel.l7_HostDebugMessage));
             if (!TheCommCore.StartCommunications())
             {
                 StopAllEngines();
-                TheBaseAssets.MySYSLOG.WriteToLog(4131, new TSM("TheCDEngines", "Communication could not be started! All Engines stopped", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(32, new TSM("TheCDEngines", "Communication could not be started! All Engines stopped", eMsgLevel.l1_Error));
                 TheBaseAssets.MyApplication.Shutdown("Communication could not start", true);
                 return;
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(4132, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Communication Started", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(33, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Communication Started", eMsgLevel.l3_ImportantMessage));
             StartIsolatedPlugins();
             TheBaseAssets.MyServiceHostInfo.AreAllEnginesStarted = true;
-            TheBaseAssets.MySYSLOG.WriteToLog(4133, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "All Engines Started", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(34, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "All Engines Started", eMsgLevel.l3_ImportantMessage));
             if (eventAllEnginesStarted2 != null)
             {
                 try
@@ -513,7 +513,7 @@ namespace nsCDEngine.Engines
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4134, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Some Plugin Crashed during AllEngineStarted event", eMsgLevel.l2_Warning, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(35, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Some Plugin Crashed during AllEngineStarted event", eMsgLevel.l2_Warning, e.ToString()));
                 }
             }
             if (TheBaseAssets.MyApplication.MyCommonDisco != null)
@@ -574,7 +574,7 @@ namespace nsCDEngine.Engines
             {
                 if (TheBaseAssets.MyServiceHostInfo.IgnoredEngines.Contains(pPluginName))
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4110, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l3_ImportantMessage, "Plugin-Service ignored by setting and will not start:" + pPluginName));
+                    TheBaseAssets.MySYSLOG.WriteToLog(36, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l3_ImportantMessage, "Plugin-Service ignored by setting and will not start:" + pPluginName));
                     return null;
                 }
                 bool IsCustomEngine = false;
@@ -635,7 +635,7 @@ namespace nsCDEngine.Engines
                 }
                 if (tIBase == null)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4110, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, $"Could not activate Plugin-Service: {pPluginName}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(37, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, $"Could not activate Plugin-Service: {pPluginName}"));
                     return null;
                 }
                 EngineAssetInfoAttribute.ApplyEngineAssetAttributes(tNType, tBase);
@@ -643,12 +643,12 @@ namespace nsCDEngine.Engines
                 EngineAssetInfoAttribute.ApplyDeviceTypeAttributes(tNType, tBase);
                 if (tIBase.GetBaseEngine() == null)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4110, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, "Plugin-Service refused to start:" + pPluginName));
+                    TheBaseAssets.MySYSLOG.WriteToLog(38, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, "Plugin-Service refused to start:" + pPluginName));
                     return null;
                 }
                 if (TheCommonUtils.CDbl(tIBase.GetBaseEngine().GetCDEMinVersion()) > TheBaseAssets.BuildVersion)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4110, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, string.Format("Plugin-Service {0} requires a newer version of the C-DEngine! Requires at least {1}, version is {2}", pPluginName, tIBase.GetBaseEngine().GetCDEMinVersion(), TheBaseAssets.BuildVersion)));
+                    TheBaseAssets.MySYSLOG.WriteToLog(39, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, string.Format("Plugin-Service {0} requires a newer version of the C-DEngine! Requires at least {1}, version is {2}", pPluginName, tIBase.GetBaseEngine().GetCDEMinVersion(), TheBaseAssets.BuildVersion)));
                     return null;
                 }
                 tBase.AssociatedPlugin = tIBase;
@@ -674,7 +674,7 @@ namespace nsCDEngine.Engines
             }
             catch (Exception eee)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4111, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, string.Format("Initializing Plugin-Service {0} crashed. Error: {1} - Plugin will be ignored", pPluginName, eee)));
+                TheBaseAssets.MySYSLOG.WriteToLog(40, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, string.Format("Initializing Plugin-Service {0} crashed. Error: {1} - Plugin will be ignored", pPluginName, eee)));
                 TheBaseAssets.MyCDEPlugins.Remove(pPluginName);
                 TheBaseAssets.MyCDEPluginTypes.Remove(pPluginName);
                 return null;
@@ -737,7 +737,7 @@ namespace nsCDEngine.Engines
         {
             bool bRetVal = false;
             FindPlugins();
-            TheBaseAssets.MySYSLOG.WriteToLog(4139, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Engines: Starting New Engines", eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(41, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Engines: Starting New Engines", eMsgLevel.l7_HostDebugMessage));
 
             foreach (string tTargetStation in TheBaseAssets.MyCDEPluginTypes.Keys)
             {
@@ -789,10 +789,10 @@ namespace nsCDEngine.Engines
 
             if (tBase.GetEngineState().IsUnloaded || tBase.GetEngineState().IsDisabled)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(412, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", $"Plugin {tBase.GetEngineName()} marked unloaded and will not be started", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(42, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", $"Plugin {tBase.GetEngineName()} marked unloaded and will not be started", eMsgLevel.l2_Warning));
                 return;
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(412, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Engines: Starting " + tBase.GetEngineName(), eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(43, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Engines: Starting " + tBase.GetEngineName(), eMsgLevel.l7_HostDebugMessage));
             tBase.GetEngineState().IsInEngineStartup = true;
             TheBaseAssets.LocalHostQSender.Subscribe(TheBaseAssets.MyScopeManager.AddScopeID(tBase.GetEngineName())); //NEW:2.06 LocalHost subscribes to all Plugins-Services
 
@@ -862,13 +862,13 @@ namespace nsCDEngine.Engines
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4171, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", $"Subscription to {tStationRole} rejected as part of Ignored or Simulation setting", eMsgLevel.l2_Warning));
+                            TheBaseAssets.MySYSLOG.WriteToLog(44, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", $"Subscription to {tStationRole} rejected as part of Ignored or Simulation setting", eMsgLevel.l2_Warning));
                             continue;
                         }
                     }
                     else
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4171, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", $"Foreign Scope rejected for incoming Engine Subscription {tStationRole}", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(45, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", $"Foreign Scope rejected for incoming Engine Subscription {tStationRole}", eMsgLevel.l2_Warning));
                         continue;
                     }
                     if (!FoundEngine && TheBaseAssets.MyServiceHostInfo.cdeNodeType == cdeNodeType.Relay)
@@ -922,7 +922,7 @@ namespace nsCDEngine.Engines
                             tInfo = new TheChannelInfo(pOriginator, tS, tTargetUrl);
                             tInfo.SetRealScopeID(tStationRole.Length > 1 ? TheBaseAssets.MyScopeManager.GetRealScopeIDFromEasyID(tStationRole[1]) : TheBaseAssets.MyScopeManager.ScopeID);        //GRSI: rare
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(4171, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("TheCDEngines", string.Format("Starting/Adding URL: {0} for Engine {1}", tTargetUrl, tTargetStation), eMsgLevel.l7_HostDebugMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(46, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("TheCDEngines", string.Format("Starting/Adding URL: {0} for Engine {1}", tTargetUrl, tTargetStation), eMsgLevel.l7_HostDebugMessage));
                         tBase.StartEngine(tInfo);
                     }
                 }
@@ -937,7 +937,7 @@ namespace nsCDEngine.Engines
         internal static void StopAllEngines()
         {
             if (TheBaseAssets.MySYSLOG != null)
-                TheBaseAssets.MySYSLOG.WriteToLog(416, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "STOPPING all Engines", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(47, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "STOPPING all Engines", eMsgLevel.l7_HostDebugMessage));
 
             TheBaseAssets.MasterSwitch = false;
             if (TheBaseAssets.MyApplication != null && TheBaseAssets.MyApplication.MyCommonDisco != null)
@@ -956,11 +956,11 @@ namespace nsCDEngine.Engines
                 }
                 catch (Exception e)
                 {
-                    if (TheBaseAssets.MySYSLOG != null) TheBaseAssets.MySYSLOG.WriteToLog(4135, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Some Plugin Crashed during eventEngineShutdown event", eMsgLevel.l2_Warning, e.ToString()));
+                    if (TheBaseAssets.MySYSLOG != null) TheBaseAssets.MySYSLOG.WriteToLog(48, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "Some Plugin Crashed during eventEngineShutdown event", eMsgLevel.l2_Warning, e.ToString()));
                 }
             }
             if (TheBaseAssets.MySYSLOG != null)
-                TheBaseAssets.MySYSLOG.WriteToLog(4136, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "All Engines STOPPED", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(49, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "All Engines STOPPED", eMsgLevel.l7_HostDebugMessage));
         }
 
         /// <summary>
@@ -1027,7 +1027,7 @@ namespace nsCDEngine.Engines
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(418, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "DeserializeStationInfo:FindPlugins", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(50, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCDEngines", "DeserializeStationInfo:FindPlugins", eMsgLevel.l1_Error, e.ToString()));
             }
         }
 
@@ -1137,7 +1137,7 @@ namespace nsCDEngine.Engines
                         }
                         if (!TheCommonUtils.IsDeviceSenderType(TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.SenderType) && !TheBaseAssets.MyCodeSigner.IsTrusted(BaseDir + relativeCurrentDir + fiNext.Name)) // CODE REVIEW: Use Path.Combine here? //IDST-OK: No CodeSigning Trust Check on Devices
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(418, new TSM("TheCDEngines", $"Auth Failed on Plugin {fiNext.Name} - ({BaseDir + relativeCurrentDir + fiNext.Name}) it does not have correct signature", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(51, new TSM("TheCDEngines", $"Auth Failed on Plugin {fiNext.Name} - ({BaseDir + relativeCurrentDir + fiNext.Name}) it does not have correct signature", eMsgLevel.l1_Error));
                             continue;
                         }
                         List<string> tL = pLoader.ScanForCDEPlugins(BaseDir + relativeCurrentDir + fiNext.Name, out TSM tTSM); 
@@ -1150,7 +1150,7 @@ namespace nsCDEngine.Engines
                         if (tTSM != null)
                         {
                             tTSM.ORG = "AppDomainLoader";
-                            TheBaseAssets.MySYSLOG.WriteToLog(418, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : tTSM);
+                            TheBaseAssets.MySYSLOG.WriteToLog(52, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : tTSM);
                         }
                     }
                     catch (ReflectionTypeLoadException eeee)
@@ -1166,15 +1166,15 @@ namespace nsCDEngine.Engines
                             }
                             res += $" (Loader Exception: {e})";
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(418, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", string.Format("ProcessDirectory:LoadAssembly {0} failed with ReflectionTypeLoadException", fiNext.Name), eMsgLevel.l1_Error, res));
+                        TheBaseAssets.MySYSLOG.WriteToLog(53, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", string.Format("ProcessDirectory:LoadAssembly {0} failed with ReflectionTypeLoadException", fiNext.Name), eMsgLevel.l1_Error, res));
                         if (bOldICDE)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4110, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, string.Format("Assembly {0} appears to be a plug-in for an earlier C-DEngine and is no longer supported.", fiNext.Name)));
+                            TheBaseAssets.MySYSLOG.WriteToLog(54, new TSM("TheCDEngines", "StartEngines", eMsgLevel.l1_Error, string.Format("Assembly {0} appears to be a plug-in for an earlier C-DEngine and is no longer supported.", fiNext.Name)));
                         }
                     }
                     catch (Exception eee)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(418, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", string.Format("ProcessDirectory:LoadAssembly {0} failed", fiNext.Name), eMsgLevel.l1_Error, eee.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(55, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", string.Format("ProcessDirectory:LoadAssembly {0} failed", fiNext.Name), eMsgLevel.l1_Error, eee.ToString()));
                     }
                 }
             }
@@ -1392,7 +1392,7 @@ namespace nsCDEngine.Engines
                     {
                         if (string.IsNullOrEmpty(dta?.DeviceType))
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4138, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has no DeviceType in the device type attribute declaration", eMsgLevel.l1_Error, $"{thingType.FullName}: {dta?.ToString()}"));
+                            TheBaseAssets.MySYSLOG.WriteToLog(56, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has no DeviceType in the device type attribute declaration", eMsgLevel.l1_Error, $"{thingType.FullName}: {dta?.ToString()}"));
 
                             continue;
                         }
@@ -1448,12 +1448,12 @@ namespace nsCDEngine.Engines
                             }
                             else
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4138, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has ConfigProperty attribute without cdeT", eMsgLevel.l1_Error, $"{thingType.FullName}: {configAttribute.NameOverride}"));
+                                TheBaseAssets.MySYSLOG.WriteToLog(57, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has ConfigProperty attribute without cdeT", eMsgLevel.l1_Error, $"{thingType.FullName}: {configAttribute.NameOverride}"));
                             }
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4138, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has ConfigProperty attribute without NameOverride", eMsgLevel.l1_Error, thingType.FullName));
+                            TheBaseAssets.MySYSLOG.WriteToLog(58, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has ConfigProperty attribute without NameOverride", eMsgLevel.l1_Error, thingType.FullName));
                         }
                     }
                 }
@@ -1512,12 +1512,12 @@ namespace nsCDEngine.Engines
                             }
                             else
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4138, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has SensorProperty attribute without cdeT", eMsgLevel.l1_Error, $"{thingType.FullName}: {sensorAttribute.NameOverride}"));
+                                TheBaseAssets.MySYSLOG.WriteToLog(59, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has SensorProperty attribute without cdeT", eMsgLevel.l1_Error, $"{thingType.FullName}: {sensorAttribute.NameOverride}"));
                             }
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4138, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has SensorProperty attribute without NameOverride", eMsgLevel.l1_Error, thingType.FullName));
+                            TheBaseAssets.MySYSLOG.WriteToLog(60, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCDEngines", "Plug-in has SensorProperty attribute without NameOverride", eMsgLevel.l1_Error, thingType.FullName));
                         }
                     }
                 }

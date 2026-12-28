@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -101,10 +101,10 @@ namespace nsCDEngine.Discovery
         /// <param name="onDeletedInterfaceSink"></param>
         public TheNetworkInfo(Action<object, TheIPDef> onNewInterfaceSink, Action<object, TheIPDef> onDeletedInterfaceSink)
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(138, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("UPnP", "Enter NetworkInfo"));
+            TheBaseAssets.MySYSLOG.WriteToLog(513, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("UPnP", "Enter NetworkInfo"));
 
             TheQueuedSenderRegistry.RegisterHealthTimer(PollInterface);
-            TheBaseAssets.MySYSLOG.WriteToLog(139, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("UPnP", "NetworkInfo - HostName :" + MyHostName));
+            TheBaseAssets.MySYSLOG.WriteToLog(514, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("UPnP", "NetworkInfo - HostName :" + MyHostName));
             GetLocalIPs(true);
             if (onNewInterfaceSink != null)
             {
@@ -113,14 +113,14 @@ namespace nsCDEngine.Discovery
                 {
                     if (address.IsDnsEnabled)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(141, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("UPnP", string.Format("NetworkInfo - Init-Address: {0} of {1}", address, AddressTable.Count), eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(515, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("UPnP", string.Format("NetworkInfo - Init-Address: {0} of {1}", address, AddressTable.Count), eMsgLevel.l3_ImportantMessage));
                         OnNewInterfaceEvent?.Invoke(this, address);
                     }
                 }
             }
             if (OnInterfaceDisabledEvent!=null)
                 OnInterfaceDisabledEvent += onDeletedInterfaceSink;
-            TheBaseAssets.MySYSLOG.WriteToLog(144, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("UPnP", "NetworkInfo - All Interfaces Initialized"));
+            TheBaseAssets.MySYSLOG.WriteToLog(516, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("UPnP", "NetworkInfo - All Interfaces Initialized"));
         }
 
         private void PollInterface(long pTimerCnt)
@@ -144,7 +144,7 @@ namespace nsCDEngine.Discovery
             }
             catch (Exception exception)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(147, new TSM("UPnP", "PollInterface Error", eMsgLevel.l1_Error, exception.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(517, new TSM("UPnP", "PollInterface Error", eMsgLevel.l1_Error, exception.ToString()));
             }
         }
 
@@ -171,7 +171,7 @@ namespace nsCDEngine.Discovery
                 }
                 catch (Exception)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(146, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("UPnP", $"Port {num} busy - trying next", eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG.WriteToLog(518, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("UPnP", $"Port {num} busy - trying next", eMsgLevel.l6_Debug));
                 }
             }
             socket.Close();
@@ -207,7 +207,7 @@ namespace nsCDEngine.Discovery
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(146, new TSM("UPnP", "IsIPInLocalSubnet Error", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(519, new TSM("UPnP", "IsIPInLocalSubnet Error", eMsgLevel.l1_Error, e.ToString()));
             }
             return false;
         }
@@ -400,7 +400,7 @@ namespace nsCDEngine.Discovery
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(258, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheNetworkInfo", "GetExternalIp Exception", eMsgLevel.l1_Error, e.Message));
+                    TheBaseAssets.MySYSLOG.WriteToLog(520, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheNetworkInfo", "GetExternalIp Exception", eMsgLevel.l1_Error, e.Message));
                 }
                 MyCall(externalIp, texip.Cookie);
             }

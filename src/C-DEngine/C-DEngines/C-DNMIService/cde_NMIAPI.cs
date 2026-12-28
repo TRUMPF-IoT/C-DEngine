@@ -359,7 +359,7 @@ namespace nsCDEngine.Engines.NMIService
                 return tFldInfo;
             else
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2345, new TSM(eEngineName.NMIService, string.Format("SmartControl (header=\"{0}\") of {2}-{3} could not be added, possible FldOrder({1}) conflict? ", pHeader, fldOrder, MyBaseThing?.EngineName, MyBaseThing?.FriendlyName), eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(2004, new TSM(eEngineName.NMIService, string.Format("SmartControl (header=\"{0}\") of {2}-{3} could not be added, possible FldOrder({1}) conflict? ", pHeader, fldOrder, MyBaseThing?.EngineName, MyBaseThing?.FriendlyName), eMsgLevel.l1_Error));
                 return null;
             }
         }
@@ -476,7 +476,7 @@ namespace nsCDEngine.Engines.NMIService
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(2343,TSM.L(eDEBUG_LEVELS.ESSENTIALS)?null: new TSM(eEngineName.NMIService, $"HTML Url {pFaceplateURL} of FacePlate not found on Relay!", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(2005,TSM.L(eDEBUG_LEVELS.ESSENTIALS)?null: new TSM(eEngineName.NMIService, $"HTML Url {pFaceplateURL} of FacePlate not found on Relay!", eMsgLevel.l1_Error));
                             return pFaceplateURL;
                         }
                     }
@@ -505,7 +505,7 @@ namespace nsCDEngine.Engines.NMIService
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(2343, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.NMIService, $"HTML Url {pFaceplateURL} of FacePlate not found on Relay!", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(2006, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.NMIService, $"HTML Url {pFaceplateURL} of FacePlate not found on Relay!", eMsgLevel.l1_Error));
                             return false;
                         }
                     }
@@ -911,7 +911,7 @@ namespace nsCDEngine.Engines.NMIService
                 tDash = GetEngineDashBoardByThing(pOwnerThing);
                 if (tDash == null)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2343, new TSM(eEngineName.NMIService, string.Format("Dashboard for Thing {0} not found!", pOwnerThing), eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(2007, new TSM(eEngineName.NMIService, string.Format("Dashboard for Thing {0} not found!", pOwnerThing), eMsgLevel.l1_Error));
                     return null;
                 }
             }
@@ -1038,7 +1038,7 @@ namespace nsCDEngine.Engines.NMIService
             {
                 TheCDEngines.MyNMIService.GetBaseThing().StatusLevel = 3;
                 TheCDEngines.MyNMIService.GetBaseThing().LastMessage = "AddDashboard failed!";
-                TheBaseAssets.MySYSLOG.WriteToLog(2345, new TSM(eEngineName.NMIService, TheCDEngines.MyNMIService.GetBaseThing().LastMessage, eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(2008, new TSM(eEngineName.NMIService, TheCDEngines.MyNMIService.GetBaseThing().LastMessage, eMsgLevel.l1_Error, e.ToString()));
             }
             return pDashInfo;
         }
@@ -1828,7 +1828,7 @@ namespace nsCDEngine.Engines.NMIService
             { ParentFld = pParent, MaxTileWidth = 18, TileWidth=ForceTileWidth, IsSmall = true, NoTE = true, FontSize = 24, HorizontalAlignment = "left", DoClose = tDoClose });
             if (tGroup == null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2345, new TSM(eEngineName.NMIService, $"Chart Group could not be created - FldOrder conflict? ({pFldOrder})", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(2009, new TSM(eEngineName.NMIService, $"Chart Group could not be created - FldOrder conflict? ({pFldOrder})", eMsgLevel.l1_Error));
                 return new cdeConcurrentDictionary<string, TheMetaDataBase>();
             }
             tGroup.AddOrUpdatePlatformBag(eWebPlatform.Any, new nmiPlatBag { Hide = true });
@@ -2938,7 +2938,7 @@ namespace nsCDEngine.Engines.NMIService
             {
                 TheCDEngines.MyNMIService.GetBaseThing().StatusLevel = 3;
                 TheCDEngines.MyNMIService.GetBaseThing().LastMessage = "###AddAboutButton failed!###";
-                TheBaseAssets.MySYSLOG.WriteToLog(2345, new TSM(eEngineName.NMIService, TheCDEngines.MyNMIService.GetBaseThing().LastMessage, eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(2010, new TSM(eEngineName.NMIService, TheCDEngines.MyNMIService.GetBaseThing().LastMessage, eMsgLevel.l1_Error, e.ToString()));
             }
 
             return tFld;

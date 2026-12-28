@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+﻿// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -49,11 +49,11 @@ namespace nsCDEngine.Communication
                 tMaxMsgSize = TheCommonUtils.GetMaxMessageSize(TheBaseAssets.MyServiceHostInfo.MyDeviceInfo.SenderType);
                 receiveBuffer = new byte[tMaxMsgSize];
                 buffer = new ArraySegment<byte>(receiveBuffer);
-                TheBaseAssets.MySYSLOG.WriteToLog(4367, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "New CustomProcessWS thread started ", eMsgLevel.l4_Message));
+                TheBaseAssets.MySYSLOG.WriteToLog(803, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "New CustomProcessWS thread started ", eMsgLevel.l4_Message));
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4367, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "Failure while starting new CustomProcessWS thread", eMsgLevel.l4_Message, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(804, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "Failure while starting new CustomProcessWS thread", eMsgLevel.l4_Message, e.ToString()));
                 return "Failure";
             }
 
@@ -93,7 +93,7 @@ namespace nsCDEngine.Communication
                             if (receiveResult.Count == 0)
                             {
                                 if (receiveResult.Count + offset != tMaxMsgSize)
-                                    TheBaseAssets.MySYSLOG.WriteToLog(4369,
+                                    TheBaseAssets.MySYSLOG.WriteToLog(805,
                                         TSM.L(eDEBUG_LEVELS.OFF)
                                             ? null
                                             : new TSM("ProcessWS",
@@ -143,7 +143,7 @@ namespace nsCDEngine.Communication
                 hasFaulted = true;
                 if (TheBaseAssets.MasterSwitch)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4369, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ProcessWS", $"CustomProcessWS Loop has failed because WebSocket was closed during ReceiveAsync. {eee.Message}", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(806, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ProcessWS", $"CustomProcessWS Loop has failed because WebSocket was closed during ReceiveAsync. {eee.Message}", eMsgLevel.l1_Error));
                 }
             }
             if (hasFaulted || (websocket != null && websocket.State != WebSocketState.Closed))
@@ -178,7 +178,7 @@ namespace nsCDEngine.Communication
                         if (!tTask.IsCompleted)
                         {
                             var timeoutValue = TheBaseAssets.MyServiceHostInfo.TO.WsTimeOut * 10;
-                            TheBaseAssets.MySYSLOG.WriteToLog(43610, new TSM("TheWSProcessor", $"WebSocketServer-PostToSocket error: PostAsync Timeout {tTask.Status} after {timeoutValue} ms for {MyQSender?.MyTargetNodeChannel}", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(807, new TSM("TheWSProcessor", $"WebSocketServer-PostToSocket error: PostAsync Timeout {tTask.Status} after {timeoutValue} ms for {MyQSender?.MyTargetNodeChannel}", eMsgLevel.l1_Error));
                             errorMsg = $"SendAsync timed out after {timeoutValue} ms";
                             HasFaulted = true;
                         }
@@ -186,7 +186,7 @@ namespace nsCDEngine.Communication
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(43610, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "WebSocketServer-PostToSocket Error:", eMsgLevel.l1_Error, ((int)TheBaseAssets.MyServiceHostInfo.DebugLevel > 1 ? e.ToString() : e.Message)));
+                    TheBaseAssets.MySYSLOG.WriteToLog(808, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSProcessor", "WebSocketServer-PostToSocket Error:", eMsgLevel.l1_Error, ((int)TheBaseAssets.MyServiceHostInfo.DebugLevel > 1 ? e.ToString() : e.Message)));
                     errorMsg = $"PostToSocket failed: {e.Message}";
                     HasFaulted = true;
                 }

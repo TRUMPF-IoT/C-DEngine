@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -617,7 +617,7 @@ namespace nsCDEngine.ViewModels
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("SetProxy", $"Failure to set Proxy", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(165, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("SetProxy", $"Failure to set Proxy", eMsgLevel.l1_Error, e.ToString()));
             }
             return true;
         }
@@ -1323,7 +1323,7 @@ namespace nsCDEngine.ViewModels
                     {
                         TheBaseAssets.MyScopeManager.SetScopeIDFromEasyID(tScopes[0]);
                         TheBaseAssets.MyServiceHostInfo.RequiresConfiguration = false;
-                        TheBaseAssets.MySYSLOG.WriteToLog(2822, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Scope {tScopes[0]} found in Certificate and used for node", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(166, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Scope {tScopes[0]} found in Certificate and used for node", eMsgLevel.l3_ImportantMessage));
                     }
                 }
             }
@@ -1475,6 +1475,17 @@ namespace nsCDEngine.ViewModels
         /// if true, the C-DEngine is running in "Unsafe" mode and custom plugins can be installed
         /// </summary>
         public bool DontVerifyTrust
+        {
+            get;
+            internal set;
+        }
+
+        /// <summary>
+        /// If true, every write into ClientBin is refused (read-only lock-down). It can only be set at
+        /// startup (ParseSettings, IsCalledAtStartup) and has an internal setter, so a plugin loaded later
+        /// cannot flip the lock at runtime by changing the ClientBinReadOnly setting.
+        /// </summary>
+        public bool ClientBinReadOnly
         {
             get;
             internal set;

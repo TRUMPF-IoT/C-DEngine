@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -138,7 +138,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception obErr)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(1232, new TSM("SSM", "<HR>Create-Session: Exception occured:", obErr.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(552, new TSM("SSM", "<HR>Create-Session: Exception occured:", obErr.ToString()));
             }
             return pSession;
         }
@@ -208,7 +208,7 @@ namespace nsCDEngine.Communication
                 // session of a node nor binds a new one to it. Only a connect that CreateSenderFromISB accepted does that.
                 if (pRequestData.SessionState == null && !NoCreate)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(1234, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("SSM", $"SESS: Creating new Session for {pRequestData.cdeRealPage}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(553, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("SSM", $"SESS: Creating new Session for {pRequestData.cdeRealPage}"));
                     pRequestData.SessionState = CreateSession(pRequestData, pSessionID);
                     pRequestData.SessionState.MyDevice = Guid.Empty;
                     if (pRequestData.SessionState.StateCookies == null) pRequestData.SessionState.StateCookies = new cdeConcurrentDictionary<string, string>();
@@ -222,7 +222,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(1233, new TSM("SSM", "<HR>GetSessionState: Exception occured:", e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(554, new TSM("SSM", "<HR>GetSessionState: Exception occured:", e.ToString()));
             }
             return IsNewState;
         }
@@ -244,7 +244,7 @@ namespace nsCDEngine.Communication
 
                 MySessionStates.RemoveItems(tList, null);
                 if (tCnt > 0)
-                    TheBaseAssets.MySYSLOG.WriteToLog(1234, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("SSM", $"Removed {tCnt} Sessions for DeviceID:{pID}", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(555, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("SSM", $"Removed {tCnt} Sessions for DeviceID:{pID}", eMsgLevel.l3_ImportantMessage));
                 return tList.Count;
             }
             return 0;
@@ -268,7 +268,7 @@ namespace nsCDEngine.Communication
             SessionState.HasExpired = true;
             SessionState.EndTime = DateTimeOffset.Now;
             SessionState.ARApp = Guid.Empty;
-            TheBaseAssets.MySYSLOG.WriteToLog(1234, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("SSM", $"Session killed at {TheCommonUtils.GetDateTimeString(DateTimeOffset.Now)} for RemoteAdr: {TheCommonUtils.GetDeviceIDML(SessionState.MyDevice)}", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(556, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("SSM", $"Session killed at {TheCommonUtils.GetDateTimeString(DateTimeOffset.Now)} for RemoteAdr: {TheCommonUtils.GetDeviceIDML(SessionState.MyDevice)}", eMsgLevel.l3_ImportantMessage));
             TheCommonUtils.cdeRunAsync("RemoveSession", true, (o) => MySessionStates.RemoveAnItem(SessionState, null)); //Do not block the main thread...take your time HasExpired is set :)
         }
 
@@ -351,7 +351,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(1235, new TSM("SSM", "<HR>SetVer: Exception occurred:", e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(557, new TSM("SSM", "<HR>SetVer: Exception occurred:", e.ToString()));
             }
         }
 
@@ -404,13 +404,13 @@ namespace nsCDEngine.Communication
                 if (TheCDEngines.MyStorageService != null)
                 {
                     //LogSession(pSession.cdeMID, pSession.CurrentURL, pSession.Browser, pSession.BrowserDesc, pSession.InitReferer, pSession.CustomData);
-                    TheBaseAssets.MySYSLOG.WriteToLog(1236, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("SSM", "WriteRession: Writing ", eMsgLevel.l6_Debug, pSession.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(558, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("SSM", "WriteRession: Writing ", eMsgLevel.l6_Debug, pSession.ToString()));
                 }
 #endif
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(1237, new TSM("SSM", "WriteRession: Exception occured:", eMsgLevel.l2_Warning, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(559, new TSM("SSM", "WriteRession: Exception occured:", eMsgLevel.l2_Warning, e.ToString()));
             }
         }
 

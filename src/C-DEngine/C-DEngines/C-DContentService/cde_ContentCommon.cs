@@ -17,7 +17,7 @@ using System.Text;
 // ReSharper disable MergeSequentialChecks
 // ReSharper disable UseNullPropagation
 
-//ERROR Range: 420- 429
+//ERROR Range: 1000-1026
 
 namespace nsCDEngine.Engines.ContentService
 {
@@ -110,7 +110,7 @@ namespace nsCDEngine.Engines.ContentService
         {
             if (!TheBaseAssets.MyServiceHostInfo.IsCloudService || !TheBaseAssets.MyServiceHostInfo.DisableNMI || pMsg?.LocalCallback != null)
                 return true;
-            TheBaseAssets.MySYSLOG.WriteToLog(4021, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"User sync ({pMsg?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMsg?.Message?.GetOriginator() ?? Guid.Empty)} ignored: a cloud node without NMI syncs no users with other nodes", eMsgLevel.l2_Warning));
+            TheBaseAssets.MySYSLOG.WriteToLog(1000, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"User sync ({pMsg?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMsg?.Message?.GetOriginator() ?? Guid.Empty)} ignored: a cloud node without NMI syncs no users with other nodes", eMsgLevel.l2_Warning));
             return false;
         }
 
@@ -136,7 +136,7 @@ namespace nsCDEngine.Engines.ContentService
                     if (!TheBaseAssets.MyServiceHostInfo.IsCloudService || TheBaseAssets.MyScopeManager.IsScopingEnabled) //Just to be sure..this should never come here anyway EVER!
                         TheCDEngines.MyThingEngine.HandleMessage(sender, pIncoming);
                     else
-                        TheBaseAssets.MySYSLOG.WriteToLog(4013, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Illegal TSM {Command[0]} received from {pMsg.Message.GetOriginator()} will be ignored ({pMsg.Message.FLG})", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(1001, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Illegal TSM {Command[0]} received from {pMsg.Message.GetOriginator()} will be ignored ({pMsg.Message.FLG})", eMsgLevel.l2_Warning));
                     break;
                 case "CDE_GET_ENGINEJS":    //New 4.107: Allow for custom JS NMI engines without our NMI Runtime
                     {
@@ -201,7 +201,7 @@ namespace nsCDEngine.Engines.ContentService
                     break;
                 case "CDE_GET_SYSLOG":
                     if (!TheBaseEngine.IsNodeStateRequestAllowed(pMsg)) break;
-                    TheBaseAssets.MySYSLOG.WriteToLog(4011, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"received Get_Syslog from : {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(1002, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"received Get_Syslog from : {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
                     try
                     {
                         if (!IsCollectingState && (!TheBaseAssets.MyServiceHostInfo.IsCloudService || DateTimeOffset.Now.Subtract(LastServiceInfo).TotalSeconds > 30 || (Command.Length > 1 && Command[1] == "FORCE")))
@@ -214,7 +214,7 @@ namespace nsCDEngine.Engines.ContentService
                             }
                             catch (Exception)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4012, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Error during collection of node syslog", eMsgLevel.l1_Error));
+                                TheBaseAssets.MySYSLOG.WriteToLog(1003, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Error during collection of node syslog", eMsgLevel.l1_Error));
                             }
                             finally
                             {
@@ -238,12 +238,12 @@ namespace nsCDEngine.Engines.ContentService
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4013, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"FAILED to respond to Get_Syslog from : {pMsg.Message.GetOriginator()}", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(1004, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"FAILED to respond to Get_Syslog from : {pMsg.Message.GetOriginator()}", eMsgLevel.l1_Error, e.ToString()));
                     }
                     break;
                 case "CDE_GET_SERVICEINFO":
                     if (!TheBaseEngine.IsNodeStateRequestAllowed(pMsg)) return;
-                    TheBaseAssets.MySYSLOG.WriteToLog(4011, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"received Get_ServiceInfo from : {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(1005, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"received Get_ServiceInfo from : {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
                     try
                     {
                         if (!IsCollectingState && (!TheBaseAssets.MyServiceHostInfo.IsCloudService || DateTimeOffset.Now.Subtract(LastServiceInfo).TotalSeconds > 30 || (Command.Length > 1 && Command[1] == "FORCE")))
@@ -300,12 +300,12 @@ namespace nsCDEngine.Engines.ContentService
                                     tBase.UpdateEngineState(pMsg.Message.SID);
                                     tState.MyServices.Add(tBase.GetEngineState());
                                 }
-                                TheBaseAssets.MySYSLOG.WriteToLog(4012, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"sending Get_ServiceInfo back to: {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
+                                TheBaseAssets.MySYSLOG.WriteToLog(1006, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"sending Get_ServiceInfo back to: {pMsg.Message.GetOriginator()}", eMsgLevel.l3_ImportantMessage));
                                 LastSentServiceInfo =new StringBuilder(TheCommonUtils.SerializeObjectToJSONStringM(tState));
                             }
                             catch (Exception)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4012, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Error during collection of node state", eMsgLevel.l1_Error));
+                                TheBaseAssets.MySYSLOG.WriteToLog(1007, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Error during collection of node state", eMsgLevel.l1_Error));
                             }
                             finally
                             {
@@ -329,7 +329,7 @@ namespace nsCDEngine.Engines.ContentService
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4013, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"FAILED to respond to Get_ServiceInfo from : {pMsg.Message.GetOriginator()}", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(1008, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"FAILED to respond to Get_ServiceInfo from : {pMsg.Message.GetOriginator()}", eMsgLevel.l1_Error, e.ToString()));
                     }
                     return;
                 case "CDE_GETBLOB":
@@ -360,7 +360,7 @@ namespace nsCDEngine.Engines.ContentService
                                     break;
                                 }
                             }
-                            TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Blob Received but No longer in BlobCache. Name:{0} Size:{1}", Command[1], pMsg.Message.PLB.Length), eMsgLevel.l2_Warning));
+                            TheBaseAssets.MySYSLOG.WriteToLog(1009, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Blob Received but No longer in BlobCache. Name:{0} Size:{1}", Command[1], pMsg.Message.PLB.Length), eMsgLevel.l2_Warning));
                         }
                     }
                     break;
@@ -441,7 +441,7 @@ namespace nsCDEngine.Engines.ContentService
                             if (tScopes?.Count > 0)
                             {
                                 tScope=tScopes[0];  //if we have found a scope ID in the cert...use it instead of what the NMI wants or random
-                                TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"Scope {tScopes[0]} found in Certificate and used for node", eMsgLevel.l3_ImportantMessage));
+                                TheBaseAssets.MySYSLOG.WriteToLog(1010, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"Scope {tScopes[0]} found in Certificate and used for node", eMsgLevel.l3_ImportantMessage));
                             }
                         }
                         if (string.IsNullOrEmpty(tScope))
@@ -459,7 +459,7 @@ namespace nsCDEngine.Engines.ContentService
                         TheBaseAssets.MyServiceHostInfo.RequiresConfiguration = false;
                         TheBaseAssets.MySettings.UpdateLocalSettings();
 
-                        TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, "CDE_REQ_SCOPEID: Received", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(1011, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, "CDE_REQ_SCOPEID: Received", eMsgLevel.l3_ImportantMessage));
 
                         TheRequestData tReqData = new ();
                         TheBaseAssets.MySession.GetSessionState(TheCommonUtils.CGuid(pMsg.Message.SEID), tReqData, true);
@@ -555,7 +555,7 @@ namespace nsCDEngine.Engines.ContentService
                                 }
                                 catch (Exception)
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, "Login tried by failed with error", eMsgLevel.l1_Error));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(1012, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, "Login tried by failed with error", eMsgLevel.l1_Error));
                                 }
                             }
                         }
@@ -597,7 +597,7 @@ namespace nsCDEngine.Engines.ContentService
                             }
                             catch (Exception)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, "Login tried by failed with error", eMsgLevel.l1_Error));
+                                TheBaseAssets.MySYSLOG.WriteToLog(1013, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, "Login tried by failed with error", eMsgLevel.l1_Error));
                             }
                         }
                     }
@@ -616,7 +616,7 @@ namespace nsCDEngine.Engines.ContentService
                     break;
                 case "CDE_SYNCUSER":
                     if (!IsUserSyncAllowed(pMsg)) break;
-                    TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"CDE_SYNC_USER: Received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())}", eMsgLevel.l3_ImportantMessage)); 
+                    TheBaseAssets.MySYSLOG.WriteToLog(1014, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"CDE_SYNC_USER: Received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())}", eMsgLevel.l3_ImportantMessage));
                     List<TheUserDetails> tList = TheCommonUtils.DeserializeJSONStringToObject<List<TheUserDetails>>(pMsg.Message.PLS);
                     TheUserManager.MergeUsers(tList);
                     break;
@@ -637,12 +637,12 @@ namespace nsCDEngine.Engines.ContentService
                                 {
                                     if (tBase.HasCapability(eThingCaps.Internal))
                                     {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.ContentService, $"Disable Plugin received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())} but internal plugin cannot be disabled", eMsgLevel.l1_Error));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(1015, new TSM(eEngineName.ContentService, $"Disable Plugin received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())} but internal plugin cannot be disabled", eMsgLevel.l1_Error));
                                         return;
                                     }
                                     if (tBase.HasCapability(eThingCaps.MustBePresent))
                                     {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.ContentService, $"Disable Plugin received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())} but plugin must be present", eMsgLevel.l1_Error));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(1016, new TSM(eEngineName.ContentService, $"Disable Plugin received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())} but plugin must be present", eMsgLevel.l1_Error));
                                         return;
                                     }
                                 }
@@ -654,7 +654,7 @@ namespace nsCDEngine.Engines.ContentService
                     }
                     catch(Exception)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7678, new TSM(eEngineName.ContentService, $"Disable Plugin received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())} but failed", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(1017, new TSM(eEngineName.ContentService, $"Disable Plugin received from {TheCommonUtils.GetDeviceIDML(pMsg.Message.GetOriginator())} but failed", eMsgLevel.l1_Error));
                     }
                     break;
                 case "CDE_REQ_WIPEALL":
@@ -709,15 +709,15 @@ namespace nsCDEngine.Engines.ContentService
                         TheCommCore.PublishToOriginator(pMsg.Message, new TSM(eEngineName.ContentService, "CDE_DEVICEREGED:FAILED" + (Command.Length > 1 ? (":" + Command[1]) : ""), HasFailed));
                     break;
                 case "CDE_REQ_UPDATE":
-                    TheBaseAssets.MySYSLOG.WriteToLog(4014, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, $"CDE_REQ_UPDATE received", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(1018, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, $"CDE_REQ_UPDATE received", eMsgLevel.l3_ImportantMessage));
                     if (TheBaseAssets.MyServiceHostInfo.IsCloudService
                         || (!pMsg.Message.IsFirstNode() && !TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration)  // CODE REVIEW: Removed this check for MeshManager remote push/restart. Is this the right approach? -> Revisit MeshMgr securiyt workitem
                         || (!TheUserManager.HasUserAccess(pMsg.CurrentUserID, 128) && !TheBaseAssets.MyServiceHostInfo.AllowAutoUpdate)
                         || TheBaseAssets.MyApplication.MyISMRoot == null) return;
-                    TheBaseAssets.MySYSLOG.WriteToLog(4015, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, $"Auto Update Allowed - scanning", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(1019, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, $"Auto Update Allowed - scanning", eMsgLevel.l3_ImportantMessage));
                     if (TheBaseAssets.MyApplication?.MyISMRoot?.ScanForISMUpdate(true, true, false) != null)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4016, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, $"Launching Updater", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(1020, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, $"Launching Updater", eMsgLevel.l3_ImportantMessage));
                         TheBaseAssets.MyApplication?.MyISMRoot?.LaunchUpdater(null, null,null, true);
                     }
                     break;
@@ -778,7 +778,7 @@ namespace nsCDEngine.Engines.ContentService
         TheBlobData ProcessBlobRequest(TSM pMessage, Action<TSM> pLocalCallback, bool IsLocalOnly)
         {
             TheBlobData tBlobBuffer = null;
-            TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, string.Format("Process-BlobRequest for Blob {0} received (IsLocalRequest={1})", pMessage.TXT, IsLocalOnly), eMsgLevel.l6_Debug), true);
+            TheBaseAssets.MySYSLOG.WriteToLog(1021, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, string.Format("Process-BlobRequest for Blob {0} received (IsLocalRequest={1})", pMessage.TXT, IsLocalOnly), eMsgLevel.l6_Debug), true);
 
             string[] Command = pMessage.TXT.Split(':');
             string tFileRequested = ""; if (Command.Length > 1) tFileRequested = Command[1];
@@ -798,7 +798,7 @@ namespace nsCDEngine.Engines.ContentService
                     return null;
             }
 
-            TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Process-BlobRequest is looking for Asset:{0}", AssFile), eMsgLevel.l6_Debug), true);
+            TheBaseAssets.MySYSLOG.WriteToLog(1022, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Process-BlobRequest is looking for Asset:{0}", AssFile), eMsgLevel.l6_Debug), true);
             // A request from another node has no local callback. A cloud node answers it only with a file. Other nodes also run their HTTP
             // interceptors and pages for the name, as the scripts and styles of their plugins are served to the browsers on other nodes.
             bool tFromOtherNode = pLocalCallback == null;
@@ -869,14 +869,14 @@ namespace nsCDEngine.Engines.ContentService
                 if (!IsLocalOnly)
                 {
                     BlobGetRequest.SetNotToSendAgain(true);
-                    TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Publishing Block Back to {0} BlockSize:{1}", pMessage.GetOriginator(), BlobGetRequest.PLB == null ? 0 : BlobGetRequest.PLB.Length), eMsgLevel.l3_ImportantMessage), true);
+                    TheBaseAssets.MySYSLOG.WriteToLog(1023, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("Publishing Block Back to {0} BlockSize:{1}", pMessage.GetOriginator(), BlobGetRequest.PLB == null ? 0 : BlobGetRequest.PLB.Length), eMsgLevel.l3_ImportantMessage), true);
                     TheCommCore.PublishToOriginator(pMessage, BlobGetRequest);
                 }
                 pLocalCallback?.Invoke(BlobGetRequest);
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("Publishing Block Back to {0} FAILED", pMessage.GetOriginator()), eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(1024, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("Publishing Block Back to {0} FAILED", pMessage.GetOriginator()), eMsgLevel.l1_Error, e.ToString()));
             }
             return tBlobBuffer;
         }
@@ -975,7 +975,7 @@ namespace nsCDEngine.Engines.ContentService
                     tTSM.TXT += ";" + tData.LastBlobUpdate.DateTime.ToFileTimeUtc();
                 }
                 TheCommCore.PublishCentral(tTopic, tTSM);
-                TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Requesting Blob for ({pBlobName}) was Sent to Channels with ScopeHash:({(TheBaseAssets.MyScopeManager.IsScopingEnabled ? TheBaseAssets.MyScopeManager.GetRealScopeID(tTSM.SID)?.Substring(0, 4) : "Scope not set, yet")})", eMsgLevel.l6_Debug, tTSM.SID), true); //TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null :
+                TheBaseAssets.MySYSLOG.WriteToLog(1025, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Requesting Blob for ({pBlobName}) was Sent to Channels with ScopeHash:({(TheBaseAssets.MyScopeManager.IsScopingEnabled ? TheBaseAssets.MyScopeManager.GetRealScopeID(tTSM.SID)?.Substring(0, 4) : "Scope not set, yet")})", eMsgLevel.l6_Debug, tTSM.SID), true); //TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null :
             }
             if (tData != null && tData.BlobData != null && tData.cdeEXP < 0)
                 TheBaseAssets.MyBlobCache.RemoveAnItemByKey(tCacheBlobName, null);
@@ -997,7 +997,7 @@ namespace nsCDEngine.Engines.ContentService
                         res = DateTime.FromFileTimeUtc(TheCommonUtils.CLng(res)).ToString(CultureInfo.InvariantCulture);
                 }
 
-                TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Blob received {BlobName} from ORG:{TheCommonUtils.GetDeviceIDML(pResult?.ORG)} - Result:{res}", eMsgLevel.l6_Debug), true);  //ORG-OK TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null :
+                TheBaseAssets.MySYSLOG.WriteToLog(1026, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, $"Blob received {BlobName} from ORG:{TheCommonUtils.GetDeviceIDML(pResult?.ORG)} - Result:{res}", eMsgLevel.l6_Debug), true);  //ORG-OK TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null :
                 string tCacheBlobName = BlobName + (string.IsNullOrEmpty(pResult.SID) ? "" : TheBaseAssets.MyScopeManager.GetRealScopeID(pResult.SID)); //GRSI: rare
                 tData = TheBaseAssets.MyBlobCache.GetEntryByID(tCacheBlobName);
                 if (tData == null || tData.BlobData==null)

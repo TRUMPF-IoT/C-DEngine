@@ -10,8 +10,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Threading;
 using System.Diagnostics;
+using System.IO;
 
 using C_DEngine.Tests.TestCommon;
+using nsCDEngine.BaseClasses;
 using nsCDEngine.Engines;
 using nsCDEngine.Engines.StorageService;
 using nsCDEngine.ViewModels;
@@ -26,6 +28,242 @@ namespace CDEngine.StorageService.Net45.Tests
         #endregion
 
         #region METHODS
+
+        [TestCase("../outside")]
+        [TestCase("..\\outside")]
+        [TestCase("folder/file")]
+        [TestCase("folder\\file")]
+        [TestCase("C:outside")]
+        [TestCase(".")]
+        [TestCase("..")]
+        [TestCase("file*")]
+        public void StoreInitialization_RejectsPathsInCacheNames(string name)
+        {
+            using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null);
+            Assert.That(mirror.TryInitializeStore(new TheStorageMirrorParameters { CacheTableName = name }), Is.False);
+            Assert.That(mirror.IsReady, Is.False);
+            Assert.That(mirror.MyStoreID, Is.Empty);
+            Assert.That(mirror.TryCreateStore(new TheStorageMirrorParameters { CacheTableName = name }, null), Is.False);
+            Assert.That(mirror.IsReady, Is.False);
+            mirror.CacheTableName = name;
+            Assert.That(mirror.TryInitializeStore(new TheStorageMirrorParameters()), Is.False);
+            Assert.That(mirror.IsReady, Is.False);
+            Assert.That(mirror.MyStoreID, Is.Empty);
+        }
+
+        [Test]
+        public async Task StoreInitialization_InvalidCacheNameReturnsFalseAsync()
+        {
+            using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null);
+            var result = mirror.InitializeStoreAsync(new TheStorageMirrorParameters { CacheTableName = "../outside" });
+            Assert.That(await Task.WhenAny(result, Task.Delay(1000)), Is.SameAs(result));
+            Assert.That(await result, Is.False);
+            Assert.That(mirror.IsReady, Is.False);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StoreInitialization_ImportsAndLoadsAFileFromClientBin(bool absolutePath)
+        {
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var randomDeviceId = hostInfo.UseRandomDeviceID;
+            var clientBin = Path.Combine(hostInfo.ClientBinRootDirectory, "ClientBin");
+            var cache = Path.Combine(clientBin, "cache");
+            var importDir = Path.Combine(clientBin, "cdeimport-" + Guid.NewGuid().ToString("N"));
+            var source = Path.Combine(importDir, "input.json");
+            var tableName = "cdeimport-" + Guid.NewGuid().ToString("N");
+            var destination = Path.Combine(cache, tableName);
+            var recordId = Guid.NewGuid();
+            var content = "[{\"cdeMID\":\"" + recordId + "\",\"TXTPattern\":\"imported\"}]";
+            Directory.CreateDirectory(importDir);
+            File.WriteAllText(source, content);
+            try
+            {
+                hostInfo.UseRandomDeviceID = false;
+                using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
+                Assert.That(mirror.TryInitializeStore(new TheStorageMirrorParameters { CacheTableName = tableName, ImportFile = absolutePath ? source : Path.GetRelativePath(clientBin, source), LoadSync = true, DontRegisterInMirrorRepository = true }), Is.True);
+                Assert.That(File.ReadAllText(destination), Is.EqualTo(content));
+                Assert.That(mirror.GetEntryByID(recordId)?.TXTPattern, Is.EqualTo("imported"));
+            }
+            finally
+            {
+                hostInfo.UseRandomDeviceID = randomDeviceId;
+                File.Delete(source);
+                Directory.Delete(importDir);
+                File.Delete(destination);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StoreInitialization_RejectsExistingCacheAndOutsideImport(bool existingCache)
+        {
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var randomDeviceId = hostInfo.UseRandomDeviceID;
+            var clientBin = Path.Combine(hostInfo.ClientBinRootDirectory, "ClientBin");
+            var cache = Path.Combine(clientBin, "cache");
+            var tableName = "cdeimport-" + Guid.NewGuid().ToString("N");
+            var destination = Path.Combine(cache, tableName);
+            var source = Path.Combine(clientBin, tableName + ".json");
+            Directory.CreateDirectory(cache);
+            File.WriteAllText(source, "[]");
+            if (existingCache)
+                File.WriteAllText(destination, "existing");
+            try
+            {
+                hostInfo.UseRandomDeviceID = false;
+                using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
+                var parameters = new TheStorageMirrorParameters { CacheTableName = tableName, ImportFile = existingCache ? source : "../outside.json", LoadSync = true, DontRegisterInMirrorRepository = true };
+                Assert.That(mirror.TryInitializeStore(parameters), Is.False);
+                Assert.That(mirror.MyStoreID, Is.Empty);
+                Assert.That(mirror.IsReady, Is.False);
+                Assert.That(File.Exists(destination), Is.EqualTo(existingCache));
+                if (existingCache)
+                {
+                    Assert.That(File.ReadAllText(destination), Is.EqualTo("existing"));
+                    File.Delete(destination);
+                    Assert.That(mirror.TryInitializeStore(parameters), Is.True);
+                    Assert.That(File.ReadAllText(destination), Is.EqualTo("[]"));
+                }
+            }
+            finally
+            {
+                hostInfo.UseRandomDeviceID = randomDeviceId;
+                File.Delete(source);
+                File.Delete(destination);
+            }
+        }
+
+        [Test]
+        public async Task CreateStoreAsync_ReportsImportCollisionWithoutThrowing()
+        {
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var randomDeviceId = hostInfo.UseRandomDeviceID;
+            var clientBin = Path.Combine(hostInfo.ClientBinRootDirectory, "ClientBin");
+            var name = "cdeimport-" + Guid.NewGuid().ToString("N");
+            var source = Path.Combine(clientBin, name + ".json");
+            var destination = Path.Combine(clientBin, "cache", name);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination));
+            File.WriteAllText(source, "[]");
+            File.WriteAllText(destination, "existing");
+            try
+            {
+                hostInfo.UseRandomDeviceID = false;
+                using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
+                var parameters = new TheStorageMirrorParameters { CacheTableName = name, ImportFile = source, LoadSync = true, DontRegisterInMirrorRepository = true };
+                var result = mirror.CreateStoreAsync(parameters, null);
+                Assert.That(await Task.WhenAny(result, Task.Delay(1000)), Is.SameAs(result));
+                Assert.That(await result, Is.False);
+                Assert.That(mirror.IsReady, Is.False);
+                Assert.That(File.ReadAllText(destination), Is.EqualTo("existing"));
+            }
+            finally
+            {
+                hostInfo.UseRandomDeviceID = randomDeviceId;
+                File.Delete(source);
+                File.Delete(destination);
+            }
+        }
+
+        [Test]
+        public void CreateStore_RetriesImportAfterCacheCollision()
+        {
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var randomDeviceId = hostInfo.UseRandomDeviceID;
+            var clientBin = Path.Combine(hostInfo.ClientBinRootDirectory, "ClientBin");
+            var name = "cdeimport-" + Guid.NewGuid().ToString("N");
+            var source = Path.Combine(clientBin, name + ".json");
+            var destination = Path.Combine(clientBin, "cache", name);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination));
+            File.WriteAllText(source, "[]");
+            File.WriteAllText(destination, "existing");
+            try
+            {
+                hostInfo.UseRandomDeviceID = false;
+                using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
+                var parameters = new TheStorageMirrorParameters { CacheTableName = name, ImportFile = source, LoadSync = true, DontRegisterInMirrorRepository = true };
+                Assert.That(mirror.TryCreateStore(parameters, null), Is.False);
+                Assert.That(mirror.IsReady, Is.False);
+                Assert.That(File.ReadAllText(destination), Is.EqualTo("existing"));
+                File.Delete(destination);
+                Assert.That(mirror.TryCreateStore(parameters, null), Is.True);
+                Assert.That(File.ReadAllText(destination), Is.EqualTo("[]"));
+                Assert.That(mirror.IsReady, Is.True);
+            }
+            finally
+            {
+                hostInfo.UseRandomDeviceID = randomDeviceId;
+                File.Delete(source);
+                File.Delete(destination);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StoreInitialization_RejectsMissingOrAbsoluteOutsideSource(bool outside)
+        {
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var randomDeviceId = hostInfo.UseRandomDeviceID;
+            var clientBin = Path.Combine(hostInfo.ClientBinRootDirectory, "ClientBin");
+            var name = "cdeimport-" + Guid.NewGuid().ToString("N");
+            var outsideFile = Path.Combine(hostInfo.ClientBinRootDirectory, name + ".json");
+            var destination = Path.Combine(clientBin, "cache", name);
+            Directory.CreateDirectory(clientBin);
+            if (outside)
+                File.WriteAllText(outsideFile, "[]");
+            try
+            {
+                hostInfo.UseRandomDeviceID = false;
+                using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
+                var parameters = new TheStorageMirrorParameters { CacheTableName = name, ImportFile = outside ? outsideFile : name + ".json", LoadSync = true, DontRegisterInMirrorRepository = true };
+                Assert.That(mirror.TryInitializeStore(parameters), Is.False);
+                Assert.That(mirror.IsReady, Is.False);
+                Assert.That(mirror.MyStoreID, Is.Empty);
+                Assert.That(File.Exists(destination), Is.False);
+            }
+            finally
+            {
+                hostInfo.UseRandomDeviceID = randomDeviceId;
+                if (outside)
+                    File.Delete(outsideFile);
+            }
+        }
+
+        [Test]
+        public void StoreInitialization_RejectsLinkedImportFile()
+        {
+            var hostInfo = TheBaseAssets.MyServiceHostInfo;
+            var randomDeviceId = hostInfo.UseRandomDeviceID;
+            var clientBin = Path.Combine(hostInfo.ClientBinRootDirectory, "ClientBin");
+            var name = "cdeimport-" + Guid.NewGuid().ToString("N");
+            var outside = Path.Combine(hostInfo.ClientBinRootDirectory, name + ".json");
+            var link = Path.Combine(clientBin, name + ".json");
+            var destination = Path.Combine(clientBin, "cache", name);
+            Directory.CreateDirectory(clientBin);
+            File.WriteAllText(outside, "[]");
+            try
+            {
+                try
+                {
+                    File.CreateSymbolicLink(link, outside);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    Assert.Ignore("Creating symbolic links is not permitted on this host.");
+                }
+                hostInfo.UseRandomDeviceID = false;
+                using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
+                Assert.That(mirror.TryInitializeStore(new TheStorageMirrorParameters { CacheTableName = name, ImportFile = link, LoadSync = true, DontRegisterInMirrorRepository = true }), Is.False);
+                Assert.That(mirror.IsReady, Is.False);
+                Assert.That(File.Exists(destination), Is.False);
+            }
+            finally
+            {
+                hostInfo.UseRandomDeviceID = randomDeviceId;
+                File.Delete(link);
+                File.Delete(outside);
+            }
+        }
 
         [Test]
         [Description("This test simply asserts whether or not an instance of TheStorageMirror can be created.")]

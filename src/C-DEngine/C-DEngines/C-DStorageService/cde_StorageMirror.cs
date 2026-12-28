@@ -31,7 +31,7 @@ using System.Text;
 #pragma warning disable 1591
 
 
-//ERROR Range 470-479
+//ERROR Range 3000-3031
 
 namespace nsCDEngine.Engines.StorageService
 {
@@ -163,7 +163,7 @@ namespace nsCDEngine.Engines.StorageService
                     if (!MyStoreRequests.ContainsKey(tReq.MagicID.ToString())) return;
                 }
 
-                TheBaseAssets.MySYSLOG.WriteToLog(472, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", "Storage-Request Timed Out", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(3000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", "Storage-Request Timed Out", eMsgLevel.l2_Warning));
                 StoreResponse tResponse = new ()
                 {
                     ErrorMsg = "Call Timed out",
@@ -303,6 +303,62 @@ namespace nsCDEngine.Engines.StorageService
                     TheCDEngines.RegisterMirrorRepository(value, this);
             }
         }
+
+        private static bool IsValidCacheFileName(string name)
+        {
+            return string.IsNullOrEmpty(name) || (name != "." && name != ".." && !name.EndsWith(".", StringComparison.Ordinal) && !name.EndsWith(" ", StringComparison.Ordinal)
+                && name.IndexOfAny(new[] { '/', '\\', ':', '*', '?', '"', '<', '>', '|' }) < 0
+                && !name.Any(char.IsControl) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0);
+        }
+
+        private static bool LogStoreFailure(int id, string message, Exception error = null)
+        {
+            TheBaseAssets.MySYSLOG?.WriteToLog(id, new TSM("StorageMirror", message, eMsgLevel.l1_Error, error?.ToString()));
+            return false;
+        }
+
+        private static bool HasLinkedPath(string root, string relative)
+        {
+            string current = root;
+            if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                return true;
+            foreach (string part in relative.Split(Path.DirectorySeparatorChar))
+            {
+                current = Path.Combine(current, part);
+                if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                    return true;
+            }
+            return false;
+        }
+
+        private bool TryImportCacheFile(string importFile)
+        {
+            try
+            {
+                string clientBin = Path.GetFullPath(Path.Combine(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory, "ClientBin"));
+                string name = importFile.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+                string source = Path.GetFullPath(Path.IsPathRooted(name) ? name : Path.Combine(clientBin, name));
+                string relative = Path.GetRelativePath(clientBin, source);
+                if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || relative == ".")
+                    return LogStoreFailure(3001, "The import file must be inside ClientBin.");
+                if (HasLinkedPath(clientBin, relative))
+                    return LogStoreFailure(3002, "Linked paths cannot be used for cache imports.");
+                string cache = Path.Combine(clientBin, "cache");
+                if (Directory.Exists(cache) && HasLinkedPath(clientBin, "cache"))
+                    return LogStoreFailure(3003, "A linked cache directory cannot be used for imports.");
+                Directory.CreateDirectory(cache);
+                if (HasLinkedPath(clientBin, "cache"))
+                    return LogStoreFailure(3004, "A linked cache directory cannot be used for imports.");
+                string destination = TheCommonUtils.cdeFixupFileName(string.Format("cache\\{0}", MyMirrorCache.MyStoreID.Replace('&', 'n')), true);
+                File.Copy(source, destination, false);
+                return true;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException || e is System.Security.SecurityException)
+            {
+                return LogStoreFailure(3005, $"File import for {importFile} failed.", e);
+            }
+        }
+
         private string m_StoreID = "";
         public string MyStoreID
         {
@@ -512,7 +568,7 @@ namespace nsCDEngine.Engines.StorageService
         /// </summary>
         /// <param name="pCanBeFlushed">Mirror Allows to be flushed</param>
         /// <param name="ResetContent">if true, existing content will be removed</param>
-        /// <param name="ImportFile">If set ot a valid path, the StorageMirror copies this file to the cache folder and tries to load it. If there is an existing mirror with the same name, the ImportFile will be IGNORED</param>
+        /// <param name="ImportFile">Optional path inside ClientBin to copy into a new cache file before loading.</param>
         public void InitializeStore(bool pCanBeFlushed, bool ResetContent, string ImportFile)
         {
             InitializeStore(pCanBeFlushed, ResetContent, false, true, ImportFile);
@@ -521,14 +577,27 @@ namespace nsCDEngine.Engines.StorageService
 
         internal void InitializeStore(bool pCanBeFlushed, bool ResetContent, bool LoadSync, bool registerInMirrorRepository, string importFile = null)
         {
-            InitializeStore(new TheStorageMirrorParameters { CanBeFlushed = pCanBeFlushed, ResetContent = ResetContent, LoadSync = LoadSync, DontRegisterInMirrorRepository = !registerInMirrorRepository, ImportFile = importFile });
+            TryInitializeStore(new TheStorageMirrorParameters { CanBeFlushed = pCanBeFlushed, ResetContent = ResetContent, LoadSync = LoadSync, DontRegisterInMirrorRepository = !registerInMirrorRepository, ImportFile = importFile });
         }
 
+        [Obsolete("Use TryInitializeStore(TheStorageMirrorParameters storeParams) instead.")]
         public void InitializeStore(TheStorageMirrorParameters storeParams)
         {
-            if (storeParams == null || IsReady || WasInitCalled) //Dont call again if store is already Ready
-                return;
-            WasInitCalled = true;
+            TryInitializeStore(storeParams);
+        }
+
+        public bool TryInitializeStore(TheStorageMirrorParameters storeParams)
+        {
+            if (storeParams == null)
+                return LogStoreFailure(3006, "Store initialization requires parameters.");
+            if (IsReady || WasInitCalled)
+            {
+                if (!string.IsNullOrEmpty(storeParams.ImportFile))
+                    return LogStoreFailure(3007, "Import requires a new storage mirror.");
+                return true;
+            }
+            if (!IsValidCacheFileName(storeParams.CacheTableName) || (string.IsNullOrEmpty(storeParams.CacheTableName) && !IsValidCacheFileName(CacheTableName)))
+                return LogStoreFailure(3008, "The cache name must be a filename without a path.");
             if (!string.IsNullOrEmpty(storeParams.CacheTableName))
             {
                 CacheTableName = storeParams.CacheTableName;
@@ -549,11 +618,11 @@ namespace nsCDEngine.Engines.StorageService
                 IsStoreIntervalInSeconds = true;
                 if (storeParams.SaveCount.HasValue)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(473, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", $"Ignoring Save Count {storeParams.SaveCount} for {FriendlyName ?? CacheTableName} because MaxAge has been specified.", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3009, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", $"Ignoring Save Count {storeParams.SaveCount} for {FriendlyName ?? CacheTableName} because MaxAge has been specified.", eMsgLevel.l1_Error));
                 }
                 if (storeParams.ExpirationCallback != null && storeParams.ExpirationCallback is not Action<T>)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(473, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", $"Invalid ExpirationCallback - must be of Type Action<T> for {FriendlyName ?? CacheTableName}. Callback will not be called.", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3010, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", $"Invalid ExpirationCallback - must be of Type Action<T> for {FriendlyName ?? CacheTableName}. Callback will not be called.", eMsgLevel.l1_Error));
                 }
             }
             if (storeParams.CacheStoreInterval.HasValue)
@@ -631,6 +700,17 @@ namespace nsCDEngine.Engines.StorageService
                 MyMirrorCache.FastSaveLock = storeParams.FastSaveLock.Value;
             }
 
+            if (!string.IsNullOrEmpty(storeParams.ImportFile))
+            {
+                if (MyStoreID.Length != 0 || storeParams.ResetContent || TheBaseAssets.MyServiceHostInfo.UseRandomDeviceID
+                    || TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly
+                    || !(IsCachePersistent || (storeParams.PreferDBCache == true && TheCDEngines.MyICacheStore == null) || (AppendOnly && MyMirrorCache.TracksInsertionOrder))
+                    || (storeParams.PreferDBCache == true && TheCDEngines.MyICacheStore != null))
+                    return LogStoreFailure(3011, "Import requires a new writable persistent file cache without reset or database caching.");
+                if (!TryImportCacheFile(storeParams.ImportFile))
+                    return false;
+            }
+            WasInitCalled = true;
             if (MyStoreID.Length == 0)
             {
                 MyStoreID = TheStorageUtilities.GenerateUniqueIDFromType(typeof(T), CacheTableName);
@@ -665,17 +745,6 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     else
                     {
-                        if (!MyMirrorCache.PreferDBCache && !string.IsNullOrEmpty(storeParams.ImportFile) && !File.Exists(TheCommonUtils.cdeFixupFileName(string.Format("cache\\{0}", MyStoreID.Replace('&', 'n')), true)))
-                        {
-                            try
-                            {
-                                File.Copy(TheCommonUtils.cdeFixupFileName(storeParams.ImportFile), TheCommonUtils.cdeFixupFileName(string.Format("cache\\{0}", MyStoreID.Replace('&', 'n')), true));
-                            }
-                            catch (Exception e)
-                            {
-                                TheBaseAssets.MySYSLOG.WriteToLog(471, new TSM("StorageMirror", $"File Import for {storeParams.ImportFile} failed", eMsgLevel.l1_Error, TSM.L(eDEBUG_LEVELS.VERBOSE) ? "" : e.ToString()));
-                            }
-                        }
                         //if (HasRegisteredEvents(eStoreEvents.StoreReady))
                         MyMirrorCache.eventCachedReady += CreateStoreCallback; //4.1094: Must always fire to set "IsReady"
                         MyMirrorCache.LoadCacheFromDisk(storeParams.LoadSync);
@@ -686,6 +755,7 @@ namespace nsCDEngine.Engines.StorageService
                     FireStoreReady();
                 }
             }
+            return true;
         }
 
         public Task<bool> InitializeStoreAsync(TheStorageMirrorParameters storeParams)
@@ -695,13 +765,27 @@ namespace nsCDEngine.Engines.StorageService
 
         public void CreateStore(string ShortName, string Description, T pDefaults, bool pCanBeFlushed, bool ResetContent)
         {
-            CreateStore(new TheStorageMirrorParameters { FriendlyName = ShortName, Description = Description, CanBeFlushed = pCanBeFlushed, ResetContent = ResetContent }, pDefaults);
+            TryCreateStore(new TheStorageMirrorParameters { FriendlyName = ShortName, Description = Description, CanBeFlushed = pCanBeFlushed, ResetContent = ResetContent }, pDefaults);
         }
 
+        [Obsolete("Use TryCreateStore(TheStorageMirrorParameters storeParams, T pDefaults) instead.")]
         public void CreateStore(TheStorageMirrorParameters storeParams, T pDefaults)
         {
-            if (storeParams == null || IsReady || WasCreateCalled)
-                return;
+            TryCreateStore(storeParams, pDefaults);
+        }
+
+        public bool TryCreateStore(TheStorageMirrorParameters storeParams, T pDefaults)
+        {
+            if (storeParams == null)
+                return LogStoreFailure(3012, "Store creation requires parameters.");
+            if (IsReady || WasCreateCalled)
+            {
+                if (!string.IsNullOrEmpty(storeParams.ImportFile))
+                    return LogStoreFailure(3013, "Import requires a new storage mirror.");
+                return true;
+            }
+            if (!IsValidCacheFileName(storeParams.CacheTableName) || (string.IsNullOrEmpty(storeParams.CacheTableName) && !IsValidCacheFileName(CacheTableName)))
+                return LogStoreFailure(3014, "The cache name must be a filename without a path.");
             WasCreateCalled = true;
             CanBeFlushed = storeParams.CanBeFlushed ?? false;
             DontRegisterInStorageRegistry = storeParams.DontRegisterInMirrorRepository;
@@ -731,7 +815,18 @@ namespace nsCDEngine.Engines.StorageService
             if (MyStoreID.Length == 0)
             {
                 if ((IsRAMStore || IsCached) && (IsRAMStore || AppendOnly))
-                    InitializeStore(storeParams);
+                {
+                    if (!TryInitializeStore(storeParams))
+                    {
+                        WasCreateCalled = false;
+                        return false;
+                    }
+                }
+                else if (!string.IsNullOrEmpty(storeParams.ImportFile))
+                {
+                    WasCreateCalled = false;
+                    return LogStoreFailure(3015, "Import requires a local file cache.");
+                }
                 if (!IsRAMStore && engineStorageServer != null)
                     engineStorageServer.EdgeDataCreateStore(typeof(T), pDefaults, storeParams.FriendlyName, storeParams.Description, storeParams.ResetContent, CreateStoreCallback, CacheTableName);
                 TheBaseAssets.MyServiceTypes.Add(typeof(T));
@@ -744,16 +839,21 @@ namespace nsCDEngine.Engines.StorageService
                     TheCDEngines.RegisterMirrorRepository(TheStorageUtilities.GenerateUniqueIDFromType(typeof(T), CacheTableName), this);
                 }
             }
+            return true;
         }
 
         public Task<bool> CreateStoreAsync(TheStorageMirrorParameters storeParams, T pDefaults)
         {
             var taskCS = new TaskCompletionSource<bool>();
-            RegisterEvent(eStoreEvents.StoreReady, (pStoreID) => {
-                taskCS.TrySetResult(true);
-            });
-            CreateStore(storeParams, pDefaults);
-            TheCommonUtils.TaskWaitTimeout(taskCS.Task, new TimeSpan(0, 0, 15)).ContinueWith(t => taskCS.TrySetResult(false)); //Make 15Secs configurable??
+            Action<StoreEventArgs> onReady = (pStoreID) => taskCS.TrySetResult(true);
+            RegisterEvent(eStoreEvents.StoreReady, onReady);
+            if (!TryCreateStore(storeParams, pDefaults))
+            {
+                UnregisterEvent(eStoreEvents.StoreReady, onReady);
+                taskCS.TrySetResult(false);
+            }
+            else
+                TheCommonUtils.TaskWaitTimeout(taskCS.Task, new TimeSpan(0, 0, 15)).ContinueWith(t => taskCS.TrySetResult(false)); //Make 15Secs configurable??
             return taskCS.Task;
         }
 
@@ -763,7 +863,7 @@ namespace nsCDEngine.Engines.StorageService
             {
                 if (pMsg?.PLS?.StartsWith("ERROR:") == true)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4811, new TSM("TheStorageMirror", $"Error during Store Creation", eMsgLevel.l1_Error, pMsg.PLS));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3016, new TSM("TheStorageMirror", $"Error during Store Creation", eMsgLevel.l1_Error, pMsg.PLS));
                     return;
                 }
                 else
@@ -782,7 +882,7 @@ namespace nsCDEngine.Engines.StorageService
             {
                 if (tRec.ERR.Length > 0)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(472, new TSM("StorageMirror", tRec.ERR, eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3017, new TSM("StorageMirror", tRec.ERR, eMsgLevel.l2_Warning));
                 }
                 else
                 {
@@ -926,7 +1026,7 @@ namespace nsCDEngine.Engines.StorageService
             switch (Command[0])
             {
                 case "DATASTOREMSG":
-                    TheBaseAssets.MySYSLOG.WriteToLog(470, pMessage);
+                    TheBaseAssets.MySYSLOG.WriteToLog(3018, pMessage);
                     break;
                 case "SQLEXECUTED":
                     break;
@@ -1307,7 +1407,7 @@ namespace nsCDEngine.Engines.StorageService
             {
                 tResponse.HasErrors = true;
                 tResponse.ErrorMsg = tRecords.ERR;
-                TheBaseAssets.MySYSLOG.WriteToLog(471, new TSM("StorageMirror", "ItemWasAddedOrReceived Error", eMsgLevel.l1_Error, pMsg.PLS));
+                TheBaseAssets.MySYSLOG.WriteToLog(3019, new TSM("StorageMirror", "ItemWasAddedOrReceived Error", eMsgLevel.l1_Error, pMsg.PLS));
             }
             else
             {
@@ -1507,7 +1607,7 @@ namespace nsCDEngine.Engines.StorageService
                                         {
                                             if (!propertyBag.TryAdd(p.Name, p))
                                             {
-                                                TheBaseAssets.MySYSLOG.WriteToLog(477, new TSM("StorageMirror", "Error adding retrieved property", eMsgLevel.l1_Error, p.Name + ":" + p.cdeMID));
+                                                TheBaseAssets.MySYSLOG.WriteToLog(3020, new TSM("StorageMirror", "Error adding retrieved property", eMsgLevel.l1_Error, p.Name + ":" + p.cdeMID));
                                             }
                                         }
                                         int LastColumn = TheCommonUtils.CInt(tRecords.RECs[0][tRecords.RECs[0].Count - 1].Substring(0, 3));
@@ -1737,7 +1837,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(472, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", "GetRecords failed", eMsgLevel.l2_Warning, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3021, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", "GetRecords failed", eMsgLevel.l2_Warning, e.ToString()));
                     }
                 });
                 tResponse.SQLOrder = SQLOrder;
@@ -1788,12 +1888,12 @@ namespace nsCDEngine.Engines.StorageService
                     {
                         TheDataRetrievalRecord tPropertyRec = TheCommonUtils.DeserializeJSONStringToObject<TheDataRetrievalRecord>(pMsg.PLS);
                         if(!string.IsNullOrEmpty(tPropertyRec.ERR))
-                            TheBaseAssets.MySYSLOG.WriteToLog(475, new TSM("StorageMirror", "RetrieveEdgeStorageProperties Error", eMsgLevel.l1_Error, pMsg.PLS));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3022, new TSM("StorageMirror", "RetrieveEdgeStorageProperties Error", eMsgLevel.l1_Error, pMsg.PLS));
                         else
                         {
                             List<cdeP> PropertyRecords = TheStorageUtilities.ConvertFromStoreRecord<cdeP>(tPropertyRec, true, out string tError);
                             if (!string.IsNullOrEmpty(tError))
-                                TheBaseAssets.MySYSLOG.WriteToLog(476, new TSM("StorageMirror", "Error converting property records", eMsgLevel.l1_Error, pMsg.PLS));
+                                TheBaseAssets.MySYSLOG.WriteToLog(3023, new TSM("StorageMirror", "Error converting property records", eMsgLevel.l1_Error, pMsg.PLS));
                             else
                             {
                                 TFD PBDefinition = new ()
@@ -1812,7 +1912,7 @@ namespace nsCDEngine.Engines.StorageService
                                         {
                                             if (!propertyBag.TryAdd(PropertyRecords[j].Name, PropertyRecords[j]))
                                             {
-                                                TheBaseAssets.MySYSLOG.WriteToLog(477, new TSM("StorageMirror", "Error adding retrieved property for " + PropertyRecords[j].cdeO, eMsgLevel.l1_Error, PropertyRecords[j].Name + ":" + PropertyRecords[j].cdeMID));
+                                                TheBaseAssets.MySYSLOG.WriteToLog(3024, new TSM("StorageMirror", "Error adding retrieved property for " + PropertyRecords[j].cdeO, eMsgLevel.l1_Error, PropertyRecords[j].Name + ":" + PropertyRecords[j].cdeMID));
                                             }
                                             else
                                                 PropertyRecords.RemoveAt(j);
@@ -1913,7 +2013,7 @@ namespace nsCDEngine.Engines.StorageService
             {
                 tResponse.HasErrors = true;
                 tResponse.ErrorMsg = tRec.ERR;
-                TheBaseAssets.MySYSLOG.WriteToLog(472, new TSM("StorageMirror", tRec.ERR, eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(3025, new TSM("StorageMirror", tRec.ERR, eMsgLevel.l2_Warning));
             }
             else
             {
@@ -2028,7 +2128,7 @@ namespace nsCDEngine.Engines.StorageService
             {
                 tResponse.HasErrors = true;
                 tResponse.ErrorMsg = tRec.ERR;
-                TheBaseAssets.MySYSLOG.WriteToLog(472, new TSM("StorageMirror", tRec.ERR, eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(3026, new TSM("StorageMirror", tRec.ERR, eMsgLevel.l2_Warning));
             }
             else
             {
@@ -2505,11 +2605,11 @@ namespace nsCDEngine.Engines.StorageService
                     if (tJSON.ORG != Guid.Empty)
                         TheCommCore.PublishToNode(tJSON.ORG, tJSON.SID, tTsm);
                     else
-                        TheBaseAssets.MySYSLOG.WriteToLog(474, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", "Originator request not found", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3027, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", "Originator request not found", eMsgLevel.l2_Warning));
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(480, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", "Error during CSV Conversion", eMsgLevel.l2_Warning, e.Message));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3028, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", "Error during CSV Conversion", eMsgLevel.l2_Warning, e.Message));
                 }
             }
         }
@@ -2658,7 +2758,7 @@ namespace nsCDEngine.Engines.StorageService
                 if (tJSON.ORG != Guid.Empty)
                     TheCommCore.PublishToNode(tJSON.ORG, tJSON.SID, tTsm);
                 else
-                    TheBaseAssets.MySYSLOG.WriteToLog(474, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", "Originator request not found", eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3029, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("StorageMirror", "Originator request not found", eMsgLevel.l2_Warning));
             }
         }
 
@@ -2861,7 +2961,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     catch (Exception)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(472, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", $"Charts Factory ({tCookie.ChartDefinition.IChartFactoryType}) could be created. Using Default", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3030, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", $"Charts Factory ({tCookie.ChartDefinition.IChartFactoryType}) could be created. Using Default", eMsgLevel.l2_Warning));
                     }
                 }
                 tCookie.ChartFactory ??= new TheChartFactory();
@@ -2914,7 +3014,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     catch (Exception)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(472, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", $"Charts Factory ({tCookie.ChartDefinition.IChartFactoryType}) could be created. Using Default", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3031, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", $"Charts Factory ({tCookie.ChartDefinition.IChartFactoryType}) could be created. Using Default", eMsgLevel.l2_Warning));
                     }
                 }
                 tCookie.ChartFactory ??= new TheChartFactory();
@@ -2997,10 +3097,12 @@ namespace nsCDEngine.Engines.StorageService
     {
         public string FriendlyName;
         public string Description;
+        /// <summary>Optional cache name; must be a filename without a path.</summary>
         public string CacheTableName;
         public bool ResetContent;
         public bool? IsRAMStore;
         public bool? CanBeFlushed;
+        /// <summary>Optional path inside ClientBin to copy into a new cache file before loading.</summary>
         public string ImportFile;
         public bool? AllowFireUpdates;
         public bool? IsUpdateSubscriptionEnabled;

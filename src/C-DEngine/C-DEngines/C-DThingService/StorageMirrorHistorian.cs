@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -65,7 +65,7 @@ namespace nsCDEngine
                             }
                         }
                         var mirrorThingStore = new TheStorageMirror<T>(TheCDEngines.MyIStorageService);
-                        mirrorThingStore.CreateStore(storeParams, null);
+                        mirrorThingStore.TryCreateStore(storeParams, null);
                         MyHistoryStore = mirrorThingStore;
                     }
                     else
@@ -531,7 +531,7 @@ namespace nsCDEngine
                     }
                     if (consumer.LastAccess.Add(tokenExpiration) < now && TheBaseAssets.MyServiceHostInfo.cdeCTIM.AddSeconds(5 * 60) < now)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7692, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "History Token expired", eMsgLevel.l2_Warning, $"Consumer: {consumer.Token}. Expiration: {consumer.TokenExpiration}. Last Access: {consumer.LastAccess}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4059, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "History Token expired", eMsgLevel.l2_Warning, $"Consumer: {consumer.Token}. Expiration: {consumer.TokenExpiration}. Last Access: {consumer.LastAccess}"));
                         UnregisterConsumerInternal(consumer.Token, false);
                     }
                 }
@@ -550,7 +550,7 @@ namespace nsCDEngine
                         {
                             // TODO: No full baseline: unexpected, unless a more demanding consumer was registered later?? Need to avoid this
                             // Mitigation: use first item as baseline
-                            TheBaseAssets.MySYSLOG.WriteToLog(7679, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error: no baseline with consumer with ReportUnchangedProperties during clear history", eMsgLevel.l1_Error, $"First consumer: {GetCombinedConsumerInfoForLog()}"));
+                            TheBaseAssets.MySYSLOG.WriteToLog(4060, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error: no baseline with consumer with ReportUnchangedProperties during clear history", eMsgLevel.l1_Error, $"First consumer: {GetCombinedConsumerInfoForLog()}"));
                             baseLine = thingStream.GetItems(lowestSequenceNumberTruncated, out var baselineSequenceNumberReturned).FirstOrDefault();
                             if (baselineSequenceNumberReturned != baselineSequenceNumber)
                             {
@@ -587,7 +587,7 @@ namespace nsCDEngine
                         {
                             if (baseLine.cdeEXP >= 0)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(7680, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error: baseline for consumer with ReportUnchangedProperties was not marked as cdeEXP == -1", eMsgLevel.l1_Error, $"First consumer: {GetCombinedConsumerInfoForLog()}"));
+                                TheBaseAssets.MySYSLOG.WriteToLog(4061, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error: baseline for consumer with ReportUnchangedProperties was not marked as cdeEXP == -1", eMsgLevel.l1_Error, $"First consumer: {GetCombinedConsumerInfoForLog()}"));
                                 baseLine.cdeEXP = -1;
                             }
                             thingStream.SetBaseLine(baseLine);
@@ -723,7 +723,7 @@ namespace nsCDEngine
                                 baseItem = thingStream.FindLastItemAtOrBeforeSequenceNumber(lastSequenceNumberRead, item => item?.IsFullSnapshot == true, out sequenceNumberToProcess);
                                 if (baseItem == null)
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(7681, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error: no baseline for consumer with ReportUnchangedProperties", eMsgLevel.l1_Error, $"{consumer}"));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(4062, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error: no baseline for consumer with ReportUnchangedProperties", eMsgLevel.l1_Error, $"{consumer}"));
                                 }
                             }
                             else
@@ -781,7 +781,7 @@ namespace nsCDEngine
                                                     }
                                                     else
                                                     {
-                                                        TheBaseAssets.MySYSLOG.WriteToLog(7682, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian Bucket: skipping item because it was already processed ", eMsgLevel.l6_Debug, $"{consumer}: Seq {sequenceNumberToProcess} MaxSeq {pendingSnapshot.MaxSequenceNumber} {itemToReturn.cdeCTIM:o} {itemToReturn.PB.Count}"));
+                                                        TheBaseAssets.MySYSLOG.WriteToLog(4063, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian Bucket: skipping item because it was already processed ", eMsgLevel.l6_Debug, $"{consumer}: Seq {sequenceNumberToProcess} MaxSeq {pendingSnapshot.MaxSequenceNumber} {itemToReturn.cdeCTIM:o} {itemToReturn.PB.Count}"));
                                                     }
                                                     if (samplingItem.cdeCTIM < itemToReturn.cdeCTIM)
                                                     {
@@ -792,7 +792,7 @@ namespace nsCDEngine
                                                 {
                                                     if (samplingItem != null)
                                                     {
-                                                        TheBaseAssets.MySYSLOG.WriteToLog(7682, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian GetHistory Bucket Overflow: more than one property with same timestamp", eMsgLevel.l6_Debug, $"{consumer}: {samplingItem.cdeCTIM:o} {samplingItem.PB.Keys.Intersect(itemToReturn.PB.Keys).Aggregate("", (s, v) => $"{s} {v}")}"));
+                                                        TheBaseAssets.MySYSLOG.WriteToLog(4064, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian GetHistory Bucket Overflow: more than one property with same timestamp", eMsgLevel.l6_Debug, $"{consumer}: {samplingItem.cdeCTIM:o} {samplingItem.PB.Keys.Intersect(itemToReturn.PB.Keys).Aggregate("", (s, v) => $"{s} {v}")}"));
                                                     }
                                                     // Outside of an existing Sampling Window or rejected for other reasons: start a new one, even if new item time is before current sampling window (i.e. out of order times or clock adjusting backwards on time sync or mix of historical and current data)
                                                     count++;
@@ -829,7 +829,7 @@ namespace nsCDEngine
                                     if (item == null)
                                     {
                                         response.DatalossDetected = true;
-                                        TheBaseAssets.MySYSLOG.WriteToLog(7682, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian GetHistory Data Loss Detected", eMsgLevel.l6_Debug));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(4065, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian GetHistory Data Loss Detected", eMsgLevel.l6_Debug));
                                     }
                                 }
                                 lastSequenceNumberRead = sequenceNumberToProcess; // Update local high-water mark. The consumer's LastSequenceNumberRead will be updated in ProcessFinalSnapshots below
@@ -931,7 +931,7 @@ namespace nsCDEngine
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(7682, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error while getting thing history", eMsgLevel.l1_Error, $"{consumer}:{e}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(4066, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Internal error while getting thing history", eMsgLevel.l1_Error, $"{consumer}:{e}"));
                 response = null;
             }
             finally
@@ -970,7 +970,7 @@ namespace nsCDEngine
                         _pendingSnapShots.ProcessFinalSnapshots((t, seqIgnored) =>
                             {
                                 _thingStream?.AddAnItem(t);
-                                TheBaseAssets.MySYSLOG.WriteToLog(7683, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian: first level queue out", eMsgLevel.l6_Debug, $"OUT: {t.cdeCTIM:o} {t.PB.Aggregate("", (s, kv) => $"{s}{kv.Key},")}"));
+                                TheBaseAssets.MySYSLOG.WriteToLog(4067, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian: first level queue out", eMsgLevel.l6_Debug, $"OUT: {t.cdeCTIM:o} {t.PB.Aggregate("", (s, kv) => $"{s}{kv.Key},")}"));
                             },
                             out nextBucketDueUtcTicks);
                         if (_lastHistoryClear.AddSeconds(120) < DateTimeOffset.Now)
@@ -1022,7 +1022,7 @@ namespace nsCDEngine
                 {
                     var temp = _snapshotTimer;
                     _snapshotTimer = null;
-                    TheBaseAssets.MySYSLOG.WriteToLog(7683, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ThingService, "Historian: Internal error in OnSnapshotTimer", eMsgLevel.l1_Error, $"Thing: {GetCombinedConsumerInfoForLog()}. Error: {e}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4068, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ThingService, "Historian: Internal error in OnSnapshotTimer", eMsgLevel.l1_Error, $"Thing: {GetCombinedConsumerInfoForLog()}. Error: {e}"));
                     temp.Dispose();
                 }
                 catch { 
@@ -1098,11 +1098,11 @@ namespace nsCDEngine
                     // Inside a sampling window: add to the pending snapshot
                     if (!TSM.L(eDEBUG_LEVELS.FULLVERBOSE) && snapshot.PB.ContainsKey(propertyNamePath))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7683, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian aggregated multiple values for property", eMsgLevel.l2_Warning, $"Thing: {tThing.FriendlyName} - {tThing.cdeMID} Property: {propertyNamePath}: {snapshot.cdeCTIM:O} changed to {now:O}. Possible culprits: {snapshot.PB.Aggregate("", (s, kv) => kv.Key != propertyNamePath ? $"{s}{kv.Key}," : s)}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4069, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian aggregated multiple values for property", eMsgLevel.l2_Warning, $"Thing: {tThing.FriendlyName} - {tThing.cdeMID} Property: {propertyNamePath}: {snapshot.cdeCTIM:O} changed to {now:O}. Possible culprits: {snapshot.PB.Aggregate("", (s, kv) => kv.Key != propertyNamePath ? $"{s}{kv.Key}," : s)}"));
                     }
 
                     Aggregate(_combinedRegistration, snapshot, propertyNamePath, propValue, propSEQ, tThing);
-                    TheBaseAssets.MySYSLOG.WriteToLog(7683, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian: first level queue in", eMsgLevel.l6_Debug, $"IN :{propTime:o} {propertyNamePath},{propValue}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4070, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian: first level queue in", eMsgLevel.l6_Debug, $"IN :{propTime:o} {propertyNamePath},{propValue}"));
 
                     if (snapshot.cdeCTIM < now)
                     {
@@ -1122,12 +1122,12 @@ namespace nsCDEngine
 
                     if (snapshot.cdeCTIM != now && snapshot.PB.Count > 1)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7686, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian timestamp changed by property", eMsgLevel.l2_Warning, $"Thing: {tThing.FriendlyName} - {tThing.cdeMID} Property: {propertyNamePath}: {snapshot.cdeCTIM:O} changed to {now:O}. Possible victims: {snapshot.PB.Aggregate("", (s, kv) => kv.Key != propertyNamePath ? $"{s}{kv.Key}," : s)}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4071, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian timestamp changed by property", eMsgLevel.l2_Warning, $"Thing: {tThing.FriendlyName} - {tThing.cdeMID} Property: {propertyNamePath}: {snapshot.cdeCTIM:O} changed to {now:O}. Possible victims: {snapshot.PB.Aggregate("", (s, kv) => kv.Key != propertyNamePath ? $"{s}{kv.Key}," : s)}"));
                     }
                     snapshot.cdeCTIM = now; // All other properties are just baseline, so use the changed property's time for the snapshot
 
                     bucket = _pendingSnapShots.AddSnapshot(snapshot, 0);
-                    TheBaseAssets.MySYSLOG.WriteToLog(7683, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian: first level queue in", eMsgLevel.l6_Debug, $"NEW:{propTime:o} {propertyNamePath},{propValue}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4072, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, "Historian: first level queue in", eMsgLevel.l6_Debug, $"NEW:{propTime:o} {propertyNamePath},{propValue}"));
 
                     // Ensure a timer is running to flushed the snapshot after 10 seconds
                     if (_snapshotTimer == null)
@@ -1252,7 +1252,7 @@ namespace nsCDEngine
                             }
                             else
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(7685, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Historian baseline item was not the first full snapshot", eMsgLevel.l2_Warning, $"Thing: {tThing.FriendlyName} - {tThing.cdeMID}. First consumer: {GetCombinedConsumerInfoForLog()} Pinned: {pinnedBaseLine.cdeCTIM:O} Full: {baseLine.cdeCTIM:O}."));
+                                TheBaseAssets.MySYSLOG.WriteToLog(4073, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Historian baseline item was not the first full snapshot", eMsgLevel.l2_Warning, $"Thing: {tThing.FriendlyName} - {tThing.cdeMID}. First consumer: {GetCombinedConsumerInfoForLog()} Pinned: {pinnedBaseLine.cdeCTIM:O} Full: {baseLine.cdeCTIM:O}."));
                             }
                         }
                         _cacheHasSnapshot = true;

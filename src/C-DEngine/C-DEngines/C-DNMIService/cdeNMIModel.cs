@@ -631,7 +631,7 @@ namespace nsCDEngine.Engines.NMIService
                     timerPageReinit.Dispose();
                     timerPageReinit = null;
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(10005, new TSM(eEngineName.NMIService, "Pages Verified!", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(2000, new TSM(eEngineName.NMIService, "Pages Verified!", eMsgLevel.l3_ImportantMessage));
                 IsModelReady();
             }
         }
@@ -653,7 +653,7 @@ namespace nsCDEngine.Engines.NMIService
                     timerContentReinit.Dispose();
                     timerContentReinit = null;
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(10005, new TSM(eEngineName.NMIService, "Content Verified!", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(2001, new TSM(eEngineName.NMIService, "Content Verified!", eMsgLevel.l3_ImportantMessage));
                 IsModelReady();
             }
         }
@@ -675,7 +675,7 @@ namespace nsCDEngine.Engines.NMIService
                     timerBlocksReinit.Dispose();
                     timerBlocksReinit = null;
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(10005, new TSM(eEngineName.NMIService, "Blocks Verified!", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(2002, new TSM(eEngineName.NMIService, "Blocks Verified!", eMsgLevel.l3_ImportantMessage));
                 IsModelReady();
             }
         }
@@ -1690,7 +1690,7 @@ namespace nsCDEngine.Engines.NMIService
             var panelEngine = TheThingRegistry.GetEngineNameByMID(cdeO);
             if ((panelEngine != dashboardEngine && dashboardEngine != eEngineName.NMIService) || String.IsNullOrEmpty(dashboardEngine) || String.IsNullOrEmpty(panelEngine))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(10005, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.NMIService, "GetLocalizedPanel: engine mismatch or engine not specified", eMsgLevel.l2_Warning, $"Dashboard engine: '{dashboardEngine}'. Dash Panel Engine: '{panelEngine}'"));
+                TheBaseAssets.MySYSLOG.WriteToLog(2003, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.NMIService, "GetLocalizedPanel: engine mismatch or engine not specified", eMsgLevel.l2_Warning, $"Dashboard engine: '{dashboardEngine}'. Dash Panel Engine: '{panelEngine}'"));
             }
             if (String.IsNullOrEmpty(panelEngine))
             {

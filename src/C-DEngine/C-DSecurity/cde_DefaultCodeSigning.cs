@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -318,7 +318,7 @@ namespace nsCDEngine.Security
 
         private static X509Certificate2 ReadPECertificateFromBinaryImage(string filePath, bool verifyCertificateTrust, bool verifyIntegrity)
         {
-            TheBaseAssets.MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 666, "ReadPECertificateFromBinaryImage", $"Trying PE load Cert from: {filePath}", eMsgLevel.l7_HostDebugMessage);
+            TheBaseAssets.MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 334, "ReadPECertificateFromBinaryImage", $"Trying PE load Cert from: {filePath}", eMsgLevel.l7_HostDebugMessage);
 
             X509Certificate2 firstSignerCert = null;
             // PE info from https://docs.microsoft.com/en-us/windows/win32/debug/pe-format
@@ -542,7 +542,7 @@ namespace nsCDEngine.Security
                             }
                             catch (Exception failed)
                             {
-                                TheBaseAssets.MySYSLOG?.WriteToLog(eDEBUG_LEVELS.OFF, 666, "ReadPECertificateFromBinaryImage", failed.ToString(), eMsgLevel.l1_Error);
+                                TheBaseAssets.MySYSLOG?.WriteToLog(eDEBUG_LEVELS.OFF, 335, "ReadPECertificateFromBinaryImage", failed.ToString(), eMsgLevel.l1_Error);
                                 return null;
                             }
                             try
@@ -590,10 +590,10 @@ namespace nsCDEngine.Security
 #pragma warning restore SYSLIB0057
                             if (TSM.L(eDEBUG_LEVELS.ESSENTIALS))
                             {
-                                TheBaseAssets.MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 25666, "ReadPECertificateFromBinaryImage", $"Certs Found: {certs?.Count}", eMsgLevel.l7_HostDebugMessage);
+                                TheBaseAssets.MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 336, "ReadPECertificateFromBinaryImage", $"Certs Found: {certs?.Count}", eMsgLevel.l7_HostDebugMessage);
                                 int i = 0;
                                 foreach (var cert in certs)
-                                    TheBaseAssets.MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 25666, "ReadPECertificateFromBinaryImage", $"Cert [{i++}]: {cert.Thumbprint}", eMsgLevel.l7_HostDebugMessage);
+                                    TheBaseAssets.MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 337, "ReadPECertificateFromBinaryImage", $"Cert [{i++}]: {cert.Thumbprint}", eMsgLevel.l7_HostDebugMessage);
                             }
                             firstSignerCert = Environment.OSVersion.Platform == PlatformID.Unix && certs.Count > 0 ? certs[certs.Count - 1] : certs[0];
                         }
@@ -794,7 +794,7 @@ namespace nsCDEngine.Security
 
             if (pFromFile == null)
                 return null;
-            MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 418, "Diagnostics", $"Reading Cert on ISM {pFromFile} ");
+            MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 338, "Diagnostics", $"Reading Cert on ISM {pFromFile} ");
             try
             {
                 MyAppHostCert = VerifyPEAndReadSignerCert(pFromFile, VerifyTrustPath, !DontVerifyIntegrity);
@@ -805,7 +805,7 @@ namespace nsCDEngine.Security
             }
             if (MyAppHostCert == null)
             {
-                MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 418, "Diagnostics", $"Base Application {pFromFile} is not signed - C-DEngine is used", eMsgLevel.l1_Error);
+                MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 339, "Diagnostics", $"Base Application {pFromFile} is not signed - C-DEngine is used", eMsgLevel.l1_Error);
                 pFromFile = Assembly.GetExecutingAssembly().Location;
                 try
                 {
@@ -818,9 +818,9 @@ namespace nsCDEngine.Security
             }
             if (MyAppHostCert == null)
             {
-                MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 418, "Diagnostics", $"C-DEngine is not signed or signature could not be read", eMsgLevel.l1_Error);
+                MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 340, "Diagnostics", $"C-DEngine is not signed or signature could not be read", eMsgLevel.l1_Error);
             }
-            MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 418, "Diagnostics", $"App Cert found on ISM {pFromFile} Thumb:{MyAppHostCert?.Thumbprint?.ToLower()}");
+            MySYSLOG?.WriteToLog(eDEBUG_LEVELS.ESSENTIALS, 341, "Diagnostics", $"App Cert found on ISM {pFromFile} Thumb:{MyAppHostCert?.Thumbprint?.ToLower()}");
             return MyAppCertThumb = MyAppHostCert?.Thumbprint?.ToLower();
         }
 
@@ -847,7 +847,7 @@ namespace nsCDEngine.Security
             }
             if (cert == null)
             {
-                MySYSLOG?.WriteToLog(eDEBUG_LEVELS.OFF, 418, "Diagnostics", $"Cert on Plugin {fileName} not correct or does not exist", eMsgLevel.l1_Error);
+                MySYSLOG?.WriteToLog(eDEBUG_LEVELS.OFF, 342, "Diagnostics", $"Cert on Plugin {fileName} not correct or does not exist", eMsgLevel.l1_Error);
                 return false;
             }
 

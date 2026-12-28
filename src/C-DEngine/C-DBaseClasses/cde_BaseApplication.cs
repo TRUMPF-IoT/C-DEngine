@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -142,7 +142,7 @@ namespace nsCDEngine.BaseClasses
                     return false;
                 }
                 TheBaseAssets.MyScopeManager.RegisterScopeChanged(EventScopeChanged);
-                TheBaseAssets.MySYSLOG.WriteToLog(4140, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Assets and SystemLog Initialized", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(100, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Assets and SystemLog Initialized", eMsgLevel.l3_ImportantMessage));
 
                 int minWorker = -1, minCompletionPort = -1, maxWorker = -1, maxCompletionPort = -1;
                 try
@@ -156,13 +156,13 @@ namespace nsCDEngine.BaseClasses
                 }
 
                 var largeObjectHeapCompactionMode = System.Runtime.GCSettings.LargeObjectHeapCompactionMode;
-                TheBaseAssets.MySYSLOG.WriteToLog(4144, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"CLR Info", eMsgLevel.l4_Message, $"Server GC: {System.Runtime.GCSettings.IsServerGC}. GC Latency Mode: {System.Runtime.GCSettings.LatencyMode}. LOHC Mode: {largeObjectHeapCompactionMode}. Bitness: {System.Runtime.InteropServices.Marshal.SizeOf(typeof(IntPtr)) * 8}. Threads Min W/CP, Max W/CP: {minWorker}/{minCompletionPort},{maxWorker}/{maxCompletionPort}. GC TotalMemory: {GC.GetTotalMemory(false)}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(101, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"CLR Info", eMsgLevel.l4_Message, $"Server GC: {System.Runtime.GCSettings.IsServerGC}. GC Latency Mode: {System.Runtime.GCSettings.LatencyMode}. LOHC Mode: {largeObjectHeapCompactionMode}. Bitness: {System.Runtime.InteropServices.Marshal.SizeOf(typeof(IntPtr)) * 8}. Threads Min W/CP, Max W/CP: {minWorker}/{minCompletionPort},{maxWorker}/{maxCompletionPort}. GC TotalMemory: {GC.GetTotalMemory(false)}"));
 
                 if (!TheBaseAssets.MyActivationManager.InitializeLicenses())
                 {
                     TheSystemMessageLog.ToCo($"Licensing issues. Exiting...", true);
                     Shutdown("Licensing Issue", true);
-                    TheBaseAssets.MySYSLOG.WriteToLog(4145, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(102, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error", eMsgLevel.l3_ImportantMessage));
                     return false;
                 }
 
@@ -171,19 +171,19 @@ namespace nsCDEngine.BaseClasses
                 {
                     if (TheBaseAssets.MyServiceHostInfo.ShutdownOnLicenseFailure)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4146, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error: no activated license for Thing Service. Shutting down immediately as configured.", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(103, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error: no activated license for Thing Service. Shutting down immediately as configured.", eMsgLevel.l2_Warning));
                         return false;
                     }
                     else
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4147, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error: no activated license for Thing Service. Will shut down in 60 minutes if not activated.", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(104, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error: no activated license for Thing Service. Will shut down in 60 minutes if not activated.", eMsgLevel.l2_Warning));
                         TheCommonUtils.cdeRunAsync("LicenseCheck", true, (o) =>
                         {
                             TheCommonUtils.TaskDelayOneEye(60 * 60 * 1000, 100).ContinueWith((t) =>
                                 {
                                     if (TheBaseAssets.MasterSwitch && !TheBaseAssets.MyActivationManager.CheckLicense(new Guid("{5737240C-AA66-417C-9B66-3919E18F9F4A}"), "", null, 1, false))
                                     {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(4148, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error: no activated license for Thing Service. Shutting down.", eMsgLevel.l1_Error));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(105, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Licensing error: no activated license for Thing Service. Shutting down.", eMsgLevel.l1_Error));
                                         if (TheBaseAssets.IsInAgentStartup)
                                             MyISMRoot?.Restart(true);
                                         else
@@ -196,13 +196,13 @@ namespace nsCDEngine.BaseClasses
 
 
                 TheCommCore.MyHttpService = new TheHttpService();
-                TheBaseAssets.MySYSLOG.WriteToLog(4141, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "HttpService created", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(106, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "HttpService created", eMsgLevel.l3_ImportantMessage));
 
                 if (TheBaseAssets.MyServiceHostInfo.StartISM && MyISMRoot == null && !string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory))
                 {
                     MyISMRoot = new TheISMManager { eventShutdownRequired = sinkAppShutdown, eventInternalShutdown= sinkInternalShutdown };
                     MyISMRoot.InitISM("", "", "", TheBaseAssets.MyServiceHostInfo.CurrentVersion, TheBaseAssets.MyServiceHostInfo.ISMScanForUpdatesOnUSB, TheBaseAssets.MyServiceHostInfo.ISMScanOnStartup);
-                    TheBaseAssets.MySYSLOG.WriteToLog(4142, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "ISM Started", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(107, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "ISM Started", eMsgLevel.l3_ImportantMessage));
                 }
                 else
                     TheBaseAssets.MyServiceHostInfo.StartISM = false;
@@ -224,7 +224,7 @@ namespace nsCDEngine.BaseClasses
                 {
                     TheSystemMessageLog.ToCo($"Failed to Start Engines. Exiting...", true);
                     Shutdown("Failed to start Engines", true);
-                    TheBaseAssets.MySYSLOG.WriteToLog(4149, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Failed to start engines", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(108, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheBaseApplication", "Failed to start engines", eMsgLevel.l3_ImportantMessage));
                     return false;
                 }
                 return true;
@@ -246,7 +246,7 @@ namespace nsCDEngine.BaseClasses
                 case cdeHostType.IIS: iis = " (Hosted in IIS)"; break;
                 case cdeHostType.ASPCore: iis = " (Hosted in ASP.NET Core)"; break;
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, TheBaseAssets.MyServiceHostInfo.ApplicationTitle + iis + " Started at : " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l3_ImportantMessage)); //Log Entry that service has been started
+            TheBaseAssets.MySYSLOG.WriteToLog(109, new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, TheBaseAssets.MyServiceHostInfo.ApplicationTitle + iis + " Started at : " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l3_ImportantMessage)); //Log Entry that service has been started
         }
 
         void sinkAppShutdown(bool ForceExit, string pVersion)
@@ -285,7 +285,7 @@ namespace nsCDEngine.BaseClasses
                 {
                     if (TheBaseAssets.IsStarting)
                     {
-                        TheBaseAssets.MySYSLOG?.WriteToLog(3, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, "Shutdown was requested, but startup has not finished. Waiting for startup to finish.", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG?.WriteToLog(110, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, "Shutdown was requested, but startup has not finished. Waiting for startup to finish.", eMsgLevel.l3_ImportantMessage));
                         // Ensure we wait for user manager so CUOFS first-run-only settings are applied
                         var sw = System.Diagnostics.Stopwatch.StartNew();
                         while (TheBaseAssets.IsStarting && sw.ElapsedMilliseconds < 60000)
@@ -294,7 +294,7 @@ namespace nsCDEngine.BaseClasses
                         }
                         if (TheBaseAssets.IsStarting)
                         {
-                            TheBaseAssets.MySYSLOG?.WriteToLog(3, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, "Shutdown was requested, but startup has not finished after wait time (60 seconds). Shutting down regardless. Some first-run-only settings may not have been applied.", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG?.WriteToLog(111, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, "Shutdown was requested, but startup has not finished after wait time (60 seconds). Shutting down regardless. Some first-run-only settings may not have been applied.", eMsgLevel.l1_Error));
                         }
                     }
                     if (TheBaseAssets.MyServiceHostInfo.PreShutDownDelay > 0)
@@ -311,18 +311,18 @@ namespace nsCDEngine.BaseClasses
                     {
                         TheCommonUtils.SleepOneEye(100, 100);
                     }
-                    TheBaseAssets.MySYSLOG?.WriteToLog(3, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, $"{TheBaseAssets.MyServiceHostInfo.ApplicationTitle} Initiating shutdown. Reason: {(string.IsNullOrEmpty(pReason)?"unknown":pReason)} at : ${TheCommonUtils.GetDateTimeString(DateTimeOffset.Now)}", eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG?.WriteToLog(112, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, $"{TheBaseAssets.MyServiceHostInfo.ApplicationTitle} Initiating shutdown. Reason: {(string.IsNullOrEmpty(pReason)?"unknown":pReason)} at : ${TheCommonUtils.GetDateTimeString(DateTimeOffset.Now)}", eMsgLevel.l6_Debug));
                     TheBaseAssets.MasterSwitch = false;
                     TheBaseAssets.ForceShutdown = force;
                     TheCDEngines.StopAllEngines();
-                    TheBaseAssets.MySYSLOG?.WriteToLog(3, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, TheBaseAssets.MyServiceHostInfo.ApplicationTitle + " Shutdown: Engines stopped at: " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG?.WriteToLog(113, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, TheBaseAssets.MyServiceHostInfo.ApplicationTitle + " Shutdown: Engines stopped at: " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l6_Debug));
 
                     TheCommCore.StopCommunication();
-                    TheBaseAssets.MySYSLOG?.WriteToLog(3, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, TheBaseAssets.MyServiceHostInfo.ApplicationTitle + " Shutdown: Communications stopped at: " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG?.WriteToLog(114, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, TheBaseAssets.MyServiceHostInfo.ApplicationTitle + " Shutdown: Communications stopped at: " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l6_Debug));
                     if (MyCommonDisco != null)
                     {
                         MyCommonDisco.ShutdownDiscoService();
-                        TheBaseAssets.MySYSLOG?.WriteToLog(3, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, TheBaseAssets.MyServiceHostInfo.ApplicationTitle + " Shutdown: Discovery Service stopped at: " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l6_Debug));
+                        TheBaseAssets.MySYSLOG?.WriteToLog(115, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName, TheBaseAssets.MyServiceHostInfo.ApplicationTitle + " Shutdown: Discovery Service stopped at: " + TheCommonUtils.GetDateTimeString(DateTimeOffset.Now), eMsgLevel.l6_Debug));
                     }
                     if (TheBaseAssets.MySYSLOG != null)
                     {
@@ -332,7 +332,7 @@ namespace nsCDEngine.BaseClasses
                             case cdeHostType.IIS: iis = " (Hosted in IIS)"; break;
                             case cdeHostType.ASPCore: iis = " (Hosted in ASP.NET Core)"; break;
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(3, new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName,$"{TheBaseAssets.MyServiceHostInfo.ApplicationTitle}{iis} {(force?"forced":"")} Stopped at : {TheCommonUtils.GetDateTimeString(DateTimeOffset.Now)}", eMsgLevel.l4_Message)); //Log Entry that service has been started
+                        TheBaseAssets.MySYSLOG.WriteToLog(116, new TSM(TheBaseAssets.MyServiceHostInfo.ApplicationName,$"{TheBaseAssets.MyServiceHostInfo.ApplicationTitle}{iis} {(force?"forced":"")} Stopped at : {TheCommonUtils.GetDateTimeString(DateTimeOffset.Now)}", eMsgLevel.l4_Message)); //Log Entry that service has been started
                         TheBaseAssets.MySYSLOG.Shutdown();
                     }
                 }

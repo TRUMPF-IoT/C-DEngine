@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -16,7 +16,7 @@ using nsCDEngine.Engines;
 
 using nsCDEngine.Discovery.DeviceSearch;
 using System.Linq;
-//ERROR Range: 100- 199
+//LOG RANGE: 500-999
 
 namespace nsCDEngine.Discovery
 {
@@ -47,16 +47,16 @@ namespace nsCDEngine.Discovery
         public void StartDiscoDevice()
         {
             if (TheBaseAssets.MyServiceHostInfo.IsIsolated) return;
-            TheBaseAssets.MySYSLOG.WriteToLog(100, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CommonDISCO", "Starting DISCO...", eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(500, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CommonDISCO", "Starting DISCO...", eMsgLevel.l7_HostDebugMessage));
             StartUPnPDiscovery(TheBaseAssets.MyServiceHostInfo.MyLiveServices);
-            TheBaseAssets.MySYSLOG.WriteToLog(101, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonDISCO", "...DISCO Started", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(501, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonDISCO", "...DISCO Started", eMsgLevel.l3_ImportantMessage));
         }
 
         private void StartUPnPDiscovery(string pLiveEngines)
         {
             if (MyUPnPDiscoveryPast != null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(109, new TSM("UPnP", "DISCO aready running!"));
+                TheBaseAssets.MySYSLOG.WriteToLog(502, new TSM("UPnP", "DISCO aready running!"));
                 return;
             }
             MyUPnPDiscoveryPast = new TheStorageMirror<TheUPnPDeviceInfo>(Engines.TheCDEngines.MyIStorageService) { IsRAMStore = true, BlockWriteIfIsolated = true };
@@ -64,7 +64,7 @@ namespace nsCDEngine.Discovery
             MyUPnPDiscoveryPast.InitializeStore(true, true);
 
             var tCDEConnectUrl = TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false);
-            TheBaseAssets.MySYSLOG.WriteToLog(107, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", "Starting Device", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(503, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", "Starting Device", eMsgLevel.l3_ImportantMessage));
             MyDeviceUPnPInfo = new TheUPnPDeviceInfo()
             {
                 FriendlyName = TheBaseAssets.MyServiceHostInfo.ApplicationTitle + " at: " + tCDEConnectUrl + " - Services:" + pLiveEngines,
@@ -102,7 +102,7 @@ namespace nsCDEngine.Discovery
             eventDiscoReady?.Invoke(true);
 
             TheQueuedSenderRegistry.RegisterHealthTimer(DoScan4Devices);
-            TheBaseAssets.MySYSLOG.WriteToLog(108, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", "DISCO engine ready..."));
+            TheBaseAssets.MySYSLOG.WriteToLog(504, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", "DISCO engine ready..."));
         }
 
         public void WaitForDiscoReady(Action<bool> bIsReady)
@@ -123,7 +123,7 @@ namespace nsCDEngine.Discovery
         }
         public void ShutdownDiscoService()
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(102, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CommonDISCO", "STOPPING Disco", eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(505, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CommonDISCO", "STOPPING Disco", eMsgLevel.l7_HostDebugMessage));
 
             foreach (ICDESniffer tSniff in MyDiscoScanners.Values.ToList())
             {
@@ -135,7 +135,7 @@ namespace nsCDEngine.Discovery
                 {
                     MyDiscoServices[key]?.StopService();
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(103, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonDISCO", "Disco STOPPED", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(506, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonDISCO", "Disco STOPPED", eMsgLevel.l3_ImportantMessage));
             }
             eventDiscoReady?.Invoke(false);
         }
@@ -374,7 +374,7 @@ namespace nsCDEngine.Discovery
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(111, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("UPnP", string.Format("UPnP {0} Invalid Device URL", pInfo), eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(507, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("UPnP", string.Format("UPnP {0} Invalid Device URL", pInfo), eMsgLevel.l1_Error, e.ToString()));
                         return false;
                     }
                 }
@@ -384,12 +384,12 @@ namespace nsCDEngine.Discovery
                 try
                 {
                     tLocationUrl = TheCommonUtils.CUri(tHistory.LocationURL, false);
-                    TheBaseAssets.MySYSLOG.WriteToLog(111, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", string.Format("UPnP {0} Device Found", tHistory), eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(508, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", string.Format("UPnP {0} Device Found", tHistory), eMsgLevel.l3_ImportantMessage));
                     CheckForDeviceMatch(tHistory, tLocationUrl);
                 }
                 catch (Exception eee)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(111, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", string.Format("Non UPnP conform device found: {0}", tHistory), eMsgLevel.l7_HostDebugMessage, eee.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(509, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", string.Format("Non UPnP conform device found: {0}", tHistory), eMsgLevel.l7_HostDebugMessage, eee.ToString()));
                     return false;
                 }
                 if (tHistory.IsCDEngine)
@@ -402,7 +402,7 @@ namespace nsCDEngine.Discovery
         {
             if ((tLocationUrl.Host.Equals(TheBaseAssets.MyServiceHostInfo.MyStationIP) && tLocationUrl.Port == TheBaseAssets.MyServiceHostInfo.MyStationPort) || !tHistory.PacketString.Contains(TheBaseAssets.MyServiceHostInfo.ApplicationName) || tLocationUrl.Host.Contains("127.0.0.1"))
                 return true;
-            TheBaseAssets.MySYSLOG.WriteToLog(111, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", string.Format("C-DEngine Root Device Found: {0}", tHistory), eMsgLevel.l7_HostDebugMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(510, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", string.Format("C-DEngine Root Device Found: {0}", tHistory), eMsgLevel.l7_HostDebugMessage));
             if (!TheBaseAssets.MyServiceHostInfo.DisableUPnPAutoConnect && TheBaseAssets.MyServiceHostInfo.ApplicationName.Equals(tHistory.ModelName))
             {
                 if (!string.IsNullOrEmpty(tHistory.CDEContextID))
@@ -435,9 +435,9 @@ namespace nsCDEngine.Discovery
                         string tConnectUrl = tHistory.CDEConnectUrl;
                         if (!string.IsNullOrEmpty(tHistory.CDEConnectWsUrl))
                             tConnectUrl = tHistory.CDEConnectWsUrl;
-                        TheBaseAssets.MySYSLOG.WriteToLog(112, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", $"Compatible Service Found: {tHistory.FriendlyName} {tHistory.Manufacturer} {tHistory.ModelName} {tHistory.ModelNumber} {tHistory.SerialNumber} {tConnectUrl}", eMsgLevel.l7_HostDebugMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(511, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("UPnP", $"Compatible Service Found: {tHistory.FriendlyName} {tHistory.Manufacturer} {tHistory.ModelName} {tHistory.ModelNumber} {tHistory.SerialNumber} {tConnectUrl}", eMsgLevel.l7_HostDebugMessage));
                         eventWSDMatchFound?.Invoke(tHistory.CDENodeID, tConnectUrl, discoveredStationRoles);
-                        TheBaseAssets.MySYSLOG.WriteToLog(113, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("UPnP", "New " + appName + " Station found at: " + tConnectUrl, eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(512, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("UPnP", "New " + appName + " Station found at: " + tConnectUrl, eMsgLevel.l3_ImportantMessage));
                     }
                 }
             }

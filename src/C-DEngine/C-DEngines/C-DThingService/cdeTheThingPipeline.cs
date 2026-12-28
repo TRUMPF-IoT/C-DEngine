@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -200,7 +200,7 @@ namespace nsCDEngine.Engines.ThingService
             var pipelineThings = new List<TheThing>();
             var thingReferenceMap = new Dictionary<string, string>();
 
-            TheBaseAssets.MySYSLOG.WriteToLog(7717, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, $"Creating thing pipeline from config", eMsgLevel.l6_Debug, $"{pipelineConfig}"));
+            TheBaseAssets.MySYSLOG.WriteToLog(4027, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, $"Creating thing pipeline from config", eMsgLevel.l6_Debug, $"{pipelineConfig}"));
 
             // TODO order by dependency graph or deal with error? For now assume the things are ordered (as GetThingPipelineConfigurationAsync already attempts to do)
             int index = 0;
@@ -210,7 +210,7 @@ namespace nsCDEngine.Engines.ThingService
                 pipelineThings.Add(thing);
                 index++;
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(7718, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created thing pipeline from config", eMsgLevel.l3_ImportantMessage, $"{pipelineConfig}"));
+            TheBaseAssets.MySYSLOG.WriteToLog(4028, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created thing pipeline from config", eMsgLevel.l3_ImportantMessage, $"{pipelineConfig}"));
             return pipelineThings;
         }
 
@@ -241,7 +241,7 @@ namespace nsCDEngine.Engines.ThingService
                 var configDirs = Directory.GetParent(configDir).GetDirectories("config");
                 if (configDirs.Length != 1 || configDirs[0].FullName != configDir)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(7721, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "ClientBin/config directory has invalid casing. Must be lower case.", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4029, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "ClientBin/config directory has invalid casing. Must be lower case.", eMsgLevel.l1_Error));
                     return TheCommonUtils.TaskFromResult(new ApplyConfigFilesResult
                     {
                         Success = false,
@@ -274,7 +274,7 @@ namespace nsCDEngine.Engines.ThingService
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(7722, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing config files", eMsgLevel.l1_Error, $"{e.Message}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(4030, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing config files", eMsgLevel.l1_Error, $"{e.Message}"));
                 bSuccess = false;
             }
 
@@ -368,7 +368,7 @@ namespace nsCDEngine.Engines.ThingService
                         {
                             if (!pipelines.Contains(pipelineConfig))
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(7721, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Found no answer file for generalized config. Attempting to install the generalized config.", eMsgLevel.l2_Warning, $"File: {configFileNameForLog}. Config {pipelineConfig}"));
+                                TheBaseAssets.MySYSLOG.WriteToLog(4031, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Found no answer file for generalized config. Attempting to install the generalized config.", eMsgLevel.l2_Warning, $"File: {configFileNameForLog}. Config {pipelineConfig}"));
                                 pipelines.Add(pipelineConfig);
                             }
                         }
@@ -395,7 +395,7 @@ namespace nsCDEngine.Engines.ThingService
                                             }
                                             else
                                             {
-                                                TheBaseAssets.MySYSLOG.WriteToLog(7721, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer file: no specialization parameters", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. Answer File: {answerFileNameForLog}. Config {pipelineInstance.ThingConfigurations[thingConfigIndex]}"));
+                                                TheBaseAssets.MySYSLOG.WriteToLog(4032, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer file: no specialization parameters", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. Answer File: {answerFileNameForLog}. Config {pipelineInstance.ThingConfigurations[thingConfigIndex]}"));
                                             }
 
                                             if (answerThingConfig.ThingSubscriptions != null)
@@ -469,33 +469,33 @@ namespace nsCDEngine.Engines.ThingService
                                         }
                                         else
                                         {
-                                            TheBaseAssets.MySYSLOG.WriteToLog(7721, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer file: too many specialization parameters. Ignoring.", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. Answer File: {answerFileNameForLog}. Config# {thingConfigIndex}"));
+                                            TheBaseAssets.MySYSLOG.WriteToLog(4033, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer file: too many specialization parameters. Ignoring.", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. Answer File: {answerFileNameForLog}. Config# {thingConfigIndex}"));
                                         }
                                         thingConfigIndex++;
                                     }
                                     if (answerConfig.ThingConfigurations.Count < pipelineInstance.ThingConfigurations.Count)
                                     {
-                                        TheBaseAssets.MySYSLOG.WriteToLog(7721, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer file: not enough specialization parameters.", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. Answer File: {answerFileNameForLog}. Params {answerConfig.ThingConfigurations.Count} Expected: {pipelineInstance.ThingConfigurations.Count}"));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(4034, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer file: not enough specialization parameters.", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. Answer File: {answerFileNameForLog}. Params {answerConfig.ThingConfigurations.Count} Expected: {pipelineInstance.ThingConfigurations.Count}"));
                                     }
                                     pipelines.Add(pipelineInstance);
                                 }
                                 catch (Exception e)
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(7721, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer file", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. Answer File: {answerFileNameForLog}. {e.Message}"));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(4035, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer file", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. Answer File: {answerFileNameForLog}. {e.Message}"));
                                 }
                             }
                         }
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7721, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer files", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. {e.Message}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4036, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing answer files", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. {e.Message}"));
                     }
 
                     // TODO use the application host thing or specify the host thing in the pipeline config/answer file?
                     var owner = TheThingRegistry.GetBaseEngineAsThing(eEngineName.ThingService);
                     if (!owner.IsInit())
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7720, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"ApplyConfig Files: error getting Thing engine", eMsgLevel.l1_Error, $"{pipelineConfig}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4037, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"ApplyConfig Files: error getting Thing engine", eMsgLevel.l1_Error, $"{pipelineConfig}"));
                     }
 
                     foreach (var pipeline in pipelines)
@@ -509,7 +509,7 @@ namespace nsCDEngine.Engines.ThingService
                             var tThing = new TheThingReference(specializedThingIdentity).GetMatchingThings().FirstOrDefault();
                             if (tThing != null && !tThing.ApplyConfigurationPropertiesInternal(thingConfig, thingReferenceMap))
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(7719, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error applying config properties", eMsgLevel.l3_ImportantMessage, $"{thingConfig}"));
+                                TheBaseAssets.MySYSLOG.WriteToLog(4038, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error applying config properties", eMsgLevel.l3_ImportantMessage, $"{thingConfig}"));
                             }
                         }
 
@@ -524,7 +524,7 @@ namespace nsCDEngine.Engines.ThingService
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(7721, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing config file", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. {e.Message}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(4039, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, "Error processing config file", eMsgLevel.l1_Error, $"File: {configFileNameForLog}. {e.Message}"));
                 pipeLineTasks = null;
             }
 

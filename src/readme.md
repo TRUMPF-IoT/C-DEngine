@@ -12,6 +12,8 @@ This solution builds all flavors of the C-DEngine, from .Net 3.5 (for reach all 
 
 There are a few tricks in the GitHub Action build integration that are described [here](/BuildTools/BuildReadme.md).
 
+See the [C-DEngine log ID bands](LOG_IDS.md) when adding system-log entries.
+
 The solution also contains:
 
 - cdeIIS: Adapter to run the C-DEngine inside the IIS web server ("Cloud Gate" or "Cloud Relay"). It is recommended for production deployments on internet-facing nodes, as the (optional) mini-web server in the C-DEngine is intended for local/intranet access.
@@ -24,6 +26,6 @@ The C-DEngine, the web server adapters (cdeIIS, cdeAspnet) and the cdePackager a
 [^1] dotNet SDK 2.2 or higher, we currently use 3.1.200. Building requires Windows right now due to some custom build steps that use Windows batch files.
 
 <!--
- SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+ SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
  SPDX-License-Identifier: MPL-2.0
  -->

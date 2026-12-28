@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -121,7 +121,7 @@ namespace nsCDEngine.ISM
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(999, new TSM("Diagnostics", "Thread Diagnostics Failed", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(233, new TSM("Diagnostics", "Thread Diagnostics Failed", eMsgLevel.l1_Error, e.ToString()));
             }
             return tList;
         }
@@ -158,7 +158,7 @@ namespace nsCDEngine.ISM
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(999, new TSM("Diagnostics", "Diag Modules Failed", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(234, new TSM("Diagnostics", "Diag Modules Failed", eMsgLevel.l1_Error, e.ToString()));
             }
             return tList;
         }

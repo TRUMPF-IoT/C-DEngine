@@ -326,7 +326,7 @@ namespace nsCDEngine.Engines.NMIService
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(777, new TSM(eEngineName.NMIService, "Get Permitted fields failed", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(2012, new TSM(eEngineName.NMIService, "Get Permitted fields failed", eMsgLevel.l1_Error, e.ToString()));
             }
 
             return tReturnLst;
@@ -533,7 +533,7 @@ namespace nsCDEngine.Engines.NMIService
                 tInfo.cdeO = tInfo.MyDashboard.cdeO;
             if (tInfo.MyDashboard == null || !TheUserManager.HasUserAccess(pClientInfo.UserID, tInfo.cdeA) || !TheUserManager.HasUserAccess(pClientInfo.UserID, tInfo.MyDashboard.cdeA))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.NMIService, $"Generate-Screen {pScreenId} failed: {(tInfo.MyDashboard != null ? "User has no access" : "Dashboard not found")}", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(2013, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.NMIService, $"Generate-Screen {pScreenId} failed: {(tInfo.MyDashboard != null ? "User has no access" : "Dashboard not found")}", eMsgLevel.l2_Warning));
                 return null;    //Fix for Dead FR and NMI Icon
             }
             if (tInfo.MyDashboard.colPanels != null)

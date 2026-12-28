@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2017-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -277,7 +277,7 @@ namespace nsCDEngine.Security
             }
             catch (Exception)
             {
-                MySYSLOG?.WriteToLog(0,5015,"ICDECrypto", $"Error during KV decrypt...", eMsgLevel.l1_Error);
+                MySYSLOG?.WriteToLog(0,343,"ICDECrypto", $"Error during KV decrypt...", eMsgLevel.l1_Error);
                 return null;
             }
         }
@@ -297,7 +297,7 @@ namespace nsCDEngine.Security
             }
             catch (Exception)
             {
-                MySYSLOG?.WriteToLog(0, 5016, "ICDECrypto", $"Error during KV encrypt...", eMsgLevel.l1_Error);
+                MySYSLOG?.WriteToLog(0, 344, "ICDECrypto", $"Error during KV encrypt...", eMsgLevel.l1_Error);
                 return null;
             }
         }

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -90,7 +90,7 @@ namespace nsCDEngine.Communication
             if (TheCommonUtils.cdeIsLocked(HBTimerLock))
             {
                 mHBLockCounter++;
-                TheBaseAssets.MySYSLOG.WriteToLog(280, TSM.L(eDEBUG_LEVELS.ESSENTIALS) && mHBLockCounter < 3 ? null : new TSM("QSRegistry", $"HeartBeat Skipped - Lock Counter: {mHBLockCounter}", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(521, TSM.L(eDEBUG_LEVELS.ESSENTIALS) && mHBLockCounter < 3 ? null : new TSM("QSRegistry", $"HeartBeat Skipped - Lock Counter: {mHBLockCounter}", eMsgLevel.l7_HostDebugMessage));
                 return;
             }
             lock (HBTimerLock)
@@ -100,7 +100,7 @@ namespace nsCDEngine.Communication
                     mHBLockCounter = 0;
                     mHBTicker++;
                     TheDiagnostics.SetThreadName("HBTimer", true);
-                    TheBaseAssets.MySYSLOG.WriteToLog(2803, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSRegistry", "Enter HBTimer", eMsgLevel.l7_HostDebugMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(522, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSRegistry", "Enter HBTimer", eMsgLevel.l7_HostDebugMessage));
 
                     if (eventHBTimerFired != null)
                     {
@@ -116,11 +116,11 @@ namespace nsCDEngine.Communication
                             }
                         }
                     }
-                    TheBaseAssets.MySYSLOG.WriteToLog(2822, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSRegistry", "Leave HeartbeatTimer", eMsgLevel.l7_HostDebugMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(523, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSRegistry", "Leave HeartbeatTimer", eMsgLevel.l7_HostDebugMessage));
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("QSRegistry", "Error in HBTimer", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(524, new TSM("QSRegistry", "Error in HBTimer", eMsgLevel.l1_Error, e.ToString()));
                 }
             }
         }
@@ -162,7 +162,7 @@ namespace nsCDEngine.Communication
             if (TheCommonUtils.cdeIsLocked(HealthTimerLock))
             {
                 mLockCounter++;
-                TheBaseAssets.MySYSLOG.WriteToLog(280, TSM.L(eDEBUG_LEVELS.VERBOSE) && mLockCounter < 3 ? null : new TSM("QSRegistry", $"HealthTimer Skipped - Lock Counter: {mLockCounter}", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(525, TSM.L(eDEBUG_LEVELS.VERBOSE) && mLockCounter < 3 ? null : new TSM("QSRegistry", $"HealthTimer Skipped - Lock Counter: {mLockCounter}", eMsgLevel.l7_HostDebugMessage));
                 return;
             }
             lock (HealthTimerLock)
@@ -172,7 +172,7 @@ namespace nsCDEngine.Communication
                     mLockCounter = 0;
                     mHealthTicker++;
                     TheDiagnostics.SetThreadName("HealthTimer", true);
-                    TheBaseAssets.MySYSLOG.WriteToLog(2803, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSRegistry", "Enter HealthTimer", eMsgLevel.l7_HostDebugMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(526, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSRegistry", "Enter HealthTimer", eMsgLevel.l7_HostDebugMessage));
 
                     if (!TheCommonUtils.cdeIsLocked(lockUserCheck) && (mHealthTicker % TheBaseAssets.MyServiceHostInfo.TO.UserCheckRate) == 0)
                         TheCommonUtils.DoFireEvent<long>(UserCheck, mHealthTicker, true, 0);
@@ -193,11 +193,11 @@ namespace nsCDEngine.Communication
                             }
                         }
                     }
-                    TheBaseAssets.MySYSLOG.WriteToLog(2822, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSRegistry", "Leave HealthTimer", eMsgLevel.l7_HostDebugMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(527, TSM.L(eDEBUG_LEVELS.EVERYTHING) ? null : new TSM("QSRegistry", "Leave HealthTimer", eMsgLevel.l7_HostDebugMessage));
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2821, new TSM("QSRegistry", "Error in HealthTimer", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(528, new TSM("QSRegistry", "Error in HealthTimer", eMsgLevel.l1_Error, e.ToString()));
                 }
             }
         }
@@ -270,7 +270,7 @@ namespace nsCDEngine.Communication
                 }
                 if (MyTSMHistorySet1.Contains(tS) || MyTSMHistorySet2.Contains(tS) || MyTSMHistorySet3.Contains(tS))
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QSRegistry", $"Global TSMHistory dropping message {tCnt}! TIM:{pTSM.TIM} ENG:{pTSM.ENG}", eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(529, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QSRegistry", $"Global TSMHistory dropping message {tCnt}! TIM:{pTSM.TIM} ENG:{pTSM.ENG}", eMsgLevel.l2_Warning));
                     return true;
                 }
                 ActHistorySet?.Add(tS);
@@ -280,7 +280,7 @@ namespace nsCDEngine.Communication
             TheCDEKPIs.IncTSMByEng(pTSM.ENG);
             if (tCnt > 0 && ((tCnt % 25000) == 0))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QSRegistry", $"Global TSMHistory > {tCnt}! TIM:{pTSM.TIM} ENG:{pTSM.ENG}", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(530, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QSRegistry", $"Global TSMHistory > {tCnt}! TIM:{pTSM.TIM} ENG:{pTSM.ENG}", eMsgLevel.l2_Warning));
             }
             return false;
         }
@@ -292,7 +292,7 @@ namespace nsCDEngine.Communication
             {
                 if (MyTSMHistorySetMoreThanOneOnLock)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4801, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WasTSMSeenBeforeTimer", "Skipping Save exporation as another expire-timer is already queued", eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(531, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WasTSMSeenBeforeTimer", "Skipping Save exporation as another expire-timer is already queued", eMsgLevel.l2_Warning));
                     return;
                 }
                 MyTSMHistorySetMoreThanOneOnLock = true;
@@ -621,7 +621,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2824, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QSRegistry", $"Exception during AddQueuedSender for {pSend?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(532, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QSRegistry", $"Exception during AddQueuedSender for {pSend?.MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, e.ToString()));
                 return 0;
             }
         }
@@ -634,7 +634,7 @@ namespace nsCDEngine.Communication
                     TheFormsGenerator.DisableNMISubscriptions(pNodeChannel.cdeMID);
                     if (MyQueuedSenderList.ContainsID(pNodeChannel.cdeMID))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2825, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QSRegistry", $"Removed QSender for DeviceID:{TheCommonUtils.GetDeviceIDML(pNodeChannel.cdeMID)}", eMsgLevel.l2_Warning
+                        TheBaseAssets.MySYSLOG.WriteToLog(533, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QSRegistry", $"Removed QSender for DeviceID:{TheCommonUtils.GetDeviceIDML(pNodeChannel.cdeMID)}", eMsgLevel.l2_Warning
 #if JC_DEBUGCOMM  //No Stacktrace on Platforms other than windows
 , TheCommonUtils.GetStackInfo(new System.Diagnostics.StackTrace(true))
 #endif
@@ -690,7 +690,7 @@ namespace nsCDEngine.Communication
                     }
                 }
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(2826, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QSRegistry", $"Updating Service State for LH:{TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false)} for SubService {tState.ClassName} ", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(534, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QSRegistry", $"Updating Service State for LH:{TheBaseAssets.MyServiceHostInfo.GetPrimaryStationURL(false)} for SubService {tState.ClassName} ", eMsgLevel.l3_ImportantMessage));
         }
 
         internal static List<string> ShowQSenderDetails(bool ShowQueueDetails)
@@ -930,7 +930,7 @@ namespace nsCDEngine.Communication
                 else
                     pMsg.SID = TheBaseAssets.MyScopeManager.GetScrambledScopeID();
                 TheCDEKPIs.IncrementKPI("ScopeUpdated");
-                TheBaseAssets.MySYSLOG.WriteToLog(2827, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QSRegistry", $"No Scope Found in TSM - SID updated with TopicScope:{!string.IsNullOrEmpty(tTopicRScope)}", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(535, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QSRegistry", $"No Scope Found in TSM - SID updated with TopicScope:{!string.IsNullOrEmpty(tTopicRScope)}", eMsgLevel.l7_HostDebugMessage));
             }
             if (!MyQueuedSenderList.IsEmpty)
             {
@@ -945,7 +945,7 @@ namespace nsCDEngine.Communication
                         if (tSend != null && tSend.IsAlive)
                         {
                             targetQueues = new List<TheQueuedSender> { tSend };
-                            TheBaseAssets.MySYSLOG.WriteToLog(2827, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QSRegistry", $"GRO Node Found - Message only sent to {tSend.MyTargetNodeChannel}", eMsgLevel.l7_HostDebugMessage));
+                            TheBaseAssets.MySYSLOG.WriteToLog(536, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QSRegistry", $"GRO Node Found - Message only sent to {tSend.MyTargetNodeChannel}", eMsgLevel.l7_HostDebugMessage));
                         }
                     }
                 }
@@ -956,7 +956,7 @@ namespace nsCDEngine.Communication
                     if (tSend != null)
                     {
                         targetQueues = new List<TheQueuedSender> { tSend };
-                        TheBaseAssets.MySYSLOG.WriteToLog(2827, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QSRegistry", $"DirectPub of TXT:{pMsg.TXT} to Target Node {tSend?.MyTargetNodeChannel?.ToMLString()} is connected to this Node!", eMsgLevel.l7_HostDebugMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(537, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("QSRegistry", $"DirectPub of TXT:{pMsg.TXT} to Target Node {tSend?.MyTargetNodeChannel?.ToMLString()} is connected to this Node!", eMsgLevel.l7_HostDebugMessage));
                     }
                 }
                 bool MightnotRelay;
@@ -1182,7 +1182,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception ex)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2828, new TSM("ASHXHandler", "Processing Error", ex.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(538, new TSM("ASHXHandler", "Processing Error", ex.ToString()));
                 if (tProcessor != null)
                     tProcessor.Shutdown(true, "ASHX Handler encountered Error");
             }
@@ -1208,7 +1208,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception ex)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2828, new TSM("ASHXHandler", "Processing Error", ex.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(539, new TSM("ASHXHandler", "Processing Error", ex.ToString()));
                 if (tProcessor != null)
                     tProcessor.Shutdown(true, "ASHX Handler encountered Error");
             }
@@ -1306,17 +1306,17 @@ namespace nsCDEngine.Communication
             {
                 if (!TheBaseAssets.MyServiceHostInfo.IsCloudService && !TheBaseAssets.MyScopeManager.IsScopingEnabled)  //NEW 3.123: No longer allow Unscoped Access to Cloud
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2829, new TSM("QSRegistry", $"Registering of CloudRoute(s):{pCloudUrls} not allowed for unscoped Relays. Relay has to be scoped first", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(540, new TSM("QSRegistry", $"Registering of CloudRoute(s):{pCloudUrls} not allowed for unscoped Relays. Relay has to be scoped first", eMsgLevel.l1_Error));
                     return false;
                 }
                 foreach (string tCloudUrl in tCloudRoutes)
                 {
                     if (TheCommonUtils.IsNullOrWhiteSpace(tCloudUrl))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2829, new TSM("QSRegistry", "Empty ServiceRoute entry found. Will be ignored", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(541, new TSM("QSRegistry", "Empty ServiceRoute entry found. Will be ignored", eMsgLevel.l2_Warning));
                         continue;
                     }
-                    TheBaseAssets.MySYSLOG.WriteToLog(2829, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QSRegistry", $"Trying to establish CloudRoute to {tCloudUrl}", eMsgLevel.l4_Message));
+                    TheBaseAssets.MySYSLOG.WriteToLog(542, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QSRegistry", $"Trying to establish CloudRoute to {tCloudUrl}", eMsgLevel.l4_Message));
                     TheQueuedSender tSender = GetSenderByUrl(tCloudUrl);
                     if (tSender == null || tSender.MyTargetNodeChannel?.SenderType!=cdeSenderType.CDE_CLOUDROUTE)    //There might be an ISBConnect already established to the cloud
                     {
@@ -1329,7 +1329,7 @@ namespace nsCDEngine.Communication
                             {
                                 TheBaseAssets.MyScopeManager.SetScopeIDFromEasyID(tScopes[0]);
                                 TheBaseAssets.MyServiceHostInfo.RequiresConfiguration = false;
-                                TheBaseAssets.MySYSLOG.WriteToLog(2823, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Scope {tScopes[0]} found in Certificate and used for node", eMsgLevel.l3_ImportantMessage));
+                                TheBaseAssets.MySYSLOG.WriteToLog(543, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", $"Scope {tScopes[0]} found in Certificate and used for node", eMsgLevel.l3_ImportantMessage));
                             }
                         }
                         TheCommonUtils.cdeRunAsync("Init Cloud", true, (o) =>
@@ -1408,7 +1408,7 @@ namespace nsCDEngine.Communication
                 {
                     if (tSender != null && tSender.MyTargetNodeChannel.SenderType == cdeSenderType.CDE_CLOUDROUTE)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(28210, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QSRegistry", "Forced Removal of QSender for UnregisterCloudRoutes", eMsgLevel.l4_Message));
+                        TheBaseAssets.MySYSLOG.WriteToLog(544, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QSRegistry", "Forced Removal of QSender for UnregisterCloudRoutes", eMsgLevel.l4_Message));
                         tSender.DisposeSender(true);
                         tSender.eventConnected -= sinkCloudUp;
                     }
@@ -1449,7 +1449,7 @@ namespace nsCDEngine.Communication
             TheQueuedSender tSend = new ();
             if (tSend.StartSender(channel, null, false, null))    //CODEREVIEW: @Markus: you might have to subscribe to the MeshManager Topic?
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Started Sender for node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(545, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Started Sender for node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}"));
 
                 var r = new TheRequestData
                 {
@@ -1468,7 +1468,7 @@ namespace nsCDEngine.Communication
 
                     return Task<Guid>.Factory.StartNew(() =>
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Waiting for RSA public key from node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(546, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Waiting for RSA public key from node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}"));
                         while (tSend.MyTargetNodeChannel.MySessionState == null || String.IsNullOrEmpty(tSend.MyTargetNodeChannel.MySessionState.RSAPublicSend))
                         {
                             if (token.IsCancellationRequested || !TheBaseAssets.MasterSwitch)
@@ -1478,7 +1478,7 @@ namespace nsCDEngine.Communication
                             TheCommonUtils.SleepOneEye(100, 100);
                             // TODO improve this: use a signaling mechanism etc.
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Received RSA public key from node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(547, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Received RSA public key from node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}"));
                         while (tSend?.MyTargetNodeChannel?.MySessionState == null)
                         {
                             if (token.IsCancellationRequested || !TheBaseAssets.MasterSwitch)
@@ -1488,14 +1488,14 @@ namespace nsCDEngine.Communication
                             TheCommonUtils.SleepOneEye(100, 100);
                             // TODO improve this: use a signaling mechanism etc.
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"SEID is valid for node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}. Session Id: {tSend?.MyTargetNodeChannel?.MySessionState?.cdeMID}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(548, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"SEID is valid for node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}. Session Id: {tSend?.MyTargetNodeChannel?.MySessionState?.cdeMID}"));
 
                         sessionToSenderDict.TryAdd(tSend.MyTargetNodeChannel.MySessionState.cdeMID, tSend);
                         return tSend.MyTargetNodeChannel.MySessionState.cdeMID;
                     });
                 }
             }
-            TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Failed to create sender for node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}"));
+            TheBaseAssets.MySYSLOG.WriteToLog(549, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Failed to create sender for node:{targetUrl} - {TheCommonUtils.GetDeviceIDML(nodeId)}"));
 
             return Task<Guid>.Factory.StartNew(() => Guid.Empty);
         }
@@ -1508,7 +1508,7 @@ namespace nsCDEngine.Communication
         {
             if (sessionToSenderDict.TryGetValue(sessionId, out TheQueuedSender sender))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2352, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Closing sender for unconfigured relay with Session Id: {sessionId}", ""));
+                TheBaseAssets.MySYSLOG.WriteToLog(550, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("MeshManager", $"Closing sender for unconfigured relay with Session Id: {sessionId}", ""));
                 sender.DisposeSender(true);
                 sessionToSenderDict.RemoveNoCare(sessionId);
             }
@@ -1616,7 +1616,7 @@ namespace nsCDEngine.Communication
             else
             {
                 tRes.ERR = "Qsender could not be created";
-                TheBaseAssets.MySYSLOG.WriteToLog(299, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CoreComm", $"GetMyISBConnect: QueuedSender could not be created for DeviceID:{TheCommonUtils.GetDeviceIDML(pRequestData.DeviceID)}", eMsgLevel.l7_HostDebugMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(551, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("CoreComm", $"GetMyISBConnect: QueuedSender could not be created for DeviceID:{TheCommonUtils.GetDeviceIDML(pRequestData.DeviceID)}", eMsgLevel.l7_HostDebugMessage));
             }
             return tRes;
         }

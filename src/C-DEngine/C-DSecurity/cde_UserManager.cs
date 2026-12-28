@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -49,11 +49,11 @@ namespace nsCDEngine.Security
                 {
                     {new TheUserRole(new Guid("F1F472AD-5608-468D-A9E3-223BFDA6C582"), eUserRoles.Administrator, 128, 128, Guid.Empty, true, "Application Administrator")}
                 }, null);
-                TheBaseAssets.MySYSLOG.WriteToLog(431, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Administrator role added to UserRegistry", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(345, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Administrator role added to UserRegistry", eMsgLevel.l3_ImportantMessage));
             }
             if (MyUserRegistry == null || ForceReinit)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4310, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Creating UserRegistry", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(346, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Creating UserRegistry", eMsgLevel.l3_ImportantMessage));
                 MyUserRegistry = new TheStorageMirror<TheUserDetails>(TheCDEngines.MyIStorageService)
                 {
                     IsRAMStore = StoreUsersInRam,
@@ -76,7 +76,7 @@ namespace nsCDEngine.Security
             }
             if (MyDeviceRegistry == null || ForceReinit)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4311, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Creating DeviceRegistry", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(347, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Creating DeviceRegistry", eMsgLevel.l3_ImportantMessage));
                 MyDeviceRegistry = new TheStorageMirror<TheDeviceRegistryData>(TheCDEngines.MyIStorageService) { IsRAMStore = StoreUsersInRam };
                 MyDeviceRegistry.RegisterEvent(eStoreEvents.StoreReady, sinkDeviceRegistryIsUp);
                 MyDeviceRegistry.IsCachePersistent = !TheBaseAssets.MyServiceHostInfo.IsCloudService && !TheCommonUtils.IsHostADevice(); 
@@ -122,7 +122,7 @@ namespace nsCDEngine.Security
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(431, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Error during Coufs create", eMsgLevel.l1_Error,e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(348, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Error during Coufs create", eMsgLevel.l1_Error,e.ToString()));
                 }
             }
             TheBaseAssets.MyServiceHostInfo.Coufs = "";
@@ -167,7 +167,7 @@ namespace nsCDEngine.Security
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(431, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Error during Coufs create on first startup", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(349, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheUserManager", "Error during Coufs create on first startup", eMsgLevel.l1_Error, e.ToString()));
             }
         }
 
@@ -308,7 +308,7 @@ namespace nsCDEngine.Security
                     }
                     catch (Exception)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4313, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheUserManager", "Error during Pin Login", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(350, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheUserManager", "Error during Pin Login", eMsgLevel.l1_Error));
                     }
                     FinalizeUserLogin(pData, tUsers, Guid.Empty);
                 }
@@ -346,7 +346,7 @@ namespace nsCDEngine.Security
                 }
                 catch (Exception)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4313, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheUserManager", "Error during Token Login", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(351, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheUserManager", "Error during Token Login", eMsgLevel.l1_Error));
                 }
                 FinalizeUserLogin(pData, tUsers, tToken);
             }
@@ -1471,7 +1471,7 @@ namespace nsCDEngine.Security
         {
             if (!TheUserManager.IsInitialized() || string.IsNullOrEmpty(pRealScope)) return;
             List<TheUserDetails> tL = GetAllUsers();
-            TheBaseAssets.MySYSLOG.WriteToLog(4312, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheUserManager", $"Remove User By Scope for pScope: {pRealScope.Substring(0, 4).ToUpper()}", eMsgLevel.l3_ImportantMessage));
+            TheBaseAssets.MySYSLOG.WriteToLog(352, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheUserManager", $"Remove User By Scope for pScope: {pRealScope.Substring(0, 4).ToUpper()}", eMsgLevel.l3_ImportantMessage));
             foreach (TheUserDetails u in tL)
             {
                 string uScope = TheBaseAssets.MyScopeManager.GetRealScopeID(u.AssignedEasyScope);
@@ -1533,7 +1533,7 @@ namespace nsCDEngine.Security
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4313, new TSM("TheUserManager", "Error during user merging", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(353, new TSM("TheUserManager", "Error during user merging", eMsgLevel.l1_Error, e.ToString()));
                     }
                 }
             }
@@ -1579,7 +1579,7 @@ namespace nsCDEngine.Security
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4314, new TSM("TheUserManager", "Error during AddRegisteredUser", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(354, new TSM("TheUserManager", "Error during AddRegisteredUser", eMsgLevel.l1_Error, e.ToString()));
                 }
                 IsAdding = false;
             }
@@ -1611,7 +1611,7 @@ namespace nsCDEngine.Security
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4315, new TSM("TheUserManager", "Error during AddRegisteredUser", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(355, new TSM("TheUserManager", "Error during AddRegisteredUser", eMsgLevel.l1_Error, e.ToString()));
                 }
                 IsAdding = false;
             }
@@ -1745,7 +1745,7 @@ namespace nsCDEngine.Security
             catch (Exception e)
             {
                 ret = "Getting User List: Exception occured:";
-                TheBaseAssets.MySYSLOG.WriteToLog(4316, new TSM("TheUserManager", ret, eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(356, new TSM("TheUserManager", ret, eMsgLevel.l1_Error, e.ToString()));
             }
             return ret;
         }

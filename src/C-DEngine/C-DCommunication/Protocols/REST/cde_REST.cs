@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2026 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -14,7 +14,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using nsCDEngine.BaseClasses;
 using nsCDEngine.ViewModels;
-//LOG RANGE: 250 -259
+//LOG RANGE: 500-999
 
 namespace nsCDEngine.Communication
 {
@@ -155,11 +155,11 @@ namespace nsCDEngine.Communication
                     }
                     tHandler.Proxy = new WebProxy(TheBaseAssets.MyServiceHostInfo.ProxyUrl, true, null, tNet);
                     tHandler.UseProxy = true;
-                    TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", $"Web Proxy set: {TheBaseAssets.MyServiceHostInfo.ProxyUrl} UID: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyUID)} PWD: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyPWD)}", eMsgLevel.l4_Message));
+                    TheBaseAssets.MySYSLOG.WriteToLog(785, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", $"Web Proxy set: {TheBaseAssets.MyServiceHostInfo.ProxyUrl} UID: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyUID)} PWD: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyPWD)}", eMsgLevel.l4_Message));
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheREST", "Error setting Proxy credentials:", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(786, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheREST", "Error setting Proxy credentials:", eMsgLevel.l1_Error, e.ToString()));
                 }
             }
             if (pData.ClientCert != null)
@@ -248,11 +248,11 @@ namespace nsCDEngine.Communication
                             pState.MyRequestData.StatusCode = 500;
                             pState.ErrorCallback?.Invoke(pState.MyRequestData);
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(257, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", "HttpClient request timed out and was aborted to ORG:" + turl, eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(787, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", "HttpClient request timed out and was aborted to ORG:" + turl, eMsgLevel.l2_Warning));
                     }
                     catch (Exception e2)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(257, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "TimeoutCallback: timed out and was aborted to ORG:" + turl, eMsgLevel.l1_Error, e2.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(788, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "TimeoutCallback: timed out and was aborted to ORG:" + turl, eMsgLevel.l1_Error, e2.ToString()));
                     }
                 }
                 catch (Exception e)
@@ -266,11 +266,11 @@ namespace nsCDEngine.Communication
                             pState.MyRequestData.StatusCode = 500;
                             pState.ErrorCallback(pState.MyRequestData);
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(252, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", "RespCallback Exception - ORG:" + turl, eMsgLevel.l2_Warning, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(789, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", "RespCallback Exception - ORG:" + turl, eMsgLevel.l2_Warning, e.ToString()));
                     }
                     catch (Exception e2)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(252, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", "RespCallback Exception - ORG:" + turl, eMsgLevel.l2_Warning, e2.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(790, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", "RespCallback Exception - ORG:" + turl, eMsgLevel.l2_Warning, e2.ToString()));
                     }
                 }
                 finally
@@ -350,7 +350,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheSystemMessageLog.WriteLog(251, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "GetRESTAsync Exception", eMsgLevel.l2_Warning, e.Message), false);
+                TheSystemMessageLog.WriteLog(791, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "GetRESTAsync Exception", eMsgLevel.l2_Warning, e.Message), false);
                 if (pErrorCallback != null && myRequestState.MyRequestData != null)
                 {
                     myRequestState.MyRequestData.ErrorDescription = e.ToString();
@@ -366,7 +366,7 @@ namespace nsCDEngine.Communication
         {
             if (pState?.MyRequestData == null) return;
             var tResponse = pState.response;
-            TheBaseAssets.MySYSLOG.WriteToLog(251, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", $"Response error {(int)tResponse.StatusCode} for {pState.MyRequestData.RequestUri}", eMsgLevel.l2_Warning, tResponse.ReasonPhrase));
+            TheBaseAssets.MySYSLOG.WriteToLog(792, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", $"Response error {(int)tResponse.StatusCode} for {pState.MyRequestData.RequestUri}", eMsgLevel.l2_Warning, tResponse.ReasonPhrase));
             if (pState.ErrorCallback != null)
             {
                 pState.MyRequestData.ErrorDescription = $"{pErrPrefix}The remote server returned an error: ({(int)tResponse.StatusCode}) {tResponse.ReasonPhrase}.";
@@ -444,7 +444,7 @@ namespace nsCDEngine.Communication
                         }
                         catch (Exception e)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(254, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", "ProcessCookies: invalid Set-Cookie header for " + myRequestState.MyRequestData.RequestUri, eMsgLevel.l2_Warning, e.Message));
+                            TheBaseAssets.MySYSLOG.WriteToLog(793, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", "ProcessCookies: invalid Set-Cookie header for " + myRequestState.MyRequestData.RequestUri, eMsgLevel.l2_Warning, e.Message));
                         }
                     }
                 }
@@ -497,7 +497,7 @@ namespace nsCDEngine.Communication
                 return;
             }
             if (IsPosting > 10 && TheBaseAssets.MySYSLOG != null)
-                TheBaseAssets.MySYSLOG.WriteToLog(253, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", $"Posting risky if other posts {IsPosting} are still running ORG:{pRequest.RequestUri}", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(794, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheREST", $"Posting risky if other posts {IsPosting} are still running ORG:{pRequest.RequestUri}", eMsgLevel.l2_Warning));
             Interlocked.Increment(ref IsPosting);
             TheInternalRequestState myRequestState = new()
             {
@@ -570,7 +570,7 @@ namespace nsCDEngine.Communication
                 try
                 {
                     if (TheBaseAssets.MySYSLOG != null)
-                        TheBaseAssets.MySYSLOG.WriteToLog(254, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "Post-RESTAsync Exception: " + myRequestState?.MyRequestData?.RequestUri, eMsgLevel.l2_Warning, e.Message));
+                        TheBaseAssets.MySYSLOG.WriteToLog(795, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "Post-RESTAsync Exception: " + myRequestState?.MyRequestData?.RequestUri, eMsgLevel.l2_Warning, e.Message));
                     if (pErrorCallback != null)
                     {
                         myRequestState.MyRequestData.ErrorDescription = $"1403:{e}";
@@ -581,7 +581,7 @@ namespace nsCDEngine.Communication
                 }
                 catch (Exception e2)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(252, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "PostRESTAsync Exception - ORG:", eMsgLevel.l1_Error, e2.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(796, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheREST", "PostRESTAsync Exception - ORG:", eMsgLevel.l1_Error, e2.ToString()));
                 }
                 finally
                 {

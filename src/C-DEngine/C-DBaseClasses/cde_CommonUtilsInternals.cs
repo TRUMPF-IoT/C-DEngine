@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -306,7 +306,7 @@ namespace nsCDEngine.BaseClasses
         {
             if (recvMessage.PLB == null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(286, new TSM("CoreComm", string.Format("Chunk Error: PLB must not be null {0}-{1} - {2} - TXT:{3}", CommandParts[2], CommandParts[3], CommandParts[1], recvMessage.TXT), eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(139, new TSM("CoreComm", string.Format("Chunk Error: PLB must not be null {0}-{1} - {2} - TXT:{3}", CommandParts[2], CommandParts[3], CommandParts[1], recvMessage.TXT), eMsgLevel.l1_Error));
                 return false;
             }
 
@@ -364,7 +364,7 @@ namespace nsCDEngine.BaseClasses
                                 TheCommonUtils.cdeBlockCopy(tDic.MyParts[i], 0, recvMessage.PLB, bufPos, tDic.MyParts[i].Length);
                                 bufPos += tDic.MyParts[i].Length;
                             }
-                            TheBaseAssets.MySYSLOG.WriteToLog(286, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"MultiNode Package Completed ! {tDic.MyParts.Count}/{chunkIndex}-{expectedChunkCount} - {recvMessage.PLB.Length} - ID:{chunkGuid} Pending:{pendingTSMCount} TXT:{recvMessage.TXT}", eMsgLevel.l7_HostDebugMessage));
+                            TheBaseAssets.MySYSLOG.WriteToLog(140, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"MultiNode Package Completed ! {tDic.MyParts.Count}/{chunkIndex}-{expectedChunkCount} - {recvMessage.PLB.Length} - ID:{chunkGuid} Pending:{pendingTSMCount} TXT:{recvMessage.TXT}", eMsgLevel.l7_HostDebugMessage));
                             tDic.MyParts = null;
                             tDic = null;
                         }
@@ -374,24 +374,24 @@ namespace nsCDEngine.BaseClasses
                             tBase?.FireEvent(eEngineEvents.ChunkReceived, $"{tDic.MyParts.Count},{chunkIndex},{recvMessage.TXT}", true); // CODE REVIEW: Should we fire this event also for the last chunk received? Technically a breaking change
                             if (bNewlyAdded)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(286, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"New MultiNode Started {tDic.MyParts.Count}/{chunkIndex}-{expectedChunkCount} - {recvMessage.PLB.Length} - ID:{chunkGuid} Pending:{pendingTSMCount}TXT:{recvMessage.TXT}", eMsgLevel.l7_HostDebugMessage));
+                                TheBaseAssets.MySYSLOG.WriteToLog(141, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"New MultiNode Started {tDic.MyParts.Count}/{chunkIndex}-{expectedChunkCount} - {recvMessage.PLB.Length} - ID:{chunkGuid} Pending:{pendingTSMCount}TXT:{recvMessage.TXT}", eMsgLevel.l7_HostDebugMessage));
                             }
                             else
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(286, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"MultiNode received {tDic.MyParts.Count}/{chunkIndex}-{expectedChunkCount} - {recvMessage.PLB.Length} - ID:{chunkGuid} Pending:{pendingTSMCount} TXT:{recvMessage.TXT}", eMsgLevel.l7_HostDebugMessage));
+                                TheBaseAssets.MySYSLOG.WriteToLog(142, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"MultiNode received {tDic.MyParts.Count}/{chunkIndex}-{expectedChunkCount} - {recvMessage.PLB.Length} - ID:{chunkGuid} Pending:{pendingTSMCount} TXT:{recvMessage.TXT}", eMsgLevel.l7_HostDebugMessage));
                             }
                             return false;
                         }
                     }
                     else
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(286, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Internal error processing MultiNode unknown/{chunkIndex}-{expectedChunkCount} - {recvMessage.PLB.Length} - ID:{chunkGuid} Pending:{pendingTSMCount} TXT:{recvMessage.TXT}", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(143, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("CoreComm", $"Internal error processing MultiNode unknown/{chunkIndex}-{expectedChunkCount} - {recvMessage.PLB.Length} - ID:{chunkGuid} Pending:{pendingTSMCount} TXT:{recvMessage.TXT}", eMsgLevel.l1_Error));
                         return false;
                     }
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(286, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", string.Format("Chunking error - ID:{0}", e.ToString()), eMsgLevel.l7_HostDebugMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(144, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CoreComm", string.Format("Chunking error - ID:{0}", e.ToString()), eMsgLevel.l7_HostDebugMessage));
                 }
             }
             return true;
@@ -505,7 +505,7 @@ namespace nsCDEngine.BaseClasses
                 }
                 catch (Exception eee)
                 {
-                    TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("cdeRunAsync", $"Exception ({eee.Message}) during task Invokation", eMsgLevel.l1_Error), 5001);
+                    TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("cdeRunAsync", $"Exception ({eee.Message}) during task Invokation", eMsgLevel.l1_Error), 145);
                     return false;
                 }
             }
@@ -536,7 +536,7 @@ namespace nsCDEngine.BaseClasses
                     {
                         if (t.IsFaulted)
                         {
-                            TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("cdeRunAsync", $"Exception during task execution", eMsgLevel.l1_Error) { PLS = t.Exception?.ToString() }, 5001);
+                            TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("cdeRunAsync", $"Exception during task execution", eMsgLevel.l1_Error) { PLS = t.Exception?.ToString() }, 146);
                         }
                     }, TaskContinuationOptions.OnlyOnFaulted);
                 }
@@ -897,7 +897,7 @@ namespace nsCDEngine.BaseClasses
                     var exeSinceStart = (now - tStartTime).TotalMilliseconds;
                     //CODE-REVIEW: this is very dangerous to WriteToLog here especially if this is happening during the systemlog already writing. We either need to exclude "RunAsync" by default from SystemLoggin and have it turned on or keep the log level hight to avoid collisions
                     var outputMsg = innerAction.Method.Name;
-                    TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("RunAsync", $"DoFireEventTPM Async timed out {pFireEventTimeout} ms in Target:{outputMsg} - elapsed: {exeSinceCreate}, since start: {exeSinceStart}", eMsgLevel.l2_Warning), 5002);
+                    TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("RunAsync", $"DoFireEventTPM Async timed out {pFireEventTimeout} ms in Target:{outputMsg} - elapsed: {exeSinceCreate}, since start: {exeSinceStart}", eMsgLevel.l2_Warning), 147);
                     TheCDEKPIs.IncrementKPI(eKPINames.EventTimeouts);
                     TheCDEKPIs.IncrementKPI(eKPINames.TotalEventTimeouts);
                 }
@@ -1148,7 +1148,16 @@ namespace nsCDEngine.BaseClasses
             }
             if (fileBytes != null && fileBytes.Length > 0 && command.Length > 1)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush requested {0} {1}", command.Length, fileBytes.Length), eMsgLevel.l6_Debug), true);
+                // Flood / disk-exhaustion guard: refuse an oversized blob before it is written. This is the
+                // untrusted write path (NMI user data, scenes, uploaded images; a file push is already
+                // blocked on a cloud relay), so a hard ceiling bounds how much one message can land on disk.
+                long tMaxWrite = cdeMaxClientBinWriteBytes();
+                if (tMaxWrite > 0 && fileBytes.LongLength > tMaxWrite)
+                {
+                    TheBaseAssets.MySYSLOG.WriteToLog(148, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("A ClientBin write of {0} bytes was denied: it exceeds the {1}-byte limit (MaxClientBinWriteBytes)", fileBytes.LongLength, tMaxWrite), eMsgLevel.l1_Error), true);
+                    return null;
+                }
+                TheBaseAssets.MySYSLOG.WriteToLog(149, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush requested {0} {1}", command.Length, fileBytes.Length), eMsgLevel.l6_Debug), true);
                 string FileToReturn = "";
                 try
                 {
@@ -1165,16 +1174,47 @@ namespace nsCDEngine.BaseClasses
                         tTargetFileName = Path.Combine("Scenes", tTargetFileName);
                     }
                     FinalFileName = tTargetFileName;
-                    if (tTargetFileName.Contains("?"))
-                        FinalFileName = tTargetFileName.Substring(0, tTargetFileName.IndexOf("?"));
+                    // A write target must not carry a query string. Truncating at '?' here used to drop
+                    // whatever followed it, so a name such as "x?.cdeUserData" was written as "x" - losing
+                    // the extension the caller enforced. A '?' is not a valid file name character anyway,
+                    // so a target that contains one is refused rather than rewritten.
+                    if (tTargetFileName.IndexOf('?') >= 0)
+                    {
+                        TheBaseAssets.MySYSLOG.WriteToLog(150, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush with a '?' in its name was denied: {0}", tTargetFileName), eMsgLevel.l1_Error), true);
+                        return null;
+                    }
                     if (!string.IsNullOrEmpty(PathAdd))
                         FinalFileName = Path.Combine(PathAdd.ToLower(), FinalFileName);
                     FileToReturn = cdeFixupFileNameInClientBin(FinalFileName, true, pMayWriteUpdates);
                     if (string.IsNullOrEmpty(FileToReturn))
                         return null;
+                    // Per-user quota: when this write lands in a user's own folder, refuse it if the folder
+                    // would then hold more than the allowed total. This bounds how much one account can store
+                    // (or how many files it can accumulate) on the cloud drive, flooding the disk over time.
+                    long tPerUserMax = cdeMaxClientBinBytesPerUser();
+                    if (tPerUserMax > 0)
+                    {
+                        string tUserDir = cdeClientBinUserFolder(FileToReturn);
+                        if (tUserDir != null && Directory.Exists(tUserDir))
+                        {
+                            var tComparison = cdeIsFileSystemCaseSensitive() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+                            long tUsed = 0;
+                            foreach (string tExisting in Directory.EnumerateFiles(tUserDir, "*", SearchOption.AllDirectories))
+                            {
+                                if (string.Equals(tExisting, FileToReturn, tComparison))
+                                    continue; // an overwrite replaces the file, so its current copy is not counted
+                                try { tUsed += new FileInfo(tExisting).Length; } catch (Exception) { /* a file removed mid-scan is ignored */ }
+                            }
+                            if (tUsed + fileBytes.LongLength > tPerUserMax)
+                            {
+                                TheBaseAssets.MySYSLOG.WriteToLog(151, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("A ClientBin write was denied: the user folder would exceed the {0}-byte per-user quota (MaxClientBinBytesPerUser)", tPerUserMax), eMsgLevel.l1_Error), true);
+                                return null;
+                            }
+                        }
+                    }
                     CreateDirectories(FileToReturn);
 
-                    TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush writes to: {0}", FileToReturn), eMsgLevel.l6_Debug), true);
+                    TheBaseAssets.MySYSLOG.WriteToLog(152, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, string.Format("FilePush writes to: {0}", FileToReturn), eMsgLevel.l6_Debug), true);
 
                     FileStream _FileStream = new (FileToReturn, FileMode.Create, FileAccess.Write);
                     _FileStream.Write(fileBytes, 0, fileBytes.Length);
@@ -1201,7 +1241,7 @@ namespace nsCDEngine.BaseClasses
                             TheBaseAssets.MyApplication.MyISMRoot.AddPluginPackageForInstall(FileToReturn, true);
                             if (TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration && TheBaseAssets.MyServiceHostInfo.AllowAutoUpdate && TheBaseAssets.MyApplication?.MyISMRoot?.IsUpdateAvailable() == true)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(401, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, $"Launching Updater", eMsgLevel.l3_ImportantMessage));
+                                TheBaseAssets.MySYSLOG.WriteToLog(153, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ContentService, $"Launching Updater", eMsgLevel.l3_ImportantMessage));
                                 TheBaseAssets.MyApplication.MyISMRoot.LaunchUpdater(null, null,null, true);
                             }
                         }
@@ -1209,7 +1249,7 @@ namespace nsCDEngine.BaseClasses
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("Error Writing FILEPUSH {0}", FileToReturn), eMsgLevel.l1_Error, e.ToString()), true);
+                    TheBaseAssets.MySYSLOG.WriteToLog(154, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, string.Format("Error Writing FILEPUSH {0}", FileToReturn), eMsgLevel.l1_Error, e.ToString()), true);
                 }
             }
             return FinalFileName;
@@ -1251,7 +1291,7 @@ namespace nsCDEngine.BaseClasses
                         }
                         if (retriesLeft <= 0)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(78301, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheOPCTag", $"[{logSource}] Unable to log data to file after retries: {sourceItem}", eMsgLevel.l2_Warning, e.ToString()));
+                            TheBaseAssets.MySYSLOG.WriteToLog(155, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheOPCTag", $"[{logSource}] Unable to log data to file after retries: {sourceItem}", eMsgLevel.l2_Warning, e.ToString()));
                         }
                     }
                 }
@@ -1391,8 +1431,24 @@ namespace nsCDEngine.BaseClasses
         /// <param name="pFilePath">File name as it was sent</param>
         /// <param name="pForWrite">True if the file is going to be written or deleted</param>
         /// <param name="pMayWriteUpdates">True if the file may be written to the update packages of the node</param>
-        internal static string cdeFixupFileNameInClientBin(string pFilePath, bool pForWrite = false, bool pMayWriteUpdates = false)
+        /// <param name="pAllowParentSegmentsForRead">Allow parent segments for an unscoped read, subject to ClientBin containment and folder restrictions.</param>
+        internal static string cdeFixupFileNameInClientBin(string pFilePath, bool pForWrite = false, bool pMayWriteUpdates = false, bool pAllowParentSegmentsForRead = false)
         {
+            // Writes and scoped reads must not leave the caller's intended sub-folder, even when the
+            // normalized path remains inside ClientBin. Unscoped reads still undergo the checks below.
+            if ((pForWrite || !pAllowParentSegmentsForRead) && cdePathHasParentSegment(pFilePath))
+            {
+                TheBaseAssets.MySYSLOG?.WriteToLog(156, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file name with a parent-directory segment ('..') was denied", eMsgLevel.l1_Error));
+                return null;
+            }
+            // Optional lock-down: when this node is configured to keep ClientBin read-only, no write is
+            // let through the chokepoint. Reads (pForWrite == false) are unaffected, and both write callers
+            // (SaveBlobToDisk, DeleteFromDisk) already treat a null result as "nothing written".
+            if (pForWrite && cdeIsClientBinWriteBlocked())
+            {
+                TheBaseAssets.MySYSLOG?.WriteToLog(157, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "A write to ClientBin was denied because this node is configured read-only (ClientBinReadOnly)", eMsgLevel.l1_Error));
+                return null;
+            }
             string tFile = cdeFixupFileName(pFilePath, false);
             if (string.IsNullOrEmpty(tFile))
                 return "";
@@ -1414,7 +1470,7 @@ namespace nsCDEngine.BaseClasses
             {
                 //a name that cannot be resolved is refused
             }
-            TheBaseAssets.MySYSLOG?.WriteToLog(5017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file outside of ClientBin or in a folder of the engine was denied", eMsgLevel.l1_Error));
+            TheBaseAssets.MySYSLOG?.WriteToLog(158, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("CommonUtils", "Access to a file outside of ClientBin or in a folder of the engine was denied", eMsgLevel.l1_Error));
             return null;
         }
 
@@ -1459,6 +1515,105 @@ namespace nsCDEngine.BaseClasses
             return tFolderName;
         }
 
+        /// <summary>
+        /// True if any segment of the path is a parent-directory reference ("..").
+        /// The check is on the raw name as it was sent, because Path.GetFullPath later collapses "..",
+        /// which would hide the traversal. A trailing space is trimmed so ".. " is caught the way the
+        /// file system would read it; "." (current directory) is harmless and is not rejected.
+        /// </summary>
+        private static bool cdePathHasParentSegment(string pFilePath)
+        {
+            if (string.IsNullOrEmpty(pFilePath))
+                return false;
+            foreach (string tSeg in pFilePath.Split('/', '\\'))
+            {
+                if (tSeg.TrimEnd(' ') == "..")
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The default ceiling, in bytes, for a single untrusted write into ClientBin on a cloud relay
+        /// (NMI user data, scenes, uploaded images). It bounds a flooding / disk-exhaustion attempt without
+        /// affecting a controller or edge node, which stay unlimited unless MaxClientBinWriteBytes is set.
+        /// </summary>
+        private const long cdeDefaultCloudMaxClientBinWriteBytes = 16L * 1024 * 1024;
+
+        /// <summary>
+        /// The largest single write allowed into ClientBin, in bytes, or 0 for no limit.
+        /// An explicit MaxClientBinWriteBytes setting is honoured on every node (0 removes the limit);
+        /// with no setting, a cloud relay falls back to the built-in default and every other node is unlimited.
+        /// </summary>
+        private static long cdeMaxClientBinWriteBytes()
+        {
+            string tSetting = TheBaseAssets.MySettings?.GetSetting("MaxClientBinWriteBytes");
+            if (!string.IsNullOrEmpty(tSetting))
+                return TheCommonUtils.CLng(tSetting);
+            return TheBaseAssets.MyServiceHostInfo != null && TheBaseAssets.MyServiceHostInfo.IsCloudService
+                ? cdeDefaultCloudMaxClientBinWriteBytes : 0;
+        }
+
+        /// <summary>
+        /// The default ceiling, in bytes, for the total a single user's folder may hold under ClientBin on a
+        /// cloud relay. It bounds how much one account can accumulate on the cloud drive. A controller or edge
+        /// node is unlimited unless MaxClientBinBytesPerUser is set explicitly.
+        /// </summary>
+        private const long cdeDefaultCloudMaxClientBinBytesPerUser = 64L * 1024 * 1024;
+
+        /// <summary>
+        /// The largest total size, in bytes, one user's folder under ClientBin may hold, or 0 for no limit.
+        /// An explicit MaxClientBinBytesPerUser setting is honoured on every node (0 removes the limit);
+        /// with no setting, a cloud relay falls back to the built-in default and every other node is unlimited.
+        /// </summary>
+        private static long cdeMaxClientBinBytesPerUser()
+        {
+            string tSetting = TheBaseAssets.MySettings?.GetSetting("MaxClientBinBytesPerUser");
+            if (!string.IsNullOrEmpty(tSetting))
+                return TheCommonUtils.CLng(tSetting);
+            return TheBaseAssets.MyServiceHostInfo != null && TheBaseAssets.MyServiceHostInfo.IsCloudService
+                ? cdeDefaultCloudMaxClientBinBytesPerUser : 0;
+        }
+
+        /// <summary>
+        /// If a resolved ClientBin path sits inside a per-user folder - the first level below ClientBin is a
+        /// GUID, which is how the NMI user-data and scene writers name a user's own folder - returns the full
+        /// path of that folder, otherwise null (a file in the ClientBin root or a shared folder is not capped).
+        /// </summary>
+        private static string cdeClientBinUserFolder(string pFullPath)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(pFullPath))
+                    return null;
+                string tClientBin = Path.GetFullPath(Path.Combine(TheBaseAssets.MyServiceHostInfo.ClientBinRootDirectory, "ClientBin"));
+                var tComparison = cdeIsFileSystemCaseSensitive() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+                string tPrefix = tClientBin + Path.DirectorySeparatorChar;
+                if (!pFullPath.StartsWith(tPrefix, tComparison))
+                    return null;
+                string tRel = pFullPath.Substring(tPrefix.Length);
+                int tSep = tRel.IndexOf(Path.DirectorySeparatorChar);
+                if (tSep <= 0)
+                    return null; // a file directly in the ClientBin root is not a per-user folder
+                string tFirst = tRel.Substring(0, tSep);
+                return Guid.TryParse(tFirst, out _) ? Path.Combine(tClientBin, tFirst) : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// True when this node is configured to keep ClientBin read-only, so every write through the
+        /// ClientBin chokepoint is refused. The value is read once at startup into a host-info property with
+        /// an internal setter (set ClientBinReadOnly=true in config), so a plugin cannot change it at runtime.
+        /// </summary>
+        private static bool cdeIsClientBinWriteBlocked()
+        {
+            return TheBaseAssets.MyServiceHostInfo != null && TheBaseAssets.MyServiceHostInfo.ClientBinReadOnly;
+        }
+
         static bool? _fileSystemCaseSensitive;
         internal static bool cdeIsFileSystemCaseSensitive()
         {
@@ -1470,18 +1625,18 @@ namespace nsCDEngine.BaseClasses
                     if (firstFile != null)
                     {
                         _fileSystemCaseSensitive = !(File.Exists(firstFile.ToLowerInvariant()) && File.Exists(firstFile.ToUpperInvariant()));
-                        TheBaseAssets.MySYSLOG?.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", $"Filesystem case-sensitivity: {_fileSystemCaseSensitive}", eMsgLevel.l4_Message));
+                        TheBaseAssets.MySYSLOG?.WriteToLog(159, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", $"Filesystem case-sensitivity: {_fileSystemCaseSensitive}", eMsgLevel.l4_Message));
                     }
                     else
                     {
-                        TheBaseAssets.MySYSLOG?.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", "Filesystem case-sensitivity: Unable to determine - assuming case-insensitive.", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG?.WriteToLog(160, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", "Filesystem case-sensitivity: Unable to determine - assuming case-insensitive.", eMsgLevel.l2_Warning));
                         _fileSystemCaseSensitive = false;
                     }
                 }
                 catch (Exception e)
                 {
                     _fileSystemCaseSensitive = false;
-                    TheBaseAssets.MySYSLOG?.WriteToLog(2821, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", "Filesystem case-sensitivity: Unable to determine due to error - assuming case-insensitive.", eMsgLevel.l2_Warning, e.ToString()));
+                    TheBaseAssets.MySYSLOG?.WriteToLog(161, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheCommonUtils", "Filesystem case-sensitivity: Unable to determine due to error - assuming case-insensitive.", eMsgLevel.l2_Warning, e.ToString()));
                 }
             }
             return _fileSystemCaseSensitive.Value;
@@ -1522,7 +1677,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, "Error Creating Thumbnail", eMsgLevel.l1_Error, e.ToString()), true);
+                TheBaseAssets.MySYSLOG.WriteToLog(162, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, "Error Creating Thumbnail", eMsgLevel.l1_Error, e.ToString()), true);
                 return null;
             }
         }

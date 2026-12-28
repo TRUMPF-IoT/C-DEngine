@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -51,14 +51,14 @@ namespace nsCDEngine.Communication
                         // Update: If found the same problem. Sometime IsPosting is not reduced properly when a Timeout or other error occured during Posting
                         if (IsInPost && MyCoreQueue.Count > 100)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(235, new TSM("QueuedSender", $"IsInPost was still on and has been reset for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l2_Warning));
+                            TheBaseAssets.MySYSLOG.WriteToLog(729, new TSM("QueuedSender", $"IsInPost was still on and has been reset for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l2_Warning));
                             IsInPost = false;
                         }
                         if (!IsConnected)
                         {
                             if (IsConnecting && MyREST.IsPosting == 0)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(235, new TSM("QueuedSender", $"IsConnecting is set but no Pending Post {MyTargetNodeChannel?.ToMLString()} - resetting IsConnecting", eMsgLevel.l2_Warning));
+                                TheBaseAssets.MySYSLOG.WriteToLog(730, new TSM("QueuedSender", $"IsConnecting is set but no Pending Post {MyTargetNodeChannel?.ToMLString()} - resetting IsConnecting", eMsgLevel.l2_Warning));
                                 IsConnecting = false;
                             }
                             if (!IsConnecting && MyREST.IsPosting > (IsConnected ? 10 : 0))
@@ -66,7 +66,7 @@ namespace nsCDEngine.Communication
                                 WaitCounter++;
                                 if (WaitCounter > (10000 / QDelay))
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(235, new TSM("QueuedSender", $"MyREST.IsPosting ({MyREST.IsPosting}) was higher then expected...possible POST problem. Resetting POST Counter for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l2_Warning));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(731, new TSM("QueuedSender", $"MyREST.IsPosting ({MyREST.IsPosting}) was higher then expected...possible POST problem. Resetting POST Counter for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l2_Warning));
                                     MyREST.IsPosting = 0;
                                 }
                             }
@@ -85,7 +85,7 @@ namespace nsCDEngine.Communication
                         MyTargetNodeChannel.SenderType == cdeSenderType.CDE_DEVICE ||
                         MyTargetNodeChannel.SenderType == cdeSenderType.CDE_JAVAJASON)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(235, new TSM("QueuedSender", $"QSender Should NEVER GO HERE because SenderType is {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(732, new TSM("QueuedSender", $"QSender Should NEVER GO HERE because SenderType is {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error));
                         IsInPost = false;
                         IsSenderThreadRunning = false;
                         return;
@@ -122,7 +122,7 @@ namespace nsCDEngine.Communication
                                 if (count > 10)
                                 {
                                     int delaySeconds = TheBaseAssets.MyServiceHostInfo.HeartbeatDelay * TheBaseAssets.MyServiceHostInfo.TO.HeartBeatRate;
-                                    TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"Too many retries for {MyTargetNodeChannel?.ToMLString()}: {count}. Waiting {delaySeconds} seconds.", eMsgLevel.l2_Warning));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(733, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"Too many retries for {MyTargetNodeChannel?.ToMLString()}: {count}. Waiting {delaySeconds} seconds.", eMsgLevel.l2_Warning));
                                     TheCommonUtils.SleepOneEye((uint)delaySeconds * 1000, 100);
                                     Interlocked.Exchange(ref CloudRetryCount, 0);
                                 }
@@ -248,7 +248,7 @@ namespace nsCDEngine.Communication
                     }
                     if (MyTargetNodeChannel==null)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QueuedSender", $"Channel was deleted - exiting SenderThread", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(734, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QueuedSender", $"Channel was deleted - exiting SenderThread", eMsgLevel.l2_Warning));
                         IsInPost = false;
                         break;
                     }
@@ -289,12 +289,12 @@ namespace nsCDEngine.Communication
                     IsInPost = false;
                 }
                 FlushQueue();
-                TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"QSenderThread was closed for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l6_Debug));
+                TheBaseAssets.MySYSLOG.WriteToLog(735, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"QSenderThread was closed for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l6_Debug));
             }
             catch (Exception e)
             {
                 IsInPost = false;
-                TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QueuedSender", "Exception in jcSenderThread.", eMsgLevel.l1_Error, "Error:" + e));
+                TheBaseAssets.MySYSLOG.WriteToLog(736, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QueuedSender", "Exception in jcSenderThread.", eMsgLevel.l1_Error, "Error:" + e));
                 if (MyTargetNodeChannel?.SenderType != cdeSenderType.CDE_BACKCHANNEL)
                     FireSenderProblem(new TheRequestData() { ErrorDescription = $"1308:{e}" });
             }
@@ -331,7 +331,7 @@ namespace nsCDEngine.Communication
 
                     if (eResult.StatusCode != 200)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(243, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QueuedSender", $"Server responded with not-ok ...Code: {eResult.StatusCode} error: {TheCommonUtils.CArray2UTF8String(eResult.ResponseBuffer)}", eMsgLevel.l2_Warning), true);
+                        TheBaseAssets.MySYSLOG.WriteToLog(737, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("QueuedSender", $"Server responded with not-ok ...Code: {eResult.StatusCode} error: {TheCommonUtils.CArray2UTF8String(eResult.ResponseBuffer)}", eMsgLevel.l2_Warning), true);
                         FireSenderProblem(new TheRequestData() { ErrorDescription = $"{eResult.StatusCode}:Server responded with not-ok ...Code: {eResult.StatusCode}" });
                         return;
                     }
@@ -348,13 +348,13 @@ namespace nsCDEngine.Communication
                 }
                 catch (Exception ee)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(243, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"Error in {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, ee.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(738, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("QueuedSender", $"Error in {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error, ee.ToString()));
                 }
             }
             else
             {
                 if (MyTargetNodeChannel.SenderType != cdeSenderType.CDE_SERVICE)
-                    TheBaseAssets.MySYSLOG.WriteToLog(243, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QueuedSender", $"Did not receive any data from {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG.WriteToLog(739, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("QueuedSender", $"Did not receive any data from {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l6_Debug));
             }
         }
     }

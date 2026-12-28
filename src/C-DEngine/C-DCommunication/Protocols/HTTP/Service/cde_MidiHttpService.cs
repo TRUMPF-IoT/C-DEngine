@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -35,7 +35,7 @@ namespace nsCDEngine.Communication.HttpService
         {
             if (pPort == 0) //new in 4.211: If no MyStationPort is specified, Webserver is disabled and cdeNodeType falls back to "Active" (outbound only)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4340, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "WebServer NOT started as no station Port was specified", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(773, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "WebServer NOT started as no station Port was specified", eMsgLevel.l3_ImportantMessage));
                 return false;
             }
             if (!TheBaseAssets.MyServiceHostInfo.UseTcpListenerInsteadOfHttpListener)
@@ -50,13 +50,13 @@ namespace nsCDEngine.Communication.HttpService
                     MyHttpUrl += "/";
                     mHttpListener.Prefixes.Add(MyHttpUrl);
                     mHttpListener.Start();
-                    TheBaseAssets.MySYSLOG.WriteToLog(4340, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", $"HttpListener started listening on port: {pPort}", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(774, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", $"HttpListener started listening on port: {pPort}", eMsgLevel.l3_ImportantMessage));
                     IsHttpListener = true;
                     IsActive = true;
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4341, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpMidiServer", $"HttpListener on port:{pPort} failed to Start", eMsgLevel.l2_Warning, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(775, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpMidiServer", $"HttpListener on port:{pPort} failed to Start", eMsgLevel.l2_Warning, e.ToString()));
                     mHttpListener = null;
                 }
             }
@@ -73,15 +73,15 @@ namespace nsCDEngine.Communication.HttpService
                     mListener.Start();
                     if (TheBaseAssets.MyServiceHostInfo.FailOnAdminCheck)  //New in 4.207: This was the original intension of the IgnoreAdminCheck (Bug#1544). In order to keep the current behavior the Flag was inverted
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4342, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "TcpListener started but HttpListener Failed. This is an indicator that this node is not running As Administrator. Please restart with Admin rights or set IgnoreAdminCheck=true - Client Certificates WILL NOT WORK!", eMsgLevel.l3_ImportantMessage, $"Port: {pPort}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(776, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "TcpListener started but HttpListener Failed. This is an indicator that this node is not running As Administrator. Please restart with Admin rights or set IgnoreAdminCheck=true - Client Certificates WILL NOT WORK!", eMsgLevel.l3_ImportantMessage, $"Port: {pPort}"));
                         return false;
                     }
-                    TheBaseAssets.MySYSLOG.WriteToLog(4342, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", $"TcpListener started on port:{pPort} (Failed to start HttpListener - Not run as admin?) - IgnoreAdminCheck is true - Node will continue in User-Mode but Client Certificates WILL NOT WORK!", eMsgLevel.l3_ImportantMessage));
+                    TheBaseAssets.MySYSLOG.WriteToLog(777, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", $"TcpListener started on port:{pPort} (Failed to start HttpListener - Not run as admin?) - IgnoreAdminCheck is true - Node will continue in User-Mode but Client Certificates WILL NOT WORK!", eMsgLevel.l3_ImportantMessage));
                     IsActive = true;
                 }
                 catch (Exception ee)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4343, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", $"HttpMidiServer:TcpListener start Failed - Port Conflict? There might be another application/server using Port {mPort}", eMsgLevel.l2_Warning, $"{ee}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(778, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", $"HttpMidiServer:TcpListener start Failed - Port Conflict? There might be another application/server using Port {mPort}", eMsgLevel.l2_Warning, $"{ee}"));
                     return IsActive;
                 }
             }
@@ -94,7 +94,7 @@ namespace nsCDEngine.Communication.HttpService
                         if (mHttpListener != null)
                         {
                             HttpListenerContext context = mHttpListener.GetContext();
-                            TheBaseAssets.MySYSLOG.WriteToLog(4343, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("HttpMidiServer", $"Incoming Request. IsWebSocketRequest:{context.Request.IsWebSocketRequest}", eMsgLevel.l3_ImportantMessage));
+                            TheBaseAssets.MySYSLOG.WriteToLog(779, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("HttpMidiServer", $"Incoming Request. IsWebSocketRequest:{context.Request.IsWebSocketRequest}", eMsgLevel.l3_ImportantMessage));
                             if (!TheBaseAssets.MyServiceHostInfo.DisableWebSockets && TheBaseAssets.MyServiceHostInfo.MyStationWSPort > 0 && TheBaseAssets.MyServiceHostInfo.MyStationWSPort == TheBaseAssets.MyServiceHostInfo.MyStationPort
                                && context.Request.IsWebSocketRequest)
                             {
@@ -108,7 +108,7 @@ namespace nsCDEngine.Communication.HttpService
                                         }
                                         catch (Exception e)
                                         {
-                                            TheBaseAssets.MySYSLOG.WriteToLog(4344, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "Error During WSAccept", eMsgLevel.l1_Error, e.ToString()));
+                                            TheBaseAssets.MySYSLOG.WriteToLog(780, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServer", "Error During WSAccept", eMsgLevel.l1_Error, e.ToString()));
                                             IsActive = false;
                                         }
                                     });
@@ -139,11 +139,11 @@ namespace nsCDEngine.Communication.HttpService
                         {
                             if (e is not HttpListenerException)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4345, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "Failed - Will Stop!", eMsgLevel.l1_Error, e.ToString()));
+                                TheBaseAssets.MySYSLOG.WriteToLog(781, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("HttpMidiServer", "Failed - Will Stop!", eMsgLevel.l1_Error, e.ToString()));
                             }
                             else
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4345, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpMidiServer", "Failed - Will Stop!", eMsgLevel.l4_Message, e.ToString()));
+                                TheBaseAssets.MySYSLOG.WriteToLog(782, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("HttpMidiServer", "Failed - Will Stop!", eMsgLevel.l4_Message, e.ToString()));
                             }
                         }
                         IsActive = false;
@@ -163,7 +163,7 @@ namespace nsCDEngine.Communication.HttpService
             {
                 try
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4345, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", "Stopping Http Listener", eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG.WriteToLog(783, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", "Stopping Http Listener", eMsgLevel.l6_Debug));
                     httpListener.Stop();
                     httpListener.Prefixes.Remove(MyHttpUrl);
                 }
@@ -176,7 +176,7 @@ namespace nsCDEngine.Communication.HttpService
             var listener = Interlocked.Exchange(ref mListener, null);
             if (listener != null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4345, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", "Stopping Listener", eMsgLevel.l6_Debug));
+                TheBaseAssets.MySYSLOG.WriteToLog(784, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("HttpMidiServer", "Stopping Listener", eMsgLevel.l6_Debug));
                 listener.Stop();
             }
         }

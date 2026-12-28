@@ -15,7 +15,7 @@ using nsCDEngine.Engines.ThingService;
 using System.Runtime.Serialization;
 // ReSharper disable UseNullPropagation
 
-//ERROR Range 460-469
+//ERROR Range 3068-3072
 
 namespace nsCDEngine.Engines.StorageService
 {
@@ -462,7 +462,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(461, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageUtils", "ConvertFromStoreRecord", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3068, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageUtils", "ConvertFromStoreRecord", eMsgLevel.l1_Error, e.ToString()));
                         ErrorText += "Error during Field Deserialization for Fld:" + fld.N;
                     }
                 }
@@ -587,7 +587,7 @@ namespace nsCDEngine.Engines.StorageService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(463, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageUtils", "SerializeCreateStore", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3069, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageUtils", "SerializeCreateStore", eMsgLevel.l1_Error, e.ToString()));
                 }
                 FldCount++;
             }
@@ -610,7 +610,7 @@ namespace nsCDEngine.Engines.StorageService
                 catch (Exception e)
                 {
                     if (TheBaseAssets.MyServiceHostInfo.DebugLevel > eDEBUG_LEVELS.ESSENTIALS)
-                        TheBaseAssets.MySYSLOG.WriteToLog(464, new TSM("StorageUtils", "SerializeCreateStore2", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3070, new TSM("StorageUtils", "SerializeCreateStore2", eMsgLevel.l1_Error, e.ToString()));
                 }
                 FldCount++;
             }
@@ -711,7 +711,7 @@ namespace nsCDEngine.Engines.StorageService
                         }
                         catch (Exception e)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(465, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageUtils", "SerializeClassToRecord", eMsgLevel.l1_Error, e.ToString()));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3071, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageUtils", "SerializeClassToRecord", eMsgLevel.l1_Error, e.ToString()));
                         }
                         tRec.Add(orgValue == null ? string.Format("{0:000}", ColNo) : string.Format("{0:000}{1}", ColNo, orgValue));
                     }
@@ -778,7 +778,7 @@ namespace nsCDEngine.Engines.StorageService
                         }
                         catch (Exception e)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(466, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageUtils", "SerializeClassToRecord2", eMsgLevel.l1_Error, e.ToString()));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3072, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageUtils", "SerializeClassToRecord2", eMsgLevel.l1_Error, e.ToString()));
                         }
                         tRec.Add(orgValue == null ? string.Format("{0:000}", ColNo) : string.Format("{0:000}{1}", ColNo, orgValue));
                     }

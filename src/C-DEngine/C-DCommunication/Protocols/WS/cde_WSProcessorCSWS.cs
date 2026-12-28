@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -54,11 +54,11 @@ namespace nsCDEngine.Communication
                         websocket.OnMessage -= websocket_OnMessage;
                         websocket.OnClose -= websocket_OnClose;
                         websocket.Close();
-                        TheBaseAssets.MySYSLOG.WriteToLog(8812, new TSM("WSProcessorConnect", string.Format("Websockets were still valid but not alive: closed and will recreate! IsConnecting:{0}", pSender.IsConnecting), eMsgLevel.l4_Message));
+                        TheBaseAssets.MySYSLOG.WriteToLog(832, new TSM("WSProcessorConnect", string.Format("Websockets were still valid but not alive: closed and will recreate! IsConnecting:{0}", pSender.IsConnecting), eMsgLevel.l4_Message));
                     }
                     catch
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(8812, new TSM("WSProcessorConnect", string.Format("Websockets were still valid but not alive: Error while closing, will recreate. Possible socket leak! IsConnecting:{0}", pSender.IsConnecting), eMsgLevel.l4_Message));
+                        TheBaseAssets.MySYSLOG.WriteToLog(833, new TSM("WSProcessorConnect", string.Format("Websockets were still valid but not alive: Error while closing, will recreate. Possible socket leak! IsConnecting:{0}", pSender.IsConnecting), eMsgLevel.l4_Message));
                     }
                     finally
                     {
@@ -73,11 +73,11 @@ namespace nsCDEngine.Communication
                         try
                         {
                             websocket.SetProxy(TheBaseAssets.MyServiceHostInfo.ProxyUrl, TheBaseAssets.MyServiceHostInfo.ProxyUID, TheBaseAssets.MyServiceHostInfo.ProxyPWD);
-                            TheBaseAssets.MySYSLOG.WriteToLog(8812, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSProcessorCSWS", $"Websockets proxy set: {TheBaseAssets.MyServiceHostInfo.ProxyUrl} UID: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyUID)} PWD: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyPWD)}", eMsgLevel.l4_Message));
+                            TheBaseAssets.MySYSLOG.WriteToLog(834, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSProcessorCSWS", $"Websockets proxy set: {TheBaseAssets.MyServiceHostInfo.ProxyUrl} UID: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyUID)} PWD: {!string.IsNullOrEmpty(TheBaseAssets.MyServiceHostInfo.ProxyPWD)}", eMsgLevel.l4_Message));
                         }
                         catch (Exception e)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSProcessor", "Error setting Proxy credentials:", eMsgLevel.l1_Error, e.ToString()));
+                            TheBaseAssets.MySYSLOG.WriteToLog(835, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSProcessor", "Error setting Proxy credentials:", eMsgLevel.l1_Error, e.ToString()));
                         }
                     }
                     websocket.Log.Level = LogLevel.Fatal;
@@ -92,7 +92,7 @@ namespace nsCDEngine.Communication
                             X509Certificate2Collection certs = TheCertificates.GetClientCertificatesByThumbprint(myTargetNodeChannel?.ClientCertificateThumb);
                             if (certs?.Count < 1)
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", $"Error setting Client Certificate - Requested Cert with Thumbprint {myTargetNodeChannel?.ClientCertificateThumb} not found", eMsgLevel.l1_Error));
+                                TheBaseAssets.MySYSLOG.WriteToLog(836, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", $"Error setting Client Certificate - Requested Cert with Thumbprint {myTargetNodeChannel?.ClientCertificateThumb} not found", eMsgLevel.l1_Error));
                                 return false;
                             }
                             websocket.SslConfiguration.ClientCertificates = certs;
@@ -100,7 +100,7 @@ namespace nsCDEngine.Communication
                         }
                         catch (Exception certex)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4365, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", "Error setting Client Certificate", eMsgLevel.l1_Error, certex.ToString()));
+                            TheBaseAssets.MySYSLOG.WriteToLog(837, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSProcessor", "Error setting Client Certificate", eMsgLevel.l1_Error, certex.ToString()));
                             return false;
                         }
                     }
@@ -112,7 +112,7 @@ namespace nsCDEngine.Communication
                     websocket.Connect();
                 }
                 else
-                    TheBaseAssets.MySYSLOG.WriteToLog(8812, new TSM("WSProcessorConnect", string.Format("Websockets are still valid and will be recycled! IsConnecting:{0}",pSender.IsConnecting),eMsgLevel.l4_Message));
+                    TheBaseAssets.MySYSLOG.WriteToLog(838, new TSM("WSProcessorConnect", string.Format("Websockets are still valid and will be recycled! IsConnecting:{0}",pSender.IsConnecting),eMsgLevel.l4_Message));
             }
             catch (Exception ex)
             {
@@ -132,7 +132,7 @@ namespace nsCDEngine.Communication
 
         void sinkLog(LogData tData, string pString)
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(8812, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSProcessor", pString, (eMsgLevel)tData.Level, tData.Message));
+            TheBaseAssets.MySYSLOG.WriteToLog(839, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("WSProcessor", pString, (eMsgLevel)tData.Level, tData.Message));
         }
         void websocket_OnClose(object sender, CloseEventArgs e)
         {
@@ -258,7 +258,7 @@ namespace nsCDEngine.Communication
             base.Shutdown(IsAsync, pReason);
             try
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(43611, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheWSServer", $"WS Server for {OwnerNodeID} CloseFired:{CloseFired} Reason: {pReason}", eMsgLevel.l3_ImportantMessage));
+                TheBaseAssets.MySYSLOG.WriteToLog(840, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheWSServer", $"WS Server for {OwnerNodeID} CloseFired:{CloseFired} Reason: {pReason}", eMsgLevel.l3_ImportantMessage));
                 if (websocket != null)
                 {
                     websocket.CloseAsync(1000, pReason);
@@ -289,7 +289,7 @@ namespace nsCDEngine.Communication
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(4343, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServerCSWS", "WebSocketServer-Shutdown Error", eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(841, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheWSServerCSWS", "WebSocketServer-Shutdown Error", eMsgLevel.l1_Error, e.ToString()));
             }
 
         }

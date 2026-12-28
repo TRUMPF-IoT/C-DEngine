@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -20,7 +20,7 @@ namespace nsCDEngine.Communication
 
         internal void SetWebSocketProcessor(object pSocket)
         {
-            TheBaseAssets.MySYSLOG.WriteToLog(2370, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"Setting WebSocketProcessor HasPSocket:{pSocket != null}", eMsgLevel.l4_Message));
+            TheBaseAssets.MySYSLOG.WriteToLog(740, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"Setting WebSocketProcessor HasPSocket:{pSocket != null}", eMsgLevel.l4_Message));
             if (pSocket == null) return;
             if (MyTargetNodeChannel != null && MyREST == null)
             {
@@ -54,17 +54,17 @@ namespace nsCDEngine.Communication
                 }
                 if (!IsSenderThreadRunning)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(2371, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"Starting new WSSender Thread IsAlive:{IsAlive}", eMsgLevel.l4_Message));
+                    TheBaseAssets.MySYSLOG.WriteToLog(741, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"Starting new WSSender Thread IsAlive:{IsAlive}", eMsgLevel.l4_Message));
                     MyWebSocketProcessor.IsActive = true;
                     var targetNodeChannel = MyTargetNodeChannel;
                     TheCommonUtils.cdeRunTaskAsync($"WSQSender for ORG:{MyTargetNodeChannel}", o =>
                     {
                         if (IsSenderThreadRunning) return;  //In Case the Thread took longer to create and another one was successful in the meantime
                         TheWSSenderThread();
-                        TheBaseAssets.MySYSLOG.WriteToLog(2372, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"WSQSenderThread was closed (In RunAync) for {targetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error));
+                        TheBaseAssets.MySYSLOG.WriteToLog(742, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"WSQSenderThread was closed (In RunAync) for {targetNodeChannel?.ToMLString()}", eMsgLevel.l1_Error));
                         if (targetNodeChannel?.SenderType != cdeSenderType.CDE_CLOUDROUTE)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(236, new TSM("WSQueuedSender", $"WSQSender Thread {targetNodeChannel?.ToMLString()} died", eMsgLevel.l1_Error));
+                            TheBaseAssets.MySYSLOG.WriteToLog(743, new TSM("WSQueuedSender", $"WSQSender Thread {targetNodeChannel?.ToMLString()} died", eMsgLevel.l1_Error));
                             FireSenderProblem(new TheRequestData() { ErrorDescription = $"1309:WSQSender Thread {targetNodeChannel?.ToMLString()} died" });
                             IsAlive = false;
                             IsInWSPost = false;
@@ -79,7 +79,7 @@ namespace nsCDEngine.Communication
             if (IsSenderThreadRunning /*|| MyTargetNodeChannel==null*/) return;
             if (MyTargetNodeChannel == null)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(2371, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSQueuedSender", $"WSSender Thread could not be started because MTNC is null", eMsgLevel.l4_Message));
+                TheBaseAssets.MySYSLOG.WriteToLog(744, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSQueuedSender", $"WSSender Thread could not be started because MTNC is null", eMsgLevel.l4_Message));
                 return;
             }
             TheDiagnostics.SetThreadName($"QSender:{MyTargetNodeChannel} WSSenderThread", true);
@@ -103,7 +103,7 @@ namespace nsCDEngine.Communication
                     {
                         if (IsInWSPost && MyCoreQueue.Count > 200)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(235, new TSM("WSQueuedSender", $"IsInWSPost was still on and has been reset for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l2_Warning));
+                            TheBaseAssets.MySYSLOG.WriteToLog(745, new TSM("WSQueuedSender", $"IsInWSPost was still on and has been reset for {MyTargetNodeChannel?.ToMLString()}", eMsgLevel.l2_Warning));
                             IsInWSPost = false;
                         }
                         if (MyTargetNodeChannel.MySessionState == null && !IsConnecting && MyCoreQueue.Count > 0)
@@ -114,7 +114,7 @@ namespace nsCDEngine.Communication
                     }
                     if (!TheBaseAssets.MasterSwitch || !IsAlive || !MyWebSocketProcessor.IsActive || MyTargetNodeChannel.MySessionState == null)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"WSSender Thread Condition failed - Ending SenderThread IsAlive:{IsAlive} MyWSProccAlive:{(MyWebSocketProcessor != null && MyWebSocketProcessor.IsActive)},SessionState:{(MyTargetNodeChannel?.MySessionState != null)} IsConnecting:{IsConnecting} IsConnected:{IsConnected}", eMsgLevel.l2_Warning));
+                        TheBaseAssets.MySYSLOG.WriteToLog(746, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"WSSender Thread Condition failed - Ending SenderThread IsAlive:{IsAlive} MyWSProccAlive:{(MyWebSocketProcessor != null && MyWebSocketProcessor.IsActive)},SessionState:{(MyTargetNodeChannel?.MySessionState != null)} IsConnecting:{IsConnecting} IsConnected:{IsConnected}", eMsgLevel.l2_Warning));
                         break;
                     }
                     IsInWSPost = true;
@@ -250,7 +250,7 @@ namespace nsCDEngine.Communication
 
                     tSendBufferStr.Append("]");
                     if (finalCnt > 1)
-                        TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("WSQueuedSender", $"Batched:{finalCnt}", eMsgLevel.l3_ImportantMessage));
+                        TheBaseAssets.MySYSLOG.WriteToLog(747, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("WSQueuedSender", $"Batched:{finalCnt}", eMsgLevel.l3_ImportantMessage));
 
                     var sendBufferByteLength = 0L;
                     if (cdeSenderType.CDE_JAVAJASON != MyTargetNodeChannel.SenderType)
@@ -284,11 +284,11 @@ namespace nsCDEngine.Communication
 
                     tSendBufferStr.Clear();
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"WSQSenderThread was closed for {MyTargetNodeChannel?.ToMLString()} IsAlive:{IsAlive} MyWSProccAlive:{(MyWebSocketProcessor == null ? "Is Null" : MyWebSocketProcessor?.IsActive.ToString())},SessionState:{(MyTargetNodeChannel?.MySessionState != null)} IsConnecting:{IsConnecting} IsConnected:{IsConnected}", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(748, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("WSQueuedSender", $"WSQSenderThread was closed for {MyTargetNodeChannel?.ToMLString()} IsAlive:{IsAlive} MyWSProccAlive:{(MyWebSocketProcessor == null ? "Is Null" : MyWebSocketProcessor?.IsActive.ToString())},SessionState:{(MyTargetNodeChannel?.MySessionState != null)} IsConnecting:{IsConnecting} IsConnected:{IsConnected}", eMsgLevel.l1_Error));
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(235, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSQueuedSender", "Exception in WSSenderThread.", eMsgLevel.l1_Error, "Error:" + e));
+                TheBaseAssets.MySYSLOG.WriteToLog(749, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("WSQueuedSender", "Exception in WSSenderThread.", eMsgLevel.l1_Error, "Error:" + e));
             }
             finally
             {

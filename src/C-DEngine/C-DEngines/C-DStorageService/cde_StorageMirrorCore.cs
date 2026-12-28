@@ -700,12 +700,12 @@ namespace nsCDEngine.Engines.StorageService
                                     System.IO.File.Move(FileToReturn + ".0", fileCorrupt + ".corrupt");
                                 }
                                 // Log - detected failure during storage mirror save - data may have been lost
-                                TheBaseAssets.MySYSLOG.WriteToLog(4807, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", string.Format("Detected earlier failure during save/shutdown while loading Cache file {0} for Mirror {1}.", FileToReturn, typeof(T)), eMsgLevel.l1_Error));
+                                TheBaseAssets.MySYSLOG.WriteToLog(3036, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", string.Format("Detected earlier failure during save/shutdown while loading Cache file {0} for Mirror {1}.", FileToReturn, typeof(T)), eMsgLevel.l1_Error));
                             }
                             catch (Exception e)
                             {
                                 // Log - detected failure during storage mirror save - data may have been lost, unable to clean up .0 file
-                                TheBaseAssets.MySYSLOG.WriteToLog(4808, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Detected earlier failure during save/shutdown while loading Cache file {0} for Mirror {1}. Unable to cleanup.", FileToReturn, typeof(T)), eMsgLevel.l1_Error, e.ToString()));
+                                TheBaseAssets.MySYSLOG.WriteToLog(3037, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Detected earlier failure during save/shutdown while loading Cache file {0} for Mirror {1}. Unable to cleanup.", FileToReturn, typeof(T)), eMsgLevel.l1_Error, e.ToString()));
                             }
                         }
 
@@ -720,7 +720,7 @@ namespace nsCDEngine.Engines.StorageService
                             if (LoadFile(FileToReturn + ".1")) // Previous copy
                             {
                                 // Log: encountered corrupted storage mirror, falling back to latest snapshot (data may have been lost)
-                                TheBaseAssets.MySYSLOG.WriteToLog(4809, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Loading of Cache file {0} for Mirror {1} failed, but recovered from previous backup copy. Some data may have been lost.", FileToReturn, typeof(T)), eMsgLevel.l2_Warning));
+                                TheBaseAssets.MySYSLOG.WriteToLog(3038, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Loading of Cache file {0} for Mirror {1} failed, but recovered from previous backup copy. Some data may have been lost.", FileToReturn, typeof(T)), eMsgLevel.l2_Warning));
                                 bLoaded = i == 0 || bLoaded;
                             }
                             else
@@ -728,7 +728,7 @@ namespace nsCDEngine.Engines.StorageService
                                 if (System.IO.File.Exists(FileToReturn) || System.IO.File.Exists(FileToReturn + ".1"))
                                 {
                                     if (UseSafeSave)
-                                        TheBaseAssets.MySYSLOG.WriteToLog(4810, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Loading of Cache file {0} for Mirror {1} failed. Unable to recover from previous backup copies but maybe no file existed before.", FileToReturn, typeof(T)), eMsgLevel.l1_Error));
+                                        TheBaseAssets.MySYSLOG.WriteToLog(3039, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Loading of Cache file {0} for Mirror {1} failed. Unable to recover from previous backup copies but maybe no file existed before.", FileToReturn, typeof(T)), eMsgLevel.l1_Error));
                                 }
                                 else
                                 {
@@ -743,7 +743,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4811, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Loading of Cache file {0} for Mirror {1} failed", FileToReturn, typeof(T)), eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3040, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Loading of Cache file {0} for Mirror {1} failed", FileToReturn, typeof(T)), eMsgLevel.l1_Error, e.ToString()));
                     }
                     i++;
                 }
@@ -763,7 +763,7 @@ namespace nsCDEngine.Engines.StorageService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4812, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Loading of Cache file {0} for Mirror {1} failed", FileToReturn, typeof(T)), eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3041, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("TheMirrorCache", string.Format("Loading of Cache file {0} for Mirror {1} failed", FileToReturn, typeof(T)), eMsgLevel.l1_Error, e.ToString()));
                 }
             }
             return bSuccess;
@@ -820,7 +820,7 @@ namespace nsCDEngine.Engines.StorageService
                                 storeData = TheCommonUtils.DeserializeJSONStringToObject<StoreData<T>>(pLoadContent);
                             else
                             {
-                                TheBaseAssets.MySYSLOG.WriteToLog(4814, new TSM("TheMirrorCache", $"Fatal error during Deserialize for Mirror {typeof(T)} {MyStoreID}", eMsgLevel.l1_Error));
+                                TheBaseAssets.MySYSLOG.WriteToLog(3042, new TSM("TheMirrorCache", $"Fatal error during Deserialize for Mirror {typeof(T)} {MyStoreID}", eMsgLevel.l1_Error));
                                 return false;
                             }
                         }
@@ -851,7 +851,7 @@ namespace nsCDEngine.Engines.StorageService
                             {
                                 if (!TryAddInternal(rec.cdeMID.ToString(), rec))
                                 {
-                                    TheBaseAssets.MySYSLOG.WriteToLog(4813, new TSM("TheMirrorCache", $"Failed to Add Record {rec.cdeMID} to Mirror {typeof(T)} {MyStoreID}", eMsgLevel.l1_Error));
+                                    TheBaseAssets.MySYSLOG.WriteToLog(3043, new TSM("TheMirrorCache", $"Failed to Add Record {rec.cdeMID} to Mirror {typeof(T)} {MyStoreID}", eMsgLevel.l1_Error));
                                 }
                             }
                             else
@@ -873,7 +873,7 @@ namespace nsCDEngine.Engines.StorageService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4814, new TSM("TheMirrorCache", $"Process Load failed during Deserialize for Mirror {typeof(T)} {MyStoreID}", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3044, new TSM("TheMirrorCache", $"Process Load failed during Deserialize for Mirror {typeof(T)} {MyStoreID}", eMsgLevel.l1_Error, e.ToString()));
                 }
             }
             return bSuccess;
@@ -905,7 +905,7 @@ namespace nsCDEngine.Engines.StorageService
                     if (bIsLocked)
                     {
                         // Don't write non-critical stores if they are locked by other writers (performance over correctness)
-                        TheBaseAssets.MySYSLOG.WriteToLog(4801, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Skipping Save of {typeof(T)} {MyStoreID} as it is non-critical store", eMsgLevel.l4_Message));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3045, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Skipping Save of {typeof(T)} {MyStoreID} as it is non-critical store", eMsgLevel.l4_Message));
                         return false;
                     }
                 }
@@ -913,7 +913,7 @@ namespace nsCDEngine.Engines.StorageService
                 if (waitCount > 1)
                 {
                     // One other thread is already waiting to save the contents of the cache. Any changes up to this point will be saved by that thread, so we can avoid taking another lock and attempting another write for this thread
-                    TheBaseAssets.MySYSLOG.WriteToLog(4816, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Skipping Save of {typeof(T)} {MyStoreID} as another write is already queued", eMsgLevel.l4_Message, $"Count: {waitCount}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3046, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Skipping Save of {typeof(T)} {MyStoreID} as another write is already queued", eMsgLevel.l4_Message, $"Count: {waitCount}"));
                     return false;
                 }
             }
@@ -985,18 +985,18 @@ namespace nsCDEngine.Engines.StorageService
                     if (waitForSave)
                     {
                         var delay = timeBetweenSaves - (int)timeSinceLastSave.TotalMilliseconds + 15; // 15ms: timer precision in .Net/Windows - adding this to ensure that the measured time on the re-save will be outside of the time window
-                        TheBaseAssets.MySYSLOG.WriteToLog(4818, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Scheduled Save for {typeof(T)} {MyStoreID} after skipped saves", eMsgLevel.l4_Message, $"Delay: {delay}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3047, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Scheduled Save for {typeof(T)} {MyStoreID} after skipped saves", eMsgLevel.l4_Message, $"Delay: {delay}"));
                         // Don't save too often: wait until the store interval or 10s
                         TheCommonUtils.TaskDelayOneEye(delay, 100).ContinueWith(t =>
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4818, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Running Scheduled Save for {typeof(T)} {MyStoreID} after skipped saves", eMsgLevel.l4_Message));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3048, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Running Scheduled Save for {typeof(T)} {MyStoreID} after skipped saves", eMsgLevel.l4_Message));
                             DoSaveCacheToDisk(waitForSave, false);
                             Interlocked.Decrement(ref TheBaseAssets.DelayShutDownCount);
                         });
                     }
                     else
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4818, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Not Scheduling Save for {typeof(T)} {MyStoreID} because wait for save was not specified and no other save was pending", eMsgLevel.l4_Message));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3049, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Not Scheduling Save for {typeof(T)} {MyStoreID} because wait for save was not specified and no other save was pending", eMsgLevel.l4_Message));
                     }
                 }
                 else
@@ -1096,7 +1096,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     catch (OutOfMemoryException e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4802, new TSM("TheMirrorCache", $"Fatal Error: Saving of Cache file for Mirror {typeof(T)} {MyStoreID} failed with out of Memory", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3050, new TSM("TheMirrorCache", $"Fatal Error: Saving of Cache file for Mirror {typeof(T)} {MyStoreID} failed with out of Memory", eMsgLevel.l1_Error, e.ToString()));
                         if (this.CanBeFlushed)
                         {
                             Clear(true);
@@ -1104,7 +1104,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4803, TSM.L(eDEBUG_LEVELS.OFF) && TheBaseAssets.MyServiceHostInfo.IsCloudService ? null : new TSM("TheMirrorCache", $"Saving of Cache file for Mirror {typeof(T)} {MyStoreID} failed", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3051, TSM.L(eDEBUG_LEVELS.OFF) && TheBaseAssets.MyServiceHostInfo.IsCloudService ? null : new TSM("TheMirrorCache", $"Saving of Cache file for Mirror {typeof(T)} {MyStoreID} failed", eMsgLevel.l1_Error, e.ToString()));
                     }
                     finally
                     {
@@ -1112,15 +1112,15 @@ namespace nsCDEngine.Engines.StorageService
                         sw.Stop();
                         if (elapsed > (IsStoreIntervalInSeconds ? CacheStoreInterval * 1000 : 10000))
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4817, TSM.L(eDEBUG_LEVELS.OFF) && TheBaseAssets.MyServiceHostInfo.IsCloudService ? null : new TSM("TheMirrorCache", $"Saving of Cache file for Mirror {typeof(T)} {MyStoreID}  took longer than expected", eMsgLevel.l2_Warning, $"Time: {elapsed}"));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3052, TSM.L(eDEBUG_LEVELS.OFF) && TheBaseAssets.MyServiceHostInfo.IsCloudService ? null : new TSM("TheMirrorCache", $"Saving of Cache file for Mirror {typeof(T)} {MyStoreID}  took longer than expected", eMsgLevel.l2_Warning, $"Time: {elapsed}"));
                         }
                         if (waitCountOnEnter > 1)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4818, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Completed Save of {typeof(T)} {MyStoreID} after skipped saves", eMsgLevel.l4_Message, $"Count: {waitCountOnEnter}. Time: {elapsed}"));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3053, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Completed Save of {typeof(T)} {MyStoreID} after skipped saves", eMsgLevel.l4_Message, $"Count: {waitCountOnEnter}. Time: {elapsed}"));
                         }
                         else
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4819, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Completed Save of {typeof(T)} {MyStoreID}", eMsgLevel.l4_Message, $"Count: {waitCountOnEnter}. Time: {elapsed}"));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3054, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Completed Save of {typeof(T)} {MyStoreID}", eMsgLevel.l4_Message, $"Count: {waitCountOnEnter}. Time: {elapsed}"));
                         }
                     }
                 }
@@ -1207,11 +1207,11 @@ namespace nsCDEngine.Engines.StorageService
                     if (waitForSave)
                     {
                         var delay = timeBetweenSaves - (int)timeSinceLastSave.TotalMilliseconds + 15;
-                        TheBaseAssets.MySYSLOG.WriteToLog(4830, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Scheduled Append for {typeof(T)} {MyStoreID} after skipped appends", eMsgLevel.l2_Warning, $"Delay: {delay}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3055, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Scheduled Append for {typeof(T)} {MyStoreID} after skipped appends", eMsgLevel.l2_Warning, $"Delay: {delay}"));
 
                         return TheCommonUtils.TaskDelayOneEye(delay, 100).ContinueWith(t =>
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4831, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Running Scheduled Append for {typeof(T)} {MyStoreID} after skipped appends", eMsgLevel.l2_Warning));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3056, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Running Scheduled Append for {typeof(T)} {MyStoreID} after skipped appends", eMsgLevel.l2_Warning));
                             Task<bool> appendTask = DoAppendRecordsToDisk(items, waitForSave, false);
                             appendTask.Wait();
                             if (appendTask.Result)
@@ -1222,7 +1222,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     else
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4832, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Not Scheduling Append for {typeof(T)} {MyStoreID} because wait for save was not specified and no other save was pending", eMsgLevel.l4_Message));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3057, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Not Scheduling Append for {typeof(T)} {MyStoreID} because wait for save was not specified and no other save was pending", eMsgLevel.l4_Message));
                     }
                 }
                 else
@@ -1339,7 +1339,7 @@ namespace nsCDEngine.Engines.StorageService
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(4821, TSM.L(eDEBUG_LEVELS.OFF) && TheBaseAssets.MyServiceHostInfo.IsCloudService ? null : new TSM("TheMirrorCache", $"Appending of records to Cache file for Mirror {typeof(T)} {MyStoreID} failed", eMsgLevel.l1_Error, e.ToString()));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3058, TSM.L(eDEBUG_LEVELS.OFF) && TheBaseAssets.MyServiceHostInfo.IsCloudService ? null : new TSM("TheMirrorCache", $"Appending of records to Cache file for Mirror {typeof(T)} {MyStoreID} failed", eMsgLevel.l1_Error, e.ToString()));
                     }
                     finally
                     {
@@ -1347,9 +1347,9 @@ namespace nsCDEngine.Engines.StorageService
                         stopWatch.Stop();
                         if (elapsed > (IsStoreIntervalInSeconds ? CacheStoreInterval * 1000 : 10000))
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(4822, TSM.L(eDEBUG_LEVELS.OFF) && TheBaseAssets.MyServiceHostInfo.IsCloudService ? null : new TSM("TheMirrorCache", $"Appending of records to Cache file for Mirror {typeof(T)} {MyStoreID}  took longer than expected", eMsgLevel.l2_Warning, $"Time: {elapsed}"));
+                            TheBaseAssets.MySYSLOG.WriteToLog(3059, TSM.L(eDEBUG_LEVELS.OFF) && TheBaseAssets.MyServiceHostInfo.IsCloudService ? null : new TSM("TheMirrorCache", $"Appending of records to Cache file for Mirror {typeof(T)} {MyStoreID}  took longer than expected", eMsgLevel.l2_Warning, $"Time: {elapsed}"));
                         }
-                        TheBaseAssets.MySYSLOG.WriteToLog(4823, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Completed append of {typeof(T)} {MyStoreID}", eMsgLevel.l2_Warning, $"Time: {elapsed}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3060, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Completed append of {typeof(T)} {MyStoreID}", eMsgLevel.l2_Warning, $"Time: {elapsed}"));
                     }
                 }
             }
@@ -1455,7 +1455,7 @@ namespace nsCDEngine.Engines.StorageService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4804,
+                    TheBaseAssets.MySYSLOG.WriteToLog(3061,
                         new TSM("TheMirrorCache",
                             string.Format("FlushCache of Cache file {0} for Mirror {1} could not create backup first", FileToReturn,
                                 typeof(T)), eMsgLevel.l2_Warning, e.ToString()));
@@ -2012,7 +2012,7 @@ namespace nsCDEngine.Engines.StorageService
                     {
                         var tList = MyRecords.Where(p => (p.Value.cdeEXP > 0 && tNow.Subtract(p.Value.cdeCTIM).TotalSeconds > p.Value.cdeEXP)).ToList();
                         if (tList.Count == 0) return;
-                        TheBaseAssets.MySYSLOG.WriteToLog(4805, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", string.Format("SQL {2} Expired Record Removed: {0} of {1}", tList.Count, MyRecords.Count, typeof(T)), eMsgLevel.l6_Debug));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3062, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", string.Format("SQL {2} Expired Record Removed: {0} of {1}", tList.Count, MyRecords.Count, typeof(T)), eMsgLevel.l6_Debug));
                         if (eventRecordExpired != null)
                         {
                             foreach (var s in tList)
@@ -2042,7 +2042,7 @@ namespace nsCDEngine.Engines.StorageService
                     DateTimeOffset tNow = DateTimeOffset.Now; //Otherwise it will be called for every record in Linq again
                     var tList = MyRecords.Where(p => p.Value.cdeCTIM < tNow.Subtract(new TimeSpan(0, 0, pExpiredSeconds))).ToList();
                     if (tList.Count == 0) return;
-                    TheBaseAssets.MySYSLOG.WriteToLog(4806, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", string.Format("SQL {2} Retired Record Removed: {0} of {1}", tList.Count, MyRecords.Count, typeof(T)), eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3063, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", string.Format("SQL {2} Retired Record Removed: {0} of {1}", tList.Count, MyRecords.Count, typeof(T)), eMsgLevel.l6_Debug));
                     if (eventRecordExpired != null)
                     {
                         foreach (var s in tList)
@@ -2396,11 +2396,11 @@ namespace nsCDEngine.Engines.StorageService
                 }
                 catch (OutOfMemoryException e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(478, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", "GetRecords failed - Cache file is too large to load", eMsgLevel.l2_Warning, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3064, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", "GetRecords failed - Cache file is too large to load", eMsgLevel.l2_Warning, e.ToString()));
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(479, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", "GetRecords failed", eMsgLevel.l2_Warning, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3065, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("StorageMirror", "GetRecords failed", eMsgLevel.l2_Warning, e.ToString()));
                 }
             });
             tResponse.SQLOrder = orderBy;
@@ -2443,14 +2443,14 @@ namespace nsCDEngine.Engines.StorageService
         {
             if (DoLog && _cache.MyStoreID != "EventLog")
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(4820, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", msg, eMsgLevel.l6_Debug, GetLockNameAndThread()));
+                TheBaseAssets.MySYSLOG?.WriteToLog(3066, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", msg, eMsgLevel.l6_Debug, GetLockNameAndThread()));
             }
         }
 
         void LogTimeout(string msg, int count)
         {
             if (typeof(T) != typeof(TheEventLogEntry))
-                TheBaseAssets.MySYSLOG?.WriteToLog(4819, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", $"Blocked on lock for {_timeout.TotalMilliseconds * count} ms: {msg}", eMsgLevel.l6_Debug, GetLockNameAndThread()));
+                TheBaseAssets.MySYSLOG?.WriteToLog(3067, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", $"Blocked on lock for {_timeout.TotalMilliseconds * count} ms: {msg}", eMsgLevel.l6_Debug, GetLockNameAndThread()));
         }
 
         string GetLockNameAndThread()

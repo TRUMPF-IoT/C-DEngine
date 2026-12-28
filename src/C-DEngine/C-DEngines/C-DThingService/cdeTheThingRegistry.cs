@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -83,7 +83,7 @@ namespace nsCDEngine.Engines.ThingService
                 Success = tRes.Result;
                 if (!Success)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(13424, new TSM(eEngineName.ThingService, "Thing Registry Store could not be initialized in time! Node is in unstable state and will shutdown", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4040, new TSM(eEngineName.ThingService, "Thing Registry Store could not be initialized in time! Node is in unstable state and will shutdown", eMsgLevel.l1_Error));
                     TheBaseAssets.MyApplication.Shutdown("Fatal Error: Thing Registry could not be initialized", true);
                     return;
                 }
@@ -252,7 +252,7 @@ namespace nsCDEngine.Engines.ThingService
             var existingThing = GetThingByMID(tThing.cdeMID);
             if (existingThing != null && existingThing != tThing)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(13424, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"A different TheThing instance was already registered: {tThing} - Existing: {existingThing}", eMsgLevel.l2_Warning));
+                TheBaseAssets.MySYSLOG.WriteToLog(4041, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"A different TheThing instance was already registered: {tThing} - Existing: {existingThing}", eMsgLevel.l2_Warning));
             }
 
             bool AllowFireOld = TheCDEngines.MyThingEngine.MyThingRegistry.MyThings.AllowFireUpdates;
@@ -294,7 +294,7 @@ namespace nsCDEngine.Engines.ThingService
         {
             if (pThing == null || TheCDEngines.MyThingEngine?.MyThingRegistry?.MyThings == null)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(13424, new TSM(eEngineName.ThingService, "RegisterThing: Invalid arguments or system not initialized", eMsgLevel.l1_Error, ""));
+                TheBaseAssets.MySYSLOG?.WriteToLog(4042, new TSM(eEngineName.ThingService, "RegisterThing: Invalid arguments or system not initialized", eMsgLevel.l1_Error, ""));
                 return null;
             }
 
@@ -302,7 +302,7 @@ namespace nsCDEngine.Engines.ThingService
             TheThing tThing = pThing?.GetBaseThing();
             if (tThing == null)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(13424, new TSM(eEngineName.ThingService, string.Format("No base thing found for {0}", pThing), eMsgLevel.l1_Error)); // Nothing much we can log at this point: get at least the type or default ToString()
+                TheBaseAssets.MySYSLOG?.WriteToLog(4043, new TSM(eEngineName.ThingService, string.Format("No base thing found for {0}", pThing), eMsgLevel.l1_Error)); // Nothing much we can log at this point: get at least the type or default ToString()
                 return null;
             }
 
@@ -315,7 +315,7 @@ namespace nsCDEngine.Engines.ThingService
                 var existingThing = TheCDEngines.MyThingEngine.MyThingRegistry.MyThings.GetEntryByID(tThing.cdeMID);
                 if (existingThing != null && existingThing != tThing)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(13424, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Thing already registered: {pThing} - Existing: {existingThing}", eMsgLevel.l1_Error));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4044, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Thing already registered: {pThing} - Existing: {existingThing}", eMsgLevel.l1_Error));
                     tThingToReturn = existingThing;
                     return;
                 }
@@ -324,7 +324,7 @@ namespace nsCDEngine.Engines.ThingService
                 if (tBase == null)
                 {
                     // CODE REVIEW: tBase == null can allow callers to bypass license checks, but is required for scratch things (in NMI?)
-                    TheBaseAssets.MySYSLOG.WriteToLog(13424, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, string.Format("No IBaseEngine set for {0} - {1} - {2}", tThing, tThing.EngineName, tThing.DeviceType), eMsgLevel.l2_Warning, String.Format("{0}, {1}, {2}, {3}", tThing.cdeMID, tThing.Address, tThing.FriendlyName, tThing.ID)));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4045, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, string.Format("No IBaseEngine set for {0} - {1} - {2}", tThing, tThing.EngineName, tThing.DeviceType), eMsgLevel.l2_Warning, String.Format("{0}, {1}, {2}, {3}", tThing.cdeMID, tThing.Address, tThing.FriendlyName, tThing.ID)));
                 }
                 else
                 {
@@ -332,13 +332,13 @@ namespace nsCDEngine.Engines.ThingService
                     {
                         if (tBase is not TheBaseEngine baseEngine)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(13424, new TSM(eEngineName.ThingService, string.Format("No base engine found for {0} - {1} - {2}", tThing, tThing.EngineName, tThing.DeviceType), eMsgLevel.l1_Error, String.Format("{0}, {1}, {2}, {3}", tThing.cdeMID, tThing.Address, tThing.FriendlyName, tThing.ID)));
+                            TheBaseAssets.MySYSLOG.WriteToLog(4046, new TSM(eEngineName.ThingService, string.Format("No base engine found for {0} - {1} - {2}", tThing, tThing.EngineName, tThing.DeviceType), eMsgLevel.l1_Error, String.Format("{0}, {1}, {2}, {3}", tThing.cdeMID, tThing.Address, tThing.FriendlyName, tThing.ID)));
                             tThingToReturn = null;
                             return;
                         }
                         if (!string.IsNullOrEmpty(tThing.EngineName) && baseEngine.GetEngineName() != tThing.EngineName)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(13424, new TSM(eEngineName.ThingService, string.Format("Engine name mismatch found for {0} - {1} - {2}", tThing, tThing.EngineName, baseEngine.GetEngineName()), eMsgLevel.l1_Error, String.Format("{0}, {1}, {2}, {3}", tThing.cdeMID, tThing.Address, tThing.FriendlyName, tThing.ID)));
+                            TheBaseAssets.MySYSLOG.WriteToLog(4047, new TSM(eEngineName.ThingService, string.Format("Engine name mismatch found for {0} - {1} - {2}", tThing, tThing.EngineName, baseEngine.GetEngineName()), eMsgLevel.l1_Error, String.Format("{0}, {1}, {2}, {3}", tThing.cdeMID, tThing.Address, tThing.FriendlyName, tThing.ID)));
                             tThingToReturn = null;
                             return;
                         }
@@ -346,7 +346,7 @@ namespace nsCDEngine.Engines.ThingService
                         // perform licensing check
                         if (!baseEngine.CheckAndAcquireLicense(tThing)) // CODE REVIEW: Should we add this to IBaseEngine? Define a better way to get at TheBaseEngine?
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(13424, new TSM(eEngineName.ThingService, string.Format("No valid license or thing entitlement for {0} - {1}", tBase.GetEngineName(), tThing.DeviceType), eMsgLevel.l1_Error, String.Format("{0}, {1}, {2}, {3}", tThing.cdeMID, tThing.Address, tThing.FriendlyName, tThing.ID)));
+                            TheBaseAssets.MySYSLOG.WriteToLog(4048, new TSM(eEngineName.ThingService, string.Format("No valid license or thing entitlement for {0} - {1}", tBase.GetEngineName(), tThing.DeviceType), eMsgLevel.l1_Error, String.Format("{0}, {1}, {2}, {3}", tThing.cdeMID, tThing.Address, tThing.FriendlyName, tThing.ID)));
                             tThingToReturn = null;
                             return;
                         }
@@ -401,7 +401,7 @@ namespace nsCDEngine.Engines.ThingService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(13424, new TSM(eEngineName.ThingService, string.Format("ThingInit for {0} Failed", pThing), eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4049, new TSM(eEngineName.ThingService, string.Format("ThingInit for {0} Failed", pThing), eMsgLevel.l1_Error, e.ToString()));
                 }
             }
             if (TheNMIEngine.IsInitialized() && (pThing.GetBaseThing()?.IsDisabled != true) && !pThing.IsUXInit())
@@ -412,7 +412,7 @@ namespace nsCDEngine.Engines.ThingService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(13424, new TSM(eEngineName.ThingService, string.Format("ThingUXInit for {0} Failed", pThing), eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4050, new TSM(eEngineName.ThingService, string.Format("ThingUXInit for {0} Failed", pThing), eMsgLevel.l1_Error, e.ToString()));
                 }
             }
             if (RegisterGlobally || (tThing.IsOnLocalNode() && TheThing.GetSafePropertyBool(tThing, "IsRegisteredGlobally")))
@@ -514,7 +514,7 @@ namespace nsCDEngine.Engines.ThingService
 
             if (things.Exists((t) => t.cdeN != nodeId)) // Don't take things from nodes that are not the originator: assume malicious sender and reject entire list
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(13424, new TSM(eEngineName.ThingService, $"Received invalid global thing list for node {nodeId}. Rejecting list.", eMsgLevel.l1_Error, ""));
+                TheBaseAssets.MySYSLOG.WriteToLog(4051, new TSM(eEngineName.ThingService, $"Received invalid global thing list for node {nodeId}. Rejecting list.", eMsgLevel.l1_Error, ""));
                 return false;
             }
 
@@ -579,7 +579,7 @@ namespace nsCDEngine.Engines.ThingService
             // CODE REVIEW: Better way to allow Mini Relays? Or do we want to have a license check here as well?
             if (tBase.AssociatedPlugin is not TheMiniRelayEngine && !tBase.CheckEngineLicense())
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(13424, new TSM(eEngineName.ThingService, string.Format("No valid license for {0}", tBase.GetEngineName()), eMsgLevel.l1_Error, ""));
+                TheBaseAssets.MySYSLOG.WriteToLog(4052, new TSM(eEngineName.ThingService, string.Format("No valid license for {0}", tBase.GetEngineName()), eMsgLevel.l1_Error, ""));
                 return false;
             }
             if (tBase.AssociatedPlugin is ICDEThing tEngineThing && !tEngineThing.IsInit())
@@ -1013,7 +1013,7 @@ namespace nsCDEngine.Engines.ThingService
                     }
                     else
                     {
-                        TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("Thing Registry", $"Thing not initialized in WaitForInitializeAsync: timeout or failure from thing.", eMsgLevel.l2_Warning, $"{tThing}"), false);
+                        TheSystemMessageLog.WriteLog(4053, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("Thing Registry", $"Thing not initialized in WaitForInitializeAsync: timeout or failure from thing.", eMsgLevel.l2_Warning, $"{tThing}"), false);
                         tcsInitialized.TrySetResult(null);
                     }
                 });
@@ -1028,12 +1028,12 @@ namespace nsCDEngine.Engines.ThingService
                         {
                             if (!tcsInitialized.Task.IsCompleted)
                             {
-                                TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Thing found initialized during timeout of WaitForInitializeAsync. No Initialized event fired or received.", eMsgLevel.l2_Warning, $"{tThing}"), false);
+                                TheSystemMessageLog.WriteLog(4054, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("Thing Registry", $"Thing found initialized during timeout of WaitForInitializeAsync. No Initialized event fired or received.", eMsgLevel.l2_Warning, $"{tThing}"), false);
                             }
                         }
                         else
                         {
-                            TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("Thing Registry", $"Thing not initialized in timeout of WaitForInitializeAsync.", eMsgLevel.l2_Warning, $"{tThing}"), false);
+                            TheSystemMessageLog.WriteLog(4055, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("Thing Registry", $"Thing not initialized in timeout of WaitForInitializeAsync.", eMsgLevel.l2_Warning, $"{tThing}"), false);
                         }
                         initializeCallback(tThing, bInit);
                     });
@@ -1910,7 +1910,7 @@ namespace nsCDEngine.Engines.ThingService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(466, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ThingRegistry", "ClassPropertiesToThingProperties", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4056, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ThingRegistry", "ClassPropertiesToThingProperties", eMsgLevel.l1_Error, e.ToString()));
                 }
             }
         }

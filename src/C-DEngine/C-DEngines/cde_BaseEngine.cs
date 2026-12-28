@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -20,7 +20,7 @@ using System.Linq;
 // ReSharper disable MergeSequentialChecks
 // ReSharper disable ConvertIfStatementToNullCoalescingExpression
 
-//ERROR Range: 400-409
+//LOG RANGE: 0-99
 
 namespace nsCDEngine.Engines
 {
@@ -803,7 +803,7 @@ namespace nsCDEngine.Engines
                 tQS = new TheQueuedSender();
                 if (!tQS.StartSender(pChannelInfo, null, false, null)) // Subs must be empty here
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(4171, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("TheCDEngines", $"Failed to create QSender for {pChannelInfo} UPnP Device", eMsgLevel.l2_Warning));
+                    TheBaseAssets.MySYSLOG.WriteToLog(1, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM("TheCDEngines", $"Failed to create QSender for {pChannelInfo} UPnP Device", eMsgLevel.l2_Warning));
                     return false;
                 }
             }
@@ -834,7 +834,7 @@ namespace nsCDEngine.Engines
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(400, new TSM(GetEngineName(), string.Format("Error in Plugin-Service:{0} StopEngine", GetEngineName()), eMsgLevel.l1_Error, e.ToString()));
+                TheBaseAssets.MySYSLOG.WriteToLog(2, new TSM(GetEngineName(), string.Format("Error in Plugin-Service:{0} StopEngine", GetEngineName()), eMsgLevel.l1_Error, e.ToString()));
             }
 
             EngineState.IsLiveEngine = false;
@@ -904,7 +904,7 @@ namespace nsCDEngine.Engines
             tTSM.QDX = 2;
             TheCommCore.PublishToNode(EngineState.ServiceNode, tTSM);
             SetIsInitializing();
-            TheBaseAssets.MySYSLOG.WriteToLog(266, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), $"Sending Channel InitAndSubscribe to ORG:{TheCommonUtils.GetDeviceIDML(EngineState.ServiceNode)}"));
+            TheBaseAssets.MySYSLOG.WriteToLog(3, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), $"Sending Channel InitAndSubscribe to ORG:{TheCommonUtils.GetDeviceIDML(EngineState.ServiceNode)}"));
         }
 
         /// <summary>
@@ -996,7 +996,7 @@ namespace nsCDEngine.Engines
         {
             if (!TheBaseAssets.MyServiceHostInfo.IsCloudService || pMessage?.LocalCallback != null)
                 return true;
-            TheBaseAssets.MySYSLOG.WriteToLog(4020, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"Request for the node state ({pMessage?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMessage?.Message?.GetOriginator() ?? Guid.Empty)} refused: a cloud node answers only local calls", eMsgLevel.l2_Warning));
+            TheBaseAssets.MySYSLOG.WriteToLog(4, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ContentService, $"Request for the node state ({pMessage?.Message?.TXT?.Split(':')[0]}) from ORG:{TheCommonUtils.GetDeviceIDML(pMessage?.Message?.GetOriginator() ?? Guid.Empty)} refused: a cloud node answers only local calls", eMsgLevel.l2_Warning));
             return false;
         }
 
@@ -1017,12 +1017,12 @@ namespace nsCDEngine.Engines
             {
                 if (!TheBaseAssets.MyServiceHostInfo.IsCloudService && pMessage.Message.TXT.StartsWith("CDE_SYNCUSER"))  //SYNC_USER Not allwed between non-cloud nodes. ScopeViolation is normal in that case
                     return;
-                TheBaseAssets.MySYSLOG.WriteToLog(420, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), $"Scope Violation on Command: {pMessage.Topic.Split('@')[0]} ScopeHash: {TheBaseAssets.MyScopeManager.GetScopeHash(pMessage.Topic)} from ORG:{TheCommonUtils.GetDeviceIDML(pMessage.Message?.ORG)}", eMsgLevel.l1_Error));
+                TheBaseAssets.MySYSLOG.WriteToLog(5, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), $"Scope Violation on Command: {pMessage.Topic.Split('@')[0]} ScopeHash: {TheBaseAssets.MyScopeManager.GetScopeHash(pMessage.Topic)} from ORG:{TheCommonUtils.GetDeviceIDML(pMessage.Message?.ORG)}", eMsgLevel.l1_Error));
                 return;
             }
             if (nCommand.Equals("HOSTDEBUG"))
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(401, pMessage.Message); return;
+                TheBaseAssets.MySYSLOG.WriteToLog(6, pMessage.Message); return;
             }
             bool tIsProcessed = false;
             TheUserDetails tCurrentUser = TheUserManager.GetCurrentUser(TheCommonUtils.CGuid(pMessage.Message.SEID));
@@ -1042,7 +1042,7 @@ namespace nsCDEngine.Engines
                             string tEngine = TheCommonUtils.cdeESCXML(TheCommonUtils.CStr(pMessage.Message.ENG));
                             string tSystemMessage = TheCommonUtils.cdeESCXML(TheCommonUtils.CStr(pMessage.Message.PLS));
                             EngineState.LastMessage = tSystemMessage;
-                            TheBaseAssets.MySYSLOG.WriteToLog(302, new TSM(tEngine, tSystemMessage, eMsgLevel.l3_ImportantMessage) { ORG = pMessage.Message.ORG, TIM = pMessage.Message.TIM });//ORG-OK
+                            TheBaseAssets.MySYSLOG.WriteToLog(7, new TSM(tEngine, tSystemMessage, eMsgLevel.l3_ImportantMessage) { ORG = pMessage.Message.ORG, TIM = pMessage.Message.TIM });//ORG-OK
                             if (TheBaseAssets.MyApplication != null)
                                 TheBaseAssets.MyApplication.ShowMessageToast(new TSM(tEngine, tSystemMessage, eMsgLevel.l3_ImportantMessage), null);
                         }
@@ -1052,7 +1052,7 @@ namespace nsCDEngine.Engines
                         try
                         {
                             Guid tOrg = pMessage.Message.GetOriginator();
-                            TheBaseAssets.MySYSLOG.WriteToLog(401, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), string.Format("Engine {0} sending Get_ServiceLog back to: {1}", GetEngineName(), tOrg), eMsgLevel.l3_ImportantMessage));
+                            TheBaseAssets.MySYSLOG.WriteToLog(8, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), string.Format("Engine {0} sending Get_ServiceLog back to: {1}", GetEngineName(), tOrg), eMsgLevel.l3_ImportantMessage));
                             var responseMsg = new TSM(eEngineName.ContentService, "CDE_SERVICE_LOG", TheBaseAssets.MySYSLOG.GetNodeLog(null, GetEngineName()==eEngineName.ContentService?"":GetEngineName(), false));
                             if (pMessage.LocalCallback != null)
                             {
@@ -1065,7 +1065,7 @@ namespace nsCDEngine.Engines
                         }
                         catch (Exception e)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(401, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), string.Format("Engine {0} FAILED to respond to Get_ServiceInfo from : {1}", GetEngineName(), pMessage.Message.GetOriginator()), eMsgLevel.l3_ImportantMessage, e.ToString()));
+                            TheBaseAssets.MySYSLOG.WriteToLog(9, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), string.Format("Engine {0} FAILED to respond to Get_ServiceInfo from : {1}", GetEngineName(), pMessage.Message.GetOriginator()), eMsgLevel.l3_ImportantMessage, e.ToString()));
                         }
                         break;
                     case "CDE_PING":
@@ -1077,7 +1077,7 @@ namespace nsCDEngine.Engines
                         //A message cannot prove who sent it: only a node that allows remote administration takes files from one. The NMI shows the error to its user
                         if (!TheBaseAssets.MyServiceHostInfo.AllowRemoteAdministration)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(454, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), $"{Command[0]} from {TheCommonUtils.GetDeviceIDML(pMessage.Message.GetOriginator())} ignored: AllowRemoteAdministration is off", eMsgLevel.l2_Warning));
+                            TheBaseAssets.MySYSLOG.WriteToLog(10, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), $"{Command[0]} from {TheCommonUtils.GetDeviceIDML(pMessage.Message.GetOriginator())} ignored: AllowRemoteAdministration is off", eMsgLevel.l2_Warning));
                             TheCommCore.PublishToOriginator(pMessage.Message, NMIService.TheNMIEngine.LocNMI(pMessage, new TSM(eEngineName.NMIService, "NMI_ERROR", "###This node does not accept files from other nodes or the NMI###")));
                             break;
                         }
@@ -1121,7 +1121,7 @@ namespace nsCDEngine.Engines
                     case "CDE_NOT-INITIALIZED":
                         if (!EngineState.IsService && !EngineState.IsEngineReady && EngineState.IsInitializing && !string.IsNullOrEmpty(pMessage.Message.PLS))
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(401, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), string.Format("Engine {0} received suggestion for better service node at : {1}", GetEngineName(), tOrg), eMsgLevel.l3_ImportantMessage));
+                            TheBaseAssets.MySYSLOG.WriteToLog(11, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), string.Format("Engine {0} received suggestion for better service node at : {1}", GetEngineName(), tOrg), eMsgLevel.l3_ImportantMessage));
                             if (EngineState.ServiceNode == Guid.Empty)
                             {
                                 if (!pMessage.Message.PLS.Equals("NOTSUPPORTED"))
@@ -1143,7 +1143,7 @@ namespace nsCDEngine.Engines
                                tAlternative = EngineState.ServiceNode.ToString();  //V4: Storage Service willuse a "Service" node for Route Optimization
                             if (string.IsNullOrEmpty(tAlternative))
                                 tAlternative = "NOTSUPPORTED";
-                            TheBaseAssets.MySYSLOG.WriteToLog(401, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), string.Format("Engine {0} cannot be initialized on this service! Suggesting better node at : {1}", GetEngineName(), tAlternative), eMsgLevel.l6_Debug));
+                            TheBaseAssets.MySYSLOG.WriteToLog(12, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(GetEngineName(), string.Format("Engine {0} cannot be initialized on this service! Suggesting better node at : {1}", GetEngineName(), tAlternative), eMsgLevel.l6_Debug));
                             TSM tInitialize = new (GetEngineName(), "CDE_NOT-INITIALIZED", tAlternative) {QDX = 3};
                             tInitialize.SetNoDuplicates(true);
                             tInitialize.SID = pMessage.Message.SID;
@@ -1207,19 +1207,19 @@ namespace nsCDEngine.Engines
                                                         }
                                                         if (!TheCommRequestResponse.PublishResponseMessageJson(pMessage.Message, response))
                                                         {
-                                                            TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Unable to publish response message to CreateThing Request", eMsgLevel.l1_Error, ""), false);
+                                                            TheSystemMessageLog.WriteLog(13, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Unable to publish response message to CreateThing Request", eMsgLevel.l1_Error, ""), false);
                                                         }
                                                     }
                                                     catch (Exception e)
                                                     {
-                                                        TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Internal error while processing CreateThing Response", eMsgLevel.l1_Error, e.ToString()), false);
+                                                        TheSystemMessageLog.WriteLog(14, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Internal error while processing CreateThing Response", eMsgLevel.l1_Error, e.ToString()), false);
                                                     }
                                                 }, TaskContinuationOptions.ExecuteSynchronously);
                                             }
                                             catch (Exception e)
                                             {
                                                 error = String.Format("Exception: {0}", e.Message);
-                                                TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Internal error while processing CreateThing Request", eMsgLevel.l1_Error, e.ToString()), false);
+                                                TheSystemMessageLog.WriteLog(15, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Internal error while processing CreateThing Request", eMsgLevel.l1_Error, e.ToString()), false);
                                             }
                                         }
                                         else
@@ -1234,7 +1234,7 @@ namespace nsCDEngine.Engines
                                             };
                                             if (!TheCommRequestResponse.PublishResponseMessageJson(pMessage.Message, response))
                                             {
-                                                TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Unable to publish response message to CreateThing Request", eMsgLevel.l1_Error, ""), false);
+                                                TheSystemMessageLog.WriteLog(16, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Unable to publish response message to CreateThing Request", eMsgLevel.l1_Error, ""), false);
                                             }
                                         }
                                     }
@@ -1268,7 +1268,7 @@ namespace nsCDEngine.Engines
                                             }
                                             if (!TheCommRequestResponse.PublishResponseMessageJson(pMessage.Message, response))
                                             {
-                                                TheSystemMessageLog.WriteLog(1000, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Unable to publish response message to MsgApplyPipelineConfig Request", eMsgLevel.l1_Error, ""), false);
+                                                TheSystemMessageLog.WriteLog(17, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(GetEngineName(), "Unable to publish response message to MsgApplyPipelineConfig Request", eMsgLevel.l1_Error, ""), false);
                                             }
                                         })).Invoke();
                                     }

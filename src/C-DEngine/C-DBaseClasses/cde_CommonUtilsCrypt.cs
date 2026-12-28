@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2023 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -106,7 +106,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During cdeRSADecrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 5015);
+                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During cdeRSADecrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 129);
             }
             return "";
         }
@@ -127,7 +127,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During cdeRSADecrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 5015);
+                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During cdeRSADecrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 130);
             }
             return "";
         }
@@ -152,7 +152,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During cdeRSAEncrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 5016);
+                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During cdeRSAEncrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 131);
             }
             return null;
         }
@@ -184,7 +184,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During RSADecryptWithKey", eMsgLevel.l1_Error) { PLS = e.ToString() }, 5012);
+                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During RSADecryptWithKey", eMsgLevel.l1_Error) { PLS = e.ToString() }, 132);
             }
             return "";
         }
@@ -204,7 +204,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During cdeRSAEncrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 5013);
+                TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During cdeRSAEncrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 133);
             }
             return null;
         }
@@ -217,11 +217,11 @@ namespace nsCDEngine.BaseClasses
             {
                 if (string.IsNullOrEmpty(pSession.RSAKey) && pSession.MyRSA == null)
                 {
-                    TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("SSM", $"CreateRSAKey at {GetDateTimeString(DateTimeOffset.Now)}", eMsgLevel.l6_Debug), 5010, true);
+                    TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("SSM", $"CreateRSAKey at {GetDateTimeString(DateTimeOffset.Now)}", eMsgLevel.l6_Debug), 134, true);
                     pSession.MyRSA = TheBaseAssets.MyCrypto.CreateRSAKeys(out var tRSAKey, out var tRSAPublic, createXMLKeyAlways);
                     pSession.RSAKey = tRSAKey;
                     pSession.RSAPublic = tRSAPublic;
-                    TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("SSM", $"New Session {pSession.cdeMID} established and RSAKey created at {GetDateTimeString(DateTimeOffset.Now, 0)}", eMsgLevel.l6_Debug), 5011, true);
+                    TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("SSM", $"New Session {pSession.cdeMID} established and RSAKey created at {GetDateTimeString(DateTimeOffset.Now, 0)}", eMsgLevel.l6_Debug), 135, true);
                 }
             }
         }
@@ -298,7 +298,7 @@ namespace nsCDEngine.BaseClasses
             catch (Exception e)
             {
                 if (!bSupressLog)
-                    TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During Decrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 5014);
+                    TheBaseAssets.MySYSLOG?.WriteToLog(new TSM("TheCommonUtils", "Error During Decrypt", eMsgLevel.l1_Error) { PLS = e.ToString() }, 136);
             }
             return DeCrypted;
         }
@@ -350,7 +350,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", "Error During EncryptWithConnToken", eMsgLevel.l1_Error) { PLS = e.ToString() }, 5101);
+                TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", "Error During EncryptWithConnToken", eMsgLevel.l1_Error) { PLS = e.ToString() }, 137);
             }
             return null;
         }
@@ -369,7 +369,7 @@ namespace nsCDEngine.BaseClasses
             }
             catch (Exception e)
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", "Error During EncryptWithConnToken", eMsgLevel.l1_Error) { PLS = e.ToString() }, 5102);
+                TheBaseAssets.MySYSLOG?.WriteToLog(TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheCommonUtils", "Error During EncryptWithConnToken", eMsgLevel.l1_Error) { PLS = e.ToString() }, 138);
             }
             return null;
         }
