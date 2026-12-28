@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -662,7 +662,7 @@ namespace nsCDEngine.Engines.ThingService
                 tFireTSM.ENG = $"NMI{tFireTSM.OWN}";
 
 #pragma warning disable S3358 // Ternary operators should not be nested - Performance over beauty!
-            TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(pTargetEngine, $"Publish({cdeFOC}) to {pTargetNode} Change of {Name}", eMsgLevel.l3_ImportantMessage, tFireTSM.PLS.Length > 50 ? tFireTSM.PLS.Substring(0, 50) : tFireTSM.PLS));
+            TheBaseAssets.MySYSLOG.WriteToLog(4000, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(pTargetEngine, $"Publish({cdeFOC}) to {pTargetNode} Change of {Name}", eMsgLevel.l3_ImportantMessage, tFireTSM.PLS.Length > 50 ? tFireTSM.PLS.Substring(0, 50) : tFireTSM.PLS));
 #pragma warning restore S3358 // Ternary operators should not be nested
 
             tFireTSM.LVL = eMsgLevel.l3_ImportantMessage;

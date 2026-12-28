@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -771,7 +771,7 @@ namespace nsCDEngine.Engines.ThingService
                     }
                     else
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7723, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error applying config properties: required specialization parameter not specified", eMsgLevel.l1_Error, $"{thingConfig}: {unspecifiedProp.Key}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4009, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error applying config properties: required specialization parameter not specified", eMsgLevel.l1_Error, $"{thingConfig}: {unspecifiedProp.Key}"));
                         return new List<cdeP>();
                     }
                 }
@@ -791,17 +791,17 @@ namespace nsCDEngine.Engines.ThingService
                 {
                     if (string.IsNullOrEmpty(thingApplyResult.Error))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7700, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Applied custom config", eMsgLevel.l3_ImportantMessage, $"{thingConfig.ThingIdentity}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4010, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Applied custom config", eMsgLevel.l3_ImportantMessage, $"{thingConfig.ThingIdentity}"));
                     }
                     else
                     {
                         bSuccess = false;
-                        TheBaseAssets.MySYSLOG.WriteToLog(7701, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error applying custom config", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}: {thingApplyResult.Error}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4011, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error applying custom config", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}: {thingApplyResult.Error}"));
                     }
                 }
                 else
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(7702, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Timeout applying custom config", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4012, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Timeout applying custom config", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}"));
                     bSuccess = false;
                 }
                 if (!moreConfigPending)
@@ -829,18 +829,18 @@ namespace nsCDEngine.Engines.ThingService
                 {
                     if (string.IsNullOrEmpty(thingSubscribeResult.Error))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7703, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created Thing Subscriptions", eMsgLevel.l3_ImportantMessage, $"{thingConfig.ThingIdentity}: {thingSubscribeResult.GetSubscriptionErrors()}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4013, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created Thing Subscriptions", eMsgLevel.l3_ImportantMessage, $"{thingConfig.ThingIdentity}: {thingSubscribeResult.GetSubscriptionErrors()}"));
                     }
                     else
                     {
                         bSuccess = false;
-                        TheBaseAssets.MySYSLOG.WriteToLog(7704, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error creating Thing Subscriptions", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}: {thingSubscribeResult.Error}. Subscriptions: {thingSubscribeResult.GetSubscriptionErrors()}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4014, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error creating Thing Subscriptions", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}: {thingSubscribeResult.Error}. Subscriptions: {thingSubscribeResult.GetSubscriptionErrors()}"));
                     }
                 }
                 else
                 {
                     bSuccess = false;
-                    TheBaseAssets.MySYSLOG.WriteToLog(7705, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error creating Thing Subscriptions: timeout", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4015, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error creating Thing Subscriptions: timeout", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}"));
                 }
             }
 
@@ -862,18 +862,18 @@ namespace nsCDEngine.Engines.ThingService
                 {
                     if (string.IsNullOrEmpty(sensorSubscribeResult.Error))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7706, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created Sensor Subscriptions", eMsgLevel.l3_ImportantMessage, $"{thingConfig.ThingIdentity}: {sensorSubscribeResult.GetSubscriptionErrors()}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4016, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created Sensor Subscriptions", eMsgLevel.l3_ImportantMessage, $"{thingConfig.ThingIdentity}: {sensorSubscribeResult.GetSubscriptionErrors()}"));
                     }
                     else
                     {
                         bSuccess = false;
-                        TheBaseAssets.MySYSLOG.WriteToLog(7707, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error creating Sensor Subscriptions", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}: {sensorSubscribeResult.Error}. Subscriptions: {sensorSubscribeResult.GetSubscriptionErrors()}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4017, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error creating Sensor Subscriptions", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}: {sensorSubscribeResult.Error}. Subscriptions: {sensorSubscribeResult.GetSubscriptionErrors()}"));
                     }
                 }
                 else
                 {
                     bSuccess = false;
-                    TheBaseAssets.MySYSLOG.WriteToLog(7708, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error creating Sensor Subscriptions: timeout", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4018, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error creating Sensor Subscriptions: timeout", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}"));
                 }
             }
             if ((thingConfig.CustomConfig?.Count > 0) || this.cdeRequiresCustomConfig)
@@ -884,17 +884,17 @@ namespace nsCDEngine.Engines.ThingService
                 {
                     if (string.IsNullOrEmpty(thingApplyResult.Error))
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7709, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Finalized config", eMsgLevel.l3_ImportantMessage, $"{thingConfig.ThingIdentity}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4019, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Finalized config", eMsgLevel.l3_ImportantMessage, $"{thingConfig.ThingIdentity}"));
                     }
                     else
                     {
                         bSuccess = false;
-                        TheBaseAssets.MySYSLOG.WriteToLog(7710, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error finalizing config", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}: {thingApplyResult.Error}"));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4020, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Error finalizing config", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}: {thingApplyResult.Error}"));
                     }
                 }
                 else
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(7711, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Timeout finalizing config", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4021, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Timeout finalizing config", eMsgLevel.l1_Error, $"{thingConfig.ThingIdentity}"));
                     bSuccess = false;
                 }
             }
@@ -912,7 +912,7 @@ namespace nsCDEngine.Engines.ThingService
             TheThing tThing = null;
             try
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(7712, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, $"Creating thing from config", eMsgLevel.l6_Debug, $"{thingConfig}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(4022, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, $"Creating thing from config", eMsgLevel.l6_Debug, $"{thingConfig}"));
                 await TheBaseEngine.WaitForEnginesStartedAsync();
 
                 string thingID = MapThingIdentityWithSpecialization(thingConfig, thingReferenceMap);
@@ -937,7 +937,7 @@ namespace nsCDEngine.Engines.ThingService
 
                 if (tThing == null)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(7713, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Failed to create thing from config", eMsgLevel.l1_Error, $"{thingConfig}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4023, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Failed to create thing from config", eMsgLevel.l1_Error, $"{thingConfig}"));
                     return null;
                 }
 
@@ -995,13 +995,13 @@ namespace nsCDEngine.Engines.ThingService
 
                 }
 
-                TheBaseAssets.MySYSLOG.WriteToLog(7714, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, $"Creating thing from config: applying subscriptions", eMsgLevel.l6_Debug, $"{tThing} {thingConfig}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(4024, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM(eEngineName.ThingService, $"Creating thing from config: applying subscriptions", eMsgLevel.l6_Debug, $"{tThing} {thingConfig}"));
                 if (!await tThing.ApplySubscriptionsInternalAsync(thingConfig, thingReferenceMap))
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(7715, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created thing, but failed to apply subscriptions", eMsgLevel.l1_Error, $"{tThing} {thingConfig}"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4025, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created thing, but failed to apply subscriptions", eMsgLevel.l1_Error, $"{tThing} {thingConfig}"));
                     return null;
                 }
-                TheBaseAssets.MySYSLOG.WriteToLog(7716, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created thing from config", eMsgLevel.l3_ImportantMessage, $"{tThing} {thingConfig}"));
+                TheBaseAssets.MySYSLOG.WriteToLog(4026, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM(eEngineName.ThingService, $"Created thing from config", eMsgLevel.l3_ImportantMessage, $"{tThing} {thingConfig}"));
                 return tThing;
             }
             finally

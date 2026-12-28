@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2023 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -1273,7 +1273,7 @@ namespace nsCDEngine.Engines.ThingService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(7687, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Handle Message of Thing", eMsgLevel.l1_Error, e.ToString()));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4001, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Handle Message of Thing", eMsgLevel.l1_Error, e.ToString()));
                 }
             }
         }
@@ -1320,7 +1320,7 @@ namespace nsCDEngine.Engines.ThingService
                     {
                         createUxLockTime = DateTimeOffset.MinValue;
                     }
-                    TheBaseAssets.MySYSLOG.WriteToLog(7688, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Create UX of Thing", eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
+                    TheBaseAssets.MySYSLOG.WriteToLog(4002, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Create UX of Thing", eMsgLevel.l1_Error, e.ToString())); //Log Entry that service has been started
                 }
             }
             return result;
@@ -1372,7 +1372,7 @@ namespace nsCDEngine.Engines.ThingService
                         tThing.FireEvent(eThingEvents.Initialized, tThing, bIsInit, true);
                         if (!bIsInit)
                         {
-                            TheBaseAssets.MySYSLOG.WriteToLog(7689, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Init Thing", eMsgLevel.l1_Error, $"{this.FriendlyName} / {this.cdeMID}: Thing not initialized after Init() call.")); //Log Entry that service has been started
+                            TheBaseAssets.MySYSLOG.WriteToLog(4003, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Init Thing", eMsgLevel.l1_Error, $"{this.FriendlyName} / {this.cdeMID}: Thing not initialized after Init() call.")); //Log Entry that service has been started
                         }
                     }
                     else
@@ -1383,7 +1383,7 @@ namespace nsCDEngine.Engines.ThingService
                 }
                 catch (Exception e)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(7690, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Init Thing", eMsgLevel.l1_Error, $"{this.FriendlyName} / {this.cdeMID}: {e}")); //Log Entry that service has been started
+                    TheBaseAssets.MySYSLOG.WriteToLog(4004, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Init Thing", eMsgLevel.l1_Error, $"{this.FriendlyName} / {this.cdeMID}: {e}")); //Log Entry that service has been started
                     if (bLocked)
                     {
                         initLockTime = DateTimeOffset.MinValue;
@@ -1399,7 +1399,7 @@ namespace nsCDEngine.Engines.ThingService
             thing.UnregisterEvent(eThingEvents.Initialized, sinkThingInitialized);
             if (!thing.IsInit())
             {
-                TheBaseAssets.MySYSLOG.WriteToLog(7691, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Init Thing", eMsgLevel.l1_Error, "Thing not initialized after eThingEvent.Initialized event.")); //Log Entry that service has been started
+                TheBaseAssets.MySYSLOG.WriteToLog(4005, TSM.L(eDEBUG_LEVELS.OFF) ? null : new TSM("ThingService", "Failed to Init Thing", eMsgLevel.l1_Error, "Thing not initialized after eThingEvent.Initialized event.")); //Log Entry that service has been started
             }
 
         }
@@ -1518,7 +1518,7 @@ namespace nsCDEngine.Engines.ThingService
                     }
                     catch (Exception e)
                     {
-                        TheBaseAssets.MySYSLOG.WriteToLog(7691, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ThingService", "Failed to created IThingObject", eMsgLevel.l2_Warning, $"{this.EngineName} {this.FriendlyName}: callback exception '{e.Message}'."));
+                        TheBaseAssets.MySYSLOG.WriteToLog(4006, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ThingService", "Failed to created IThingObject", eMsgLevel.l2_Warning, $"{this.EngineName} {this.FriendlyName}: callback exception '{e.Message}'."));
                     }
                 }
             }
@@ -1547,7 +1547,7 @@ namespace nsCDEngine.Engines.ThingService
                 }
                 if (ThingObject != null && pObj != ThingObject)
                 {
-                    TheBaseAssets.MySYSLOG.WriteToLog(7691, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ThingService", "Switching IThingObject", eMsgLevel.l2_Warning, $"{this.EngineName} {this.FriendlyName}: IThingObject replaced with a different one. Race condition in plug-in instance creation?"));
+                    TheBaseAssets.MySYSLOG.WriteToLog(4007, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("ThingService", "Switching IThingObject", eMsgLevel.l2_Warning, $"{this.EngineName} {this.FriendlyName}: IThingObject replaced with a different one. Race condition in plug-in instance creation?"));
                 }
                 if (pObj?.GetType() == typeof(TheThingBase))
                 {
@@ -1765,7 +1765,7 @@ namespace nsCDEngine.Engines.ThingService
             }
             if ((cdeF & 1) != 0)
                 tFireTSM.ENG = $"NMI{tFireTSM.OWN}";
-            TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, $"Do ThrottlePub of {cdeMID} {tFireTSM.PLS}", eMsgLevel.l3_ImportantMessage)); 
+            TheBaseAssets.MySYSLOG.WriteToLog(4008, TSM.L(eDEBUG_LEVELS.FULLVERBOSE) ? null : new TSM(eEngineName.ThingService, $"Do ThrottlePub of {cdeMID} {tFireTSM.PLS}", eMsgLevel.l3_ImportantMessage));
             TheCommCore.PublishCentral(tFireTSM);
             TheCDEKPIs.IncrementKPI(eKPINames.SetPsFired);
         }

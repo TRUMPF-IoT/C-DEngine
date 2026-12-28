@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2009-2020 TRUMPF Laser GmbH, authors: C-Labs
+// SPDX-FileCopyrightText: Copyright (c) 2009-2027 TRUMPF Laser GmbH, authors: C-Labs, Hyviva
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -153,7 +153,7 @@ namespace nsCDEngine.Engines.ThingService
                     if (pMsg.Message.PLS.Length > 2)
                     {
                         List<TheThing> tList = TheCommonUtils.DeserializeJSONStringToObject<List<TheThing>>(pMsg.Message.PLS);
-                        TheBaseAssets.MySYSLOG.WriteToLog(7678, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, String.Format("CDE_SYNC_THINGS: Received for node {0}", pMsg.Message.GetOriginator()), eMsgLevel.l3_ImportantMessage)); 
+                        TheBaseAssets.MySYSLOG.WriteToLog(4057, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM(eEngineName.ContentService, String.Format("CDE_SYNC_THINGS: Received for node {0}", pMsg.Message.GetOriginator()), eMsgLevel.l3_ImportantMessage));
                         TheThingRegistry.SyncGlobalThings(pMsg.Message.GetOriginator(), tList);
                     }
                     break;
