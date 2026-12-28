@@ -250,7 +250,7 @@ namespace nsCDEngine.Engines.StorageService
                     {
                         var tList = MyRecords.Where(p => (p.Value.cdeEXP > 0 && tNow.Subtract(p.Value.cdeCTIM).TotalSeconds > p.Value.cdeEXP)).ToList();
                         if (tList.Count == 0) return;
-                        TheBaseAssets.MySYSLOG.WriteToLog(4805, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Storage {tList.Count} Expired Record Removed: {mCore.MyRecords.Count} of {typeof(T)}", eMsgLevel.l6_Debug));
+                        TheBaseAssets.MySYSLOG.WriteToLog(3032, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Storage {tList.Count} Expired Record Removed: {mCore.MyRecords.Count} of {typeof(T)}", eMsgLevel.l6_Debug));
                         if (eventRecordExpired != null)
                         {
                             foreach (var s in tList)
@@ -300,7 +300,7 @@ namespace nsCDEngine.Engines.StorageService
                     DateTimeOffset tNow = DateTimeOffset.Now; //Otherwise it will be called for every record in Linq again
                     var tList = MyRecords.Where(p => p.Value.cdeCTIM < tNow.Subtract(new TimeSpan(0, 0, pExpiredSeconds))).ToList();
                     if (tList.Count == 0) return;
-                    TheBaseAssets.MySYSLOG.WriteToLog(4806, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Storage {tList.Count} Retired Record Removed: {mCore.MyRecords.Count} of {typeof(T)}", eMsgLevel.l6_Debug));
+                    TheBaseAssets.MySYSLOG.WriteToLog(3033, TSM.L(eDEBUG_LEVELS.VERBOSE) ? null : new TSM("TheMirrorCache", $"Storage {tList.Count} Retired Record Removed: {mCore.MyRecords.Count} of {typeof(T)}", eMsgLevel.l6_Debug));
                     if (eventRecordExpired != null)
                     {
                         foreach (var s in tList)
@@ -563,14 +563,14 @@ namespace nsCDEngine.Engines.StorageService
         {
             if (DoLog && _cache.MyStoreID != "EventLog")
             {
-                TheBaseAssets.MySYSLOG?.WriteToLog(4820, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", msg, eMsgLevel.l6_Debug, GetLockNameAndThread()));
+                TheBaseAssets.MySYSLOG?.WriteToLog(3034, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", msg, eMsgLevel.l6_Debug, GetLockNameAndThread()));
             }
         }
 
         void LogTimeout(string msg, int count)
         {
             if (typeof(T) != typeof(TheEventLogEntry))
-                TheBaseAssets.MySYSLOG?.WriteToLog(4819, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", $"Blocked on lock for {_timeout.TotalMilliseconds * count} ms: {msg}", eMsgLevel.l6_Debug, GetLockNameAndThread()));
+                TheBaseAssets.MySYSLOG?.WriteToLog(3035, TSM.L(eDEBUG_LEVELS.ESSENTIALS) ? null : new TSM("TheMirrorCache", $"Blocked on lock for {_timeout.TotalMilliseconds * count} ms: {msg}", eMsgLevel.l6_Debug, GetLockNameAndThread()));
         }
 
         string GetLockNameAndThread()

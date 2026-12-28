@@ -40,13 +40,13 @@ namespace CDEngine.StorageService.Net45.Tests
         public void StoreInitialization_RejectsPathsInCacheNames(string name)
         {
             using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null);
-            mirror.InitializeStore(new TheStorageMirrorParameters { CacheTableName = name });
+            Assert.That(mirror.TryInitializeStore(new TheStorageMirrorParameters { CacheTableName = name }), Is.False);
             Assert.That(mirror.IsReady, Is.False);
             Assert.That(mirror.MyStoreID, Is.Empty);
-            mirror.CreateStore(new TheStorageMirrorParameters { CacheTableName = name }, null);
+            Assert.That(mirror.TryCreateStore(new TheStorageMirrorParameters { CacheTableName = name }, null), Is.False);
             Assert.That(mirror.IsReady, Is.False);
             mirror.CacheTableName = name;
-            mirror.InitializeStore(new TheStorageMirrorParameters());
+            Assert.That(mirror.TryInitializeStore(new TheStorageMirrorParameters()), Is.False);
             Assert.That(mirror.IsReady, Is.False);
             Assert.That(mirror.MyStoreID, Is.Empty);
         }
@@ -81,7 +81,7 @@ namespace CDEngine.StorageService.Net45.Tests
             {
                 hostInfo.UseRandomDeviceID = false;
                 using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
-                mirror.InitializeStore(new TheStorageMirrorParameters { CacheTableName = tableName, ImportFile = absolutePath ? source : Path.GetRelativePath(clientBin, source), LoadSync = true, DontRegisterInMirrorRepository = true });
+                Assert.That(mirror.TryInitializeStore(new TheStorageMirrorParameters { CacheTableName = tableName, ImportFile = absolutePath ? source : Path.GetRelativePath(clientBin, source), LoadSync = true, DontRegisterInMirrorRepository = true }), Is.True);
                 Assert.That(File.ReadAllText(destination), Is.EqualTo(content));
                 Assert.That(mirror.GetEntryByID(recordId)?.TXTPattern, Is.EqualTo("imported"));
             }
@@ -114,7 +114,7 @@ namespace CDEngine.StorageService.Net45.Tests
                 hostInfo.UseRandomDeviceID = false;
                 using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
                 var parameters = new TheStorageMirrorParameters { CacheTableName = tableName, ImportFile = existingCache ? source : "../outside.json", LoadSync = true, DontRegisterInMirrorRepository = true };
-                mirror.InitializeStore(parameters);
+                Assert.That(mirror.TryInitializeStore(parameters), Is.False);
                 Assert.That(mirror.MyStoreID, Is.Empty);
                 Assert.That(mirror.IsReady, Is.False);
                 Assert.That(File.Exists(destination), Is.EqualTo(existingCache));
@@ -122,7 +122,7 @@ namespace CDEngine.StorageService.Net45.Tests
                 {
                     Assert.That(File.ReadAllText(destination), Is.EqualTo("existing"));
                     File.Delete(destination);
-                    mirror.InitializeStore(parameters);
+                    Assert.That(mirror.TryInitializeStore(parameters), Is.True);
                     Assert.That(File.ReadAllText(destination), Is.EqualTo("[]"));
                 }
             }
@@ -182,11 +182,11 @@ namespace CDEngine.StorageService.Net45.Tests
                 hostInfo.UseRandomDeviceID = false;
                 using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
                 var parameters = new TheStorageMirrorParameters { CacheTableName = name, ImportFile = source, LoadSync = true, DontRegisterInMirrorRepository = true };
-                mirror.CreateStore(parameters, null);
+                Assert.That(mirror.TryCreateStore(parameters, null), Is.False);
                 Assert.That(mirror.IsReady, Is.False);
                 Assert.That(File.ReadAllText(destination), Is.EqualTo("existing"));
                 File.Delete(destination);
-                mirror.CreateStore(parameters, null);
+                Assert.That(mirror.TryCreateStore(parameters, null), Is.True);
                 Assert.That(File.ReadAllText(destination), Is.EqualTo("[]"));
                 Assert.That(mirror.IsReady, Is.True);
             }
@@ -216,7 +216,7 @@ namespace CDEngine.StorageService.Net45.Tests
                 hostInfo.UseRandomDeviceID = false;
                 using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
                 var parameters = new TheStorageMirrorParameters { CacheTableName = name, ImportFile = outside ? outsideFile : name + ".json", LoadSync = true, DontRegisterInMirrorRepository = true };
-                mirror.InitializeStore(parameters);
+                Assert.That(mirror.TryInitializeStore(parameters), Is.False);
                 Assert.That(mirror.IsReady, Is.False);
                 Assert.That(mirror.MyStoreID, Is.Empty);
                 Assert.That(File.Exists(destination), Is.False);
@@ -253,7 +253,7 @@ namespace CDEngine.StorageService.Net45.Tests
                 }
                 hostInfo.UseRandomDeviceID = false;
                 using var mirror = new TheStorageMirror<TheStorageEngineTSM>(null) { IsRAMStore = true, IsCachePersistent = true };
-                mirror.InitializeStore(new TheStorageMirrorParameters { CacheTableName = name, ImportFile = link, LoadSync = true, DontRegisterInMirrorRepository = true });
+                Assert.That(mirror.TryInitializeStore(new TheStorageMirrorParameters { CacheTableName = name, ImportFile = link, LoadSync = true, DontRegisterInMirrorRepository = true }), Is.False);
                 Assert.That(mirror.IsReady, Is.False);
                 Assert.That(File.Exists(destination), Is.False);
             }

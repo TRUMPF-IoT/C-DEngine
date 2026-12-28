@@ -872,7 +872,7 @@ namespace nsCDEngine.Activation
             };
             // CODE REVIEW: Which nodes need licenseing?
             TheStorageMirrorParameters tParams = new() { CanBeFlushed = false, ResetContent = TheBaseAssets.MyServiceHostInfo.IsNewDevice, LoadSync = true, DontRegisterInMirrorRepository = false };
-            activatedLicenses.InitializeStore(tParams);
+            activatedLicenses.TryInitializeStore(tParams);
 
             MyActivatedLicenses = activatedLicenses;
             var licensesPerPlugin = new TheStorageMirror<PluginLicenseStatus>(TheCDEngines.MyIStorageService)
@@ -889,7 +889,7 @@ namespace nsCDEngine.Activation
             };
             // CODE REVIEW: Which nodes need licenseing?
             TheStorageMirrorParameters tParams2 = new() { CanBeFlushed = false, ResetContent = TheBaseAssets.MyServiceHostInfo.IsNewDevice, LoadSync = true, DontRegisterInMirrorRepository = false };
-            licensesPerPlugin.InitializeStore(tParams2);
+            licensesPerPlugin.TryInitializeStore(tParams2);
 
             MyLicensesPerPlugin = licensesPerPlugin;
 

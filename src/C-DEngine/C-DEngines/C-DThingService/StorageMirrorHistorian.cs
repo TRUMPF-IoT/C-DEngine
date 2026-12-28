@@ -65,7 +65,7 @@ namespace nsCDEngine
                             }
                         }
                         var mirrorThingStore = new TheStorageMirror<T>(TheCDEngines.MyIStorageService);
-                        mirrorThingStore.CreateStore(storeParams, null);
+                        mirrorThingStore.TryCreateStore(storeParams, null);
                         MyHistoryStore = mirrorThingStore;
                     }
                     else
