@@ -18,6 +18,17 @@ namespace nsCDEngine.Communication
         {
             (sender as TheWSCustomProcessor)?.PostToSocket(null,data, SendAsBinary, false);
         }
+
+        /// <summary>
+        /// Returns the request that opened the WebSocket, including its headers and client certificate.
+        /// A hook must check the certificate itself: it is only validated by the C-DEngine if ClientCertificateUsage requires it.
+        /// </summary>
+        /// <param name="sender">The Cookie of the TheProcessMessage received by the hook</param>
+        /// <returns>null if sender is not a custom WebSocket</returns>
+        public TheRequestData GetRequestData(object sender)
+        {
+            return (sender as TheWSCustomProcessor)?.RequestData;
+        }
     }
 
     internal class TheWSCustomProcessor : TheWSProcessorBase
@@ -34,6 +45,8 @@ namespace nsCDEngine.Communication
         }
 
         readonly WebSocket websocket;
+        internal TheRequestData RequestData { get; private set; }
+
         /// <summary>
         /// new in CDE 6.0: Allows to intercept WebSocket Calls other than ISB requests
         /// </summary>
@@ -41,6 +54,7 @@ namespace nsCDEngine.Communication
         /// <returns></returns>
         public async Task<string> ProcessWS(TheRequestData pRequestData)
         {
+            RequestData = pRequestData;
             int tMaxMsgSize = 0;
             ArraySegment<byte> buffer;
             byte[] receiveBuffer;
